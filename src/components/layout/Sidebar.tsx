@@ -23,6 +23,7 @@ import {
   UserCheck,
   Trophy,
   UploadCloud,
+  CalendarDays,
 } from 'lucide-react';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 import { RoleBadge } from '../feedback/RoleBadge';
@@ -76,6 +77,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           label: 'Dashboard Ejecutivo',
           icon: LayoutDashboard,
           badge: 'Pastoral',
+          roles: ['ADMIN_PASTORAL'],
+        },
+        {
+          to: '/gestiones',
+          label: 'Gestiones y Convocatoria',
+          icon: CalendarDays,
           roles: ['ADMIN_PASTORAL'],
         },
       ],

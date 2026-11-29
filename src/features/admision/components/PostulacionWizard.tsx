@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { usePostulacionForm } from '../hooks/usePostulacionForm';
 import { WizardStepper } from './WizardStepper';
@@ -9,8 +9,12 @@ import { Step4Consentimiento } from './Step4Consentimiento';
 import { ModalExitoPostulacion } from './ModalExitoPostulacion';
 import { NotificationModal } from '../../../components/feedback/NotificationModal';
 import { postulacionesApi } from '../../../services/postulaciones.service';
+import {
+  gestionesService,
+  type ConvocatoriaActual,
+} from '../../../services/gestiones.service';
 import { useActiveSemester } from '../../../components/layout/active-semester';
-import { ArrowLeft, ArrowRight, Send } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarX2, Send } from 'lucide-react';
 
 interface PostulacionWizardProps {
   onFinalizar?: () => void;
@@ -40,6 +44,38 @@ export const PostulacionWizard: React.FC<PostulacionWizardProps> = ({
 
   const [enviando, setEnviando] = useState(false);
   const [codigoGenerado, setCodigoGenerado] = useState<string | null>(null);
+  const [verificandoConvocatoria, setVerificandoConvocatoria] = useState(true);
+  const [convocatoria, setConvocatoria] = useState<ConvocatoriaActual | null>(null);
+
+  useEffect(() => {
+    let vigente = true;
+    gestionesService
+      .obtenerConvocatoriaActual()
+      .then((res) => {
+        if (vigente) setConvocatoria(res);
+      })
+      .catch(() => {
+        // Fallback seguro si no se pudo consultar: permite mostrar el formulario usando activeSemester
+        if (vigente) {
+          setConvocatoria({
+            abierta: true,
+            codigo: activeSemester,
+            nombre: `Gestión ${activeSemester}`,
+            fechaInicioConvocatoria: null,
+            fechaFinConvocatoria: null,
+            mensaje: '',
+          });
+        }
+      })
+      .finally(() => {
+        if (vigente) setVerificandoConvocatoria(false);
+      });
+    return () => {
+      vigente = false;
+    };
+  }, [activeSemester]);
+
+  const gestionConvocatoria = convocatoria?.codigo || activeSemester;
 
   const handleEnviarPostulacion = async () => {
     if (pasoActual !== 4 || enviando || codigoGenerado) {
@@ -60,7 +96,7 @@ export const PostulacionWizard: React.FC<PostulacionWizardProps> = ({
     try {
       const res = await postulacionesApi.enviarPostulacion({
         ...formData,
-        semestre: activeSemester,
+        semestre: gestionConvocatoria,
       });
       setCodigoGenerado(res.codigoPostulacion);
     } catch (err: unknown) {
@@ -75,12 +111,68 @@ export const PostulacionWizard: React.FC<PostulacionWizardProps> = ({
     }
   };
 
+  if (verificandoConvocatoria) {
+    return (
+      <div className="max-w-2xl mx-auto py-16 px-4 text-center">
+        <div className="cato-card border border-cato-border p-10 shadow-md">
+          <p className="text-sm font-semibold text-cato-navy">
+            Verificando periodo de convocatoria vigente...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (convocatoria && !convocatoria.abierta) {
+    return (
+      <div className="max-w-2xl mx-auto py-16 px-4">
+        <div className="cato-card border border-cato-border p-8 sm:p-10 shadow-lg text-center space-y-4">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center">
+            <CalendarX2 className="w-7 h-7" />
+          </div>
+          <span className="inline-block text-xs font-bold text-cato-gold bg-cato-navy px-3 py-1 rounded-full uppercase tracking-wider">
+            Pastoral Universitaria UCB
+          </span>
+          <h1 className="text-2xl font-extrabold text-cato-navy">
+            Convocatoria de Postulación Cerrada
+          </h1>
+          <p className="text-sm text-cato-slate max-w-lg mx-auto leading-relaxed">
+            {convocatoria.mensaje}
+          </p>
+          {convocatoria.fechaInicioConvocatoria && convocatoria.fechaFinConvocatoria && (
+            <p className="text-xs text-cato-muted">
+              Periodo configurado: del{' '}
+              <strong>{convocatoria.fechaInicioConvocatoria}</strong> al{' '}
+              <strong>{convocatoria.fechaFinConvocatoria}</strong>.
+            </p>
+          )}
+          <div className="pt-4 flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="px-5 py-2.5 rounded-xl bg-cato-navy text-white text-sm font-bold hover:bg-cato-navy-dark transition-colors"
+            >
+              Volver al Portal Público
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/login')}
+              className="px-5 py-2.5 rounded-xl border border-cato-border bg-white text-cato-navy text-sm font-semibold hover:bg-cato-canvas transition-colors"
+            >
+              Iniciar Sesión
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-3xl mx-auto py-8 px-4 sm:px-6">
       {/* Cabecera Institucional */}
       <div className="text-center mb-6">
         <span className="text-xs font-bold text-cato-gold bg-cato-navy px-3 py-1 rounded-full uppercase tracking-wider">
-          Convocatoria Gestión 2026
+          Convocatoria Gestión {gestionConvocatoria}
         </span>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-cato-navy mt-2 tracking-tight">
           Formulario Oficial de Postulación

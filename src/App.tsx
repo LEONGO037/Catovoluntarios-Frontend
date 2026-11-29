@@ -40,6 +40,9 @@ import { P19SemaforoReporte } from './features/semaforos/components/P19SemaforoR
 import { P20BaseMadre } from './features/semaforos/components/P20BaseMadre/P20BaseMadre';
 import { P21FeedbackCertificados } from './features/semaforos/components/P21FeedbackCertificados/P21FeedbackCertificados';
 
+// M01: Gestiones y Convocatoria — Leonardo Delgado
+import { GestionesAdminPage } from './features/gestiones/components/GestionesAdminPage';
+
 // Nuevas Vistas Segmentadas: Podio de Excelencia y Encargado Proyecto Receptor
 import { PodioExcelenciaPage } from './features/podio/components/PodioExcelenciaPage';
 import { ReceptorAsistenciaPage } from './features/receptor/components/ReceptorAsistenciaPage';
@@ -63,6 +66,18 @@ export function App() {
               <RutaPorRol roles={['ADMIN_PASTORAL']}>
                 <AppShell>
                   <DashboardPastoral />
+                </AppShell>
+              </RutaPorRol>
+            }
+          />
+
+          {/* ADMIN_PASTORAL: Administración de Gestiones y Convocatoria */}
+          <Route
+            path="/gestiones"
+            element={
+              <RutaPorRol roles={['ADMIN_PASTORAL']}>
+                <AppShell>
+                  <GestionesAdminPage />
                 </AppShell>
               </RutaPorRol>
             }

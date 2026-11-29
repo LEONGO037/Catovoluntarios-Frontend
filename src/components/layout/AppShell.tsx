@@ -33,13 +33,18 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const [errorNotificaciones, setErrorNotificaciones] = useState('');
   const navigate = useNavigate();
   const puedeVerNotificaciones = user?.rol === 'ADMIN_PASTORAL' || user?.rol === 'CATOLIDER'
-    || user?.rol === 'VOLUNTARIO';
+    || user?.rol === 'VOLUNTARIO' || user?.rol === 'ENCARGADO_RECEPTOR';
 
   useEffect(() => {
     const controller = new AbortController();
-    apiClient.get<{ opciones: string[]; activa: string }>('/documentos/gestiones', {
+    apiClient.get<{ opciones: string[]; activa: string }>('/gestiones/opciones', {
       signal: controller.signal,
     })
+      .catch(() =>
+        apiClient.get<{ opciones: string[]; activa: string }>('/documentos/gestiones', {
+          signal: controller.signal,
+        }),
+      )
       .then(({ opciones, activa }) => {
         setSemestres(opciones);
         setSelectedSemestre((actual) =>
