@@ -1,4 +1,4 @@
-import { useEffect, useState, type FC } from 'react';
+import { useState, type FC } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Lock, Save } from 'lucide-react';
@@ -7,7 +7,7 @@ import { Button } from '../../../../components/ui/Button';
 import { psicologiaApi } from '../../../../services/psicologia.service';
 import { DICTAMEN_ENTREVISTA } from '../../constants/entrevistas.constants';
 import { useFichaPsicologica } from '../../hooks/useEvaluacionPsicologica';
-import type { EvaluacionPayload, EvaluacionVista } from '../../types/entrevistas.types';
+import type { EvaluacionPayload, EvaluacionVista, FichaPsicologica } from '../../types/entrevistas.types';
 import { EstadoCarga } from '../EstadoCarga';
 import {
   DictamenPsicologicoSelect,
@@ -40,73 +40,13 @@ function valoresIniciales(e: EvaluacionVista | null): EsreFormValues {
 export const P09EvaluacionEsre: FC = () => {
   const postulacionId = Number(useParams().postulacionId);
   const ficha = useFichaPsicologica(postulacionId);
-  const [archivo, setArchivo] = useState<File | null>(null);
-  const [errorArchivo, setErrorArchivo] = useState<string | null>(null);
   const [aviso, setAviso] = useState<{ tipo: 'success' | 'danger'; texto: string } | null>(null);
-  const { register, control, handleSubmit, reset, formState } = useForm<EsreFormValues>({
-    defaultValues: valoresIniciales(null),
-  });
-
-  useEffect(() => {
-    if (ficha.datos) reset(valoresIniciales(ficha.datos.evaluacion));
-  }, [ficha.datos, reset]);
-
-  const datos = ficha.datos;
-  const evaluacion = datos?.evaluacion ?? null;
-
-  const seleccionarArchivo = (nuevo: File | null) => {
-    setArchivo(nuevo);
-    setErrorArchivo(nuevo && datos ? validarInforme(nuevo, datos.nombreInformeEsperado) : null);
-  };
-
-  const verInforme = async () => {
-    if (!evaluacion) return;
-    try {
-      await psicologiaApi.abrirInforme(evaluacion.id);
-    } catch (e) {
-      setAviso({ tipo: 'danger', texto: e instanceof Error ? e.message : 'No se pudo abrir el informe' });
-    }
-  };
-
-  const guardar = async (v: EsreFormValues) => {
-    if (!datos) return;
-    if (!evaluacion && !archivo) {
-      setErrorArchivo('El informe psicológico en PDF es obligatorio');
-      return;
-    }
-    if (errorArchivo) return;
-    setAviso(null);
-    const payload: EvaluacionPayload = {
-      puntajeGlobalEsre: Number(v.puntajeGlobalEsre),
-      socializacion: aNumero(v.socializacion),
-      eficacia: aNumero(v.eficacia),
-      proactividad: aNumero(v.proactividad),
-      gestionPersonal: aNumero(v.gestionPersonal),
-      dictamen: v.dictamen as EvaluacionPayload['dictamen'],
-      poblacionesSugeridas: v.poblacionesSugeridas,
-      observacionesConfidenciales: v.observacionesConfidenciales.trim() || undefined,
-    };
-    try {
-      if (evaluacion) {
-        await psicologiaApi.actualizar(evaluacion.id, payload, archivo);
-      } else {
-        await psicologiaApi.crear(postulacionId, payload, archivo as File);
-      }
-      setArchivo(null);
-      setAviso({ tipo: 'success', texto: 'Evaluación psicológica guardada.' });
-      await ficha.recargar();
-    } catch (e) {
-      setAviso({ tipo: 'danger', texto: e instanceof Error ? e.message : 'No se pudo guardar la evaluación' });
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
 
   if (!Number.isInteger(postulacionId)) {
     return <AlertBanner type="danger">Postulación no válida.</AlertBanner>;
   }
 
-  const { errors, isSubmitting } = formState;
-  const habilitada = Boolean(datos?.fechaEntrevista);
+  const datos = ficha.datos;
 
   return (
     <div className="space-y-6">
@@ -130,7 +70,86 @@ export const P09EvaluacionEsre: FC = () => {
 
       <EstadoCarga cargando={ficha.cargando && !datos} error={ficha.error} onReintentar={ficha.recargar} />
 
+      {/* Se monta con los datos ya cargados: los valores iniciales están desde el primer render.
+          La key cambia al crear la evaluación para pasar a modo edición. */}
       {datos && (
+        <FormularioEsre
+          key={`${postulacionId}-${datos.evaluacion?.id ?? 'nueva'}`}
+          postulacionId={postulacionId}
+          datos={datos}
+          onAviso={setAviso}
+          onGuardado={ficha.recargar}
+        />
+      )}
+    </div>
+  );
+};
+
+interface FormularioEsreProps {
+  postulacionId: number;
+  datos: FichaPsicologica;
+  onAviso: (aviso: { tipo: 'success' | 'danger'; texto: string } | null) => void;
+  onGuardado: () => Promise<void>;
+}
+
+const FormularioEsre: FC<FormularioEsreProps> = ({ postulacionId, datos, onAviso, onGuardado }) => {
+  const evaluacion = datos.evaluacion;
+  const [archivo, setArchivo] = useState<File | null>(null);
+  const [errorArchivo, setErrorArchivo] = useState<string | null>(null);
+  const { register, control, handleSubmit, formState, watch } = useForm<EsreFormValues>({
+    defaultValues: valoresIniciales(evaluacion),
+  });
+
+  const seleccionarArchivo = (nuevo: File | null) => {
+    setArchivo(nuevo);
+    setErrorArchivo(nuevo ? validarInforme(nuevo, datos.nombreInformeEsperado) : null);
+  };
+
+  const verInforme = async () => {
+    if (!evaluacion) return;
+    try {
+      await psicologiaApi.abrirInforme(evaluacion.id);
+    } catch (e) {
+      onAviso({ tipo: 'danger', texto: e instanceof Error ? e.message : 'No se pudo abrir el informe' });
+    }
+  };
+
+  const guardar = async (v: EsreFormValues) => {
+    if (!evaluacion && !archivo) {
+      setErrorArchivo('El informe psicológico en PDF es obligatorio');
+      return;
+    }
+    if (errorArchivo) return;
+    onAviso(null);
+    const payload: EvaluacionPayload = {
+      puntajeGlobalEsre: Number(v.puntajeGlobalEsre),
+      socializacion: aNumero(v.socializacion),
+      eficacia: aNumero(v.eficacia),
+      proactividad: aNumero(v.proactividad),
+      gestionPersonal: aNumero(v.gestionPersonal),
+      dictamen: v.dictamen as EvaluacionPayload['dictamen'],
+      poblacionesSugeridas: v.poblacionesSugeridas,
+      observacionesConfidenciales: v.observacionesConfidenciales.trim() || undefined,
+    };
+    try {
+      if (evaluacion) {
+        await psicologiaApi.actualizar(evaluacion.id, payload, archivo);
+      } else {
+        await psicologiaApi.crear(postulacionId, payload, archivo as File);
+      }
+      setArchivo(null);
+      onAviso({ tipo: 'success', texto: 'Evaluación psicológica guardada.' });
+      await onGuardado();
+    } catch (e) {
+      onAviso({ tipo: 'danger', texto: e instanceof Error ? e.message : 'No se pudo guardar la evaluación' });
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const { errors, isSubmitting } = formState;
+  const habilitada = Boolean(datos.fechaEntrevista);
+
+  return (
         <>
           <FichaResumenPostulante postulante={datos.postulante} />
           {datos.dictamenEntrevista && (
@@ -147,9 +166,19 @@ export const P09EvaluacionEsre: FC = () => {
             </AlertBanner>
           )}
 
-          <form onSubmit={handleSubmit(guardar)} className="space-y-6">
+          <form noValidate onSubmit={handleSubmit(guardar)} className="space-y-6">
             <fieldset disabled={!habilitada || isSubmitting} className="space-y-6">
-              <PuntajesEsre register={register} errors={errors} />
+              <PuntajesEsre
+                register={register}
+                errors={errors}
+                valores={{
+                  puntajeGlobalEsre: watch('puntajeGlobalEsre'),
+                  socializacion: watch('socializacion'),
+                  eficacia: watch('eficacia'),
+                  proactividad: watch('proactividad'),
+                  gestionPersonal: watch('gestionPersonal'),
+                }}
+              />
               <InformePdfUpload
                 nombreEsperado={datos.nombreInformeEsperado}
                 archivo={archivo}
@@ -193,7 +222,5 @@ export const P09EvaluacionEsre: FC = () => {
             </div>
           </form>
         </>
-      )}
-    </div>
   );
 };

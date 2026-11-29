@@ -5,6 +5,7 @@ import { cn } from '../../../../utils/cn';
 import { ESTADO_CITA } from '../../constants/entrevistas.constants';
 import type { CitaVista, EstadoMarcadoRapido } from '../../types/entrevistas.types';
 import { formatearDia } from '../../utils/fechas';
+import { esTransicionValida, puedeReprogramarse } from '../../utils/transiciones-cita';
 
 interface ListaDiariaCitasProps {
   fecha: string;
@@ -16,7 +17,7 @@ interface ListaDiariaCitasProps {
 
 const BOTON = 'inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white transition-opacity disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90';
 
-/** Lista diaria de postulantes citados con marcado rápido Asistió / Faltó / Reprogramar. */
+/** Lista diaria de postulantes citados con marcado rápido Asistió / No asistió / Reprogramar. */
 export const ListaDiariaCitas: FC<ListaDiariaCitasProps> = ({
   fecha,
   citas,
@@ -36,9 +37,11 @@ export const ListaDiariaCitas: FC<ListaDiariaCitasProps> = ({
       <ul className="divide-y divide-cato-border">
         {citas.map((cita) => {
           const estado = ESTADO_CITA[cita.estado];
-          const bloqueada = !cita.puedeGestionar || cita.fichaRegistrada || procesandoId === cita.id;
+          const bloqueada = !cita.puedeGestionar || procesandoId === cita.id;
+          const permite = (destino: EstadoMarcadoRapido) =>
+            !bloqueada && esTransicionValida(cita.estado, destino, cita.fichaRegistrada);
           return (
-            <li key={cita.id} className="py-3 flex flex-col lg:flex-row lg:items-center gap-3">
+            <li key={cita.id} className="py-3 flex flex-col lg:flex-row lg:items-center gap-3" data-testid={`cita-${cita.id}`}>
               <div className="w-14 shrink-0 text-lg font-bold text-cato-navy">{cita.hora}</div>
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-cato-text truncate">{cita.postulante.nombreCompleto}</p>
@@ -51,7 +54,7 @@ export const ListaDiariaCitas: FC<ListaDiariaCitasProps> = ({
                 <button
                   type="button"
                   className={cn(BOTON, 'bg-semaforo-green-text')}
-                  disabled={bloqueada || cita.estado === 'ASISTIO'}
+                  disabled={!permite('ASISTIO')}
                   onClick={() => onMarcar(cita, 'ASISTIO')}
                 >
                   <Check className="w-3.5 h-3.5" /> Asistió
@@ -59,15 +62,15 @@ export const ListaDiariaCitas: FC<ListaDiariaCitasProps> = ({
                 <button
                   type="button"
                   className={cn(BOTON, 'bg-semaforo-red-text')}
-                  disabled={bloqueada || cita.estado === 'FALTO'}
-                  onClick={() => onMarcar(cita, 'FALTO')}
+                  disabled={!permite('NO_ASISTIO')}
+                  onClick={() => onMarcar(cita, 'NO_ASISTIO')}
                 >
-                  <X className="w-3.5 h-3.5" /> Faltó
+                  <X className="w-3.5 h-3.5" /> No asistió
                 </button>
                 <button
                   type="button"
                   className={cn(BOTON, 'bg-semaforo-amber-border')}
-                  disabled={bloqueada || cita.estado === 'ASISTIO'}
+                  disabled={bloqueada || !puedeReprogramarse(cita.estado, cita.fichaRegistrada)}
                   onClick={() => onReprogramar(cita)}
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Reprogramar

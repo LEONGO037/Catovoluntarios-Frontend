@@ -7,6 +7,7 @@ import { cn } from '../../../../utils/cn';
 import { DICTAMEN_PSICOLOGICO, POBLACIONES } from '../../constants/entrevistas.constants';
 import type { DictamenPsicologico, PoblacionSugerida, PostulanteCita } from '../../types/entrevistas.types';
 import { AreaTexto } from '../AreaTexto';
+import { interpretarPuntaje, type DimensionEsre } from '../../constants/baremos-esre';
 
 export const TAMANO_MAXIMO_PDF = 10 * 1024 * 1024;
 
@@ -56,12 +57,34 @@ const reglaPuntaje = (requerido: boolean) => ({
 interface PuntajesEsreProps {
   register: UseFormRegister<EsreFormValues>;
   errors: FieldErrors<EsreFormValues>;
+  /** Valores actuales, para mostrar la interpretación del baremo. */
+  valores?: Partial<Pick<EsreFormValues, CampoPuntaje>>;
 }
 
-export const PuntajesEsre: FC<PuntajesEsreProps> = ({ register, errors }) => (
+type CampoPuntaje = 'puntajeGlobalEsre' | 'socializacion' | 'eficacia' | 'proactividad' | 'gestionPersonal';
+
+const DIMENSION_DE: Record<CampoPuntaje, DimensionEsre> = {
+  puntajeGlobalEsre: 'global',
+  socializacion: 'socializacion',
+  eficacia: 'eficacia',
+  proactividad: 'proactividad',
+  gestionPersonal: 'gestionPersonal',
+};
+
+const Baremo: FC<{ campo: CampoPuntaje; valor?: string }> = ({ campo, valor }) => {
+  const nivel = valor && valor.trim() !== '' ? interpretarPuntaje(DIMENSION_DE[campo], Number(valor)) : null;
+  if (!nivel) return null;
+  return (
+    <p className="text-[11px] text-cato-muted" data-testid={`baremo-${campo}`}>
+      Baremo: <span className="font-semibold text-cato-slate">{nivel}</span>
+    </p>
+  );
+};
+
+export const PuntajesEsre: FC<PuntajesEsreProps> = ({ register, errors, valores = {} }) => (
   <section className="cato-card space-y-4">
-    <h2 className="text-lg">Puntajes E-SRE</h2>
-    <div className="max-w-xs">
+    <h2 className="text-lg">Resultados E-SRE</h2>
+    <div className="max-w-xs space-y-1">
       <Input
         label="Puntaje global E-SRE"
         required
@@ -69,6 +92,7 @@ export const PuntajesEsre: FC<PuntajesEsreProps> = ({ register, errors }) => (
         error={errors.puntajeGlobalEsre?.message}
         {...register('puntajeGlobalEsre', reglaPuntaje(true))}
       />
+      <Baremo campo="puntajeGlobalEsre" valor={valores.puntajeGlobalEsre} />
     </div>
     <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {(
@@ -79,13 +103,15 @@ export const PuntajesEsre: FC<PuntajesEsreProps> = ({ register, errors }) => (
           ['gestionPersonal', 'Gestión personal'],
         ] as const
       ).map(([campo, etiqueta]) => (
-        <Input
-          key={campo}
-          label={etiqueta}
-          inputMode="decimal"
-          error={errors[campo]?.message}
-          {...register(campo, reglaPuntaje(false))}
-        />
+        <div key={campo} className="space-y-1">
+          <Input
+            label={etiqueta}
+            inputMode="decimal"
+            error={errors[campo]?.message}
+            {...register(campo, reglaPuntaje(false))}
+          />
+          <Baremo campo={campo} valor={valores[campo]} />
+        </div>
       ))}
     </div>
   </section>

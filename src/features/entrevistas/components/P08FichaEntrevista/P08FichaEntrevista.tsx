@@ -1,4 +1,4 @@
-import { useEffect, useState, type FC } from 'react';
+import { useState, type FC } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Save } from 'lucide-react';
@@ -8,7 +8,7 @@ import { Input } from '../../../../components/ui/Input';
 import { Select } from '../../../../components/ui/Select';
 import { entrevistasApi } from '../../../../services/entrevistas.service';
 import { useFichaEntrevista, useProyectosReceptores } from '../../hooks/useFichaEntrevista';
-import type { DetalleEntrevista, RegistrarFichaPayload } from '../../types/entrevistas.types';
+import type { DetalleEntrevista, ProyectoReceptorOpcion, RegistrarFichaPayload } from '../../types/entrevistas.types';
 import { AreaTexto } from '../AreaTexto';
 import { EstadoCarga } from '../EstadoCarga';
 import {
@@ -45,46 +45,13 @@ export const P08FichaEntrevista: FC = () => {
   const proyectos = useProyectosReceptores();
   const [aviso, setAviso] = useState<{ tipo: 'success' | 'danger'; texto: string } | null>(null);
 
-  const { register, control, handleSubmit, reset, formState } = useForm<FichaFormValues>();
-
-  // Se espera también a los proyectos: si el select no tiene aún sus opciones, perdería el valor inicial.
-  const listoParaEditar = Boolean(detalle.datos) && !proyectos.cargando;
-  useEffect(() => {
-    if (detalle.datos && listoParaEditar) reset(valoresIniciales(detalle.datos));
-  }, [detalle.datos, listoParaEditar, reset]);
-
-  const guardar = async (v: FichaFormValues) => {
-    setAviso(null);
-    const payload: RegistrarFichaPayload = {
-      observacionesMotivacion: textoOpcional(v.observacionesMotivacion),
-      manejoTransporte: textoOpcional(v.manejoTransporte),
-      tiempoSemanal: textoOpcional(v.tiempoSemanal),
-      horariosDisponibles: v.horariosDisponibles,
-      observacionesCompromiso: textoOpcional(v.observacionesCompromiso),
-      observacionesTrabajoEquipo: textoOpcional(v.observacionesTrabajoEquipo),
-      aperturaReligiosaEscala: v.aperturaReligiosaEscala as number,
-      observacionesRecomendaciones: textoOpcional(v.observacionesRecomendaciones),
-      proyectoReceptorSugeridoId: Number(v.proyectoReceptorSugeridoId),
-      dictamen: v.dictamen as RegistrarFichaPayload['dictamen'],
-    };
-    try {
-      const actualizado = await entrevistasApi.registrarFicha(entrevistaId, payload);
-      reset(valoresIniciales(actualizado));
-      setAviso({ tipo: 'success', texto: 'Ficha de entrevista guardada.' });
-      await detalle.recargar();
-    } catch (e) {
-      setAviso({ tipo: 'danger', texto: e instanceof Error ? e.message : 'No se pudo guardar la ficha' });
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   if (!Number.isInteger(entrevistaId)) {
     return <AlertBanner type="danger">Entrevista no válida.</AlertBanner>;
   }
 
-  const cita = detalle.datos?.cita;
-  const habilitada = cita?.estado === 'ASISTIO';
-  const { errors, isSubmitting } = formState;
+  // El formulario se monta recién con la ficha y los proyectos cargados, para que sus valores
+  // iniciales estén desde el primer render (un reset() posterior podía borrar lo ya escrito).
+  const listoParaEditar = Boolean(detalle.datos) && !proyectos.cargando;
 
   return (
     <div className="space-y-6">
@@ -106,7 +73,72 @@ export const P08FichaEntrevista: FC = () => {
 
       <EstadoCarga cargando={detalle.cargando && !detalle.datos} error={detalle.error} onReintentar={detalle.recargar} />
 
-      {cita && listoParaEditar && (
+      {detalle.datos && listoParaEditar && (
+        <FormularioFicha
+          key={entrevistaId}
+          entrevistaId={entrevistaId}
+          detalle={detalle.datos}
+          proyectos={proyectos.datos ?? []}
+          errorProyectos={proyectos.error}
+          onAviso={setAviso}
+          onGuardado={detalle.recargar}
+        />
+      )}
+    </div>
+  );
+};
+
+interface FormularioFichaProps {
+  entrevistaId: number;
+  detalle: DetalleEntrevista;
+  proyectos: ProyectoReceptorOpcion[];
+  errorProyectos: string | null;
+  onAviso: (aviso: { tipo: 'success' | 'danger'; texto: string } | null) => void;
+  onGuardado: () => Promise<void>;
+}
+
+const FormularioFicha: FC<FormularioFichaProps> = ({
+  entrevistaId,
+  detalle,
+  proyectos,
+  errorProyectos,
+  onAviso,
+  onGuardado,
+}) => {
+  const { register, control, handleSubmit, reset, formState } = useForm<FichaFormValues>({
+    defaultValues: valoresIniciales(detalle),
+  });
+
+  const guardar = async (v: FichaFormValues) => {
+    onAviso(null);
+    const payload: RegistrarFichaPayload = {
+      observacionesMotivacion: textoOpcional(v.observacionesMotivacion),
+      manejoTransporte: textoOpcional(v.manejoTransporte),
+      tiempoSemanal: textoOpcional(v.tiempoSemanal),
+      horariosDisponibles: v.horariosDisponibles,
+      observacionesCompromiso: textoOpcional(v.observacionesCompromiso),
+      observacionesTrabajoEquipo: textoOpcional(v.observacionesTrabajoEquipo),
+      aperturaReligiosaEscala: v.aperturaReligiosaEscala as number,
+      observacionesRecomendaciones: textoOpcional(v.observacionesRecomendaciones),
+      proyectoReceptorSugeridoId: Number(v.proyectoReceptorSugeridoId),
+      dictamen: v.dictamen as RegistrarFichaPayload['dictamen'],
+    };
+    try {
+      const actualizado = await entrevistasApi.registrarFicha(entrevistaId, payload);
+      reset(valoresIniciales(actualizado));
+      onAviso({ tipo: 'success', texto: 'Ficha de entrevista guardada.' });
+      await onGuardado();
+    } catch (e) {
+      onAviso({ tipo: 'danger', texto: e instanceof Error ? e.message : 'No se pudo guardar la ficha' });
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const cita = detalle.cita;
+  const habilitada = cita.estado === 'ASISTIO';
+  const { errors, isSubmitting } = formState;
+
+  return (
         <>
           <EncabezadoFicha cita={cita} />
           {!habilitada && (
@@ -118,7 +150,7 @@ export const P08FichaEntrevista: FC = () => {
             <AlertBanner type="info">Esta ficha ya fue registrada. Puedes corregirla y volver a guardar.</AlertBanner>
           )}
 
-          <form onSubmit={handleSubmit(guardar)} className="space-y-6">
+          <form noValidate onSubmit={handleSubmit(guardar)} className="space-y-6">
             <fieldset disabled={!habilitada || isSubmitting} className="space-y-6">
               <BloqueFicha numero={1} titulo="Motivación y expectativas">
                 <AreaTexto etiqueta="Resumen cualitativo" {...register('observacionesMotivacion')} />
@@ -163,12 +195,12 @@ export const P08FichaEntrevista: FC = () => {
                   required
                   error={errors.proyectoReceptorSugeridoId?.message}
                   options={[
-                    { value: '', label: proyectos.cargando ? 'Cargando…' : 'Selecciona un Proyecto Receptor' },
-                    ...(proyectos.datos ?? []).map((p) => ({ value: p.id, label: p.nombreProyecto })),
+                    { value: '', label: 'Selecciona un Proyecto Receptor' },
+                    ...proyectos.map((p) => ({ value: p.id, label: p.nombreProyecto })),
                   ]}
                   {...register('proyectoReceptorSugeridoId', { required: 'Selecciona el Proyecto Receptor sugerido' })}
                 />
-                {proyectos.error && <p className="text-xs text-rose-600">{proyectos.error}</p>}
+                {errorProyectos && <p className="text-xs text-rose-600">{errorProyectos}</p>}
                 <Controller
                   control={control}
                   name="dictamen"
@@ -187,7 +219,5 @@ export const P08FichaEntrevista: FC = () => {
             </div>
           </form>
         </>
-      )}
-    </div>
   );
 };

@@ -51,8 +51,10 @@ function aFormData(datos: Partial<EvaluacionPayload>, informe: File | null, post
 
 /** M03 — P-09 (solo Administración Pastoral). */
 export const psicologiaApi = {
-  listarPostulantes(): Promise<PostulanteEvaluable[]> {
-    return apiClient.get('/psicologia/postulantes');
+  /** `semestre`: gestión seleccionada en el Sidebar. */
+  listarPostulantes(semestre?: string): Promise<PostulanteEvaluable[]> {
+    const consulta = semestre ? `?${new URLSearchParams({ semestre })}` : '';
+    return apiClient.get(`/psicologia/postulantes${consulta}`);
   },
 
   obtenerFicha(postulacionId: number): Promise<FichaPsicologica> {

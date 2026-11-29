@@ -6,6 +6,7 @@ import { entrevistasApi } from '../../../../services/entrevistas.service';
 import { useDisponibilidad } from '../../hooks/useAgendaEntrevistas';
 import type { CitaVista, FranjaDisponible } from '../../types/entrevistas.types';
 import { formatearFechaHora, hoyEnLaPaz, sumarDias } from '../../utils/fechas';
+import { esTransicionValida } from '../../utils/transiciones-cita';
 import { EstadoCarga } from '../EstadoCarga';
 import { CalendarioSemanal } from './CalendarioSemanal';
 
@@ -54,7 +55,7 @@ export const ModalReprogramar: FC<ModalReprogramarProps> = ({
           <Button variant="outline" onClick={onCerrar} disabled={enviando}>
             Cancelar
           </Button>
-          {permitirMarcarSinFecha && cita.estado !== 'REPROGRAMADA' && (
+          {permitirMarcarSinFecha && esTransicionValida(cita.estado, 'REPROGRAMADA', cita.fichaRegistrada) && (
             <Button
               variant="secondary"
               disabled={enviando}
@@ -88,6 +89,7 @@ export const ModalReprogramar: FC<ModalReprogramarProps> = ({
           <CalendarioSemanal
             disponibilidad={disponibilidad.datos}
             onCambiarSemana={(d) => setSemana(sumarDias(semana, d))}
+            mostrarEntrevistadores
             franjaSeleccionada={franja?.inicio ?? null}
             onSeleccionarFranja={setFranja}
           />

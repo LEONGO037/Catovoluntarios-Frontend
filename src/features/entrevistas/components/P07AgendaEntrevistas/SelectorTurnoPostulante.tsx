@@ -16,7 +16,8 @@ import { CalendarioSemanal } from './CalendarioSemanal';
 export const SelectorTurnoPostulante: FC = () => {
   const mi = useMiEntrevista();
   const [semana, setSemana] = useState(hoyEnLaPaz);
-  const disponibilidad = useDisponibilidad(semana);
+  // El Postulante no envía gestión: el backend usa la de su postulación.
+  const disponibilidad = useDisponibilidad(semana, false);
   const [franja, setFranja] = useState<FranjaDisponible | null>(null);
   const [cambiando, setCambiando] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
@@ -105,9 +106,9 @@ export const SelectorTurnoPostulante: FC = () => {
           {entrevista.estado === 'REPROGRAMADA' && (
             <AlertBanner type="warning">Tu cita debe reprogramarse. Elige un nuevo turno en el calendario.</AlertBanner>
           )}
-          {entrevista.estado === 'FALTO' && (
+          {entrevista.estado === 'NO_ASISTIO' && (
             <AlertBanner type="warning">
-              Tu inasistencia quedó registrada. Comunícate con tu Catolíder o con Administración Pastoral.
+              Tu inasistencia quedó registrada. Tu Catolíder o Administración Pastoral te asignarán un nuevo turno.
             </AlertBanner>
           )}
           {entrevista.estado === 'PROGRAMADA' && !cambiando && (
