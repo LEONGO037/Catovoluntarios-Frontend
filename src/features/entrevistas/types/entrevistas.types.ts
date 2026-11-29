@@ -1,7 +1,7 @@
 // Tipos de M03 (P-07, P-08, P-09). Reflejan las respuestas del backend /api/entrevistas y /api/psicologia.
 
-export type EstadoCita = 'PROGRAMADA' | 'ASISTIO' | 'FALTO' | 'REPROGRAMADA' | 'CANCELADA';
-export type EstadoMarcadoRapido = 'ASISTIO' | 'FALTO' | 'REPROGRAMADA';
+export type EstadoCita = 'PROGRAMADA' | 'ASISTIO' | 'NO_ASISTIO' | 'REPROGRAMADA';
+export type EstadoMarcadoRapido = 'ASISTIO' | 'NO_ASISTIO' | 'REPROGRAMADA';
 export type DictamenEntrevista = 'RECOMENDADO' | 'RECOMENDADO_CON_OBSERVACION' | 'NO_RECOMENDADO';
 export type DictamenPsicologico = 'APROBADO' | 'OBSERVADO' | 'NO_HABILITADO';
 export type PoblacionSugerida =
@@ -21,12 +21,22 @@ export type DiaSemana =
   | 'DOMINGO';
 
 // ---------- P-07 ----------
+export interface EntrevistadorOcupado {
+  catoliderId: number;
+  nombreCompleto: string;
+  estado: EstadoCita;
+}
+
 export interface FranjaDisponible {
   inicio: string;
   hora: string;
   capacidad: number;
   ocupadas: number;
+  libres: number;
+  pasada: boolean;
   disponible: boolean;
+  /** Vacío para el Postulante. */
+  entrevistadoresOcupados: EntrevistadorOcupado[];
 }
 
 export interface DiaAgenda {
@@ -36,6 +46,8 @@ export interface DiaAgenda {
 }
 
 export interface DisponibilidadSemanal {
+  gestion: string;
+  catolideres: CatoliderActivo[];
   semanaInicio: string;
   horaInicio: string;
   horaFin: string;
@@ -51,6 +63,13 @@ export interface PostulanteCita {
   ci: string;
   carrera: string;
   edad: number;
+  gestion: string;
+}
+
+/** Postulante al que se le puede dar turno desde el modal de asignación (P-07). */
+export interface PostulanteAsignable extends PostulanteCita {
+  estadoCitaPrevia: 'NO_ASISTIO' | 'REPROGRAMADA' | null;
+  entrevistaId: number | null;
 }
 
 export interface CitaVista {
@@ -73,6 +92,7 @@ export interface CatoliderActivo {
 
 export interface CitasDelDia {
   fecha: string;
+  gestion: string;
   catolideres: CatoliderActivo[];
   citas: CitaVista[];
 }

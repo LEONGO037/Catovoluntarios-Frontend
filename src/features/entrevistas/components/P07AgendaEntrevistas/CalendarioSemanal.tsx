@@ -5,31 +5,63 @@ import { cn } from '../../../../utils/cn';
 import type { DisponibilidadSemanal, FranjaDisponible } from '../../types/entrevistas.types';
 import { formatearDia, formatearDiaCorto } from '../../utils/fechas';
 
-const COLUMNAS: Record<number, string> = {
-  1: 'grid-cols-1',
-  2: 'grid-cols-2',
-  3: 'grid-cols-3',
-  4: 'grid-cols-4',
-  5: 'grid-cols-5',
-  6: 'grid-cols-6',
-  7: 'grid-cols-7',
+export type EstadoFranja = 'libre' | 'parcial' | 'lleno' | 'pasada';
+
+/** Estado visual de un bloque: pasado, sin cupos, con cupos ocupados o totalmente libre. */
+export function estadoFranja(franja: FranjaDisponible): EstadoFranja {
+  if (franja.pasada) return 'pasada';
+  if (franja.libres <= 0) return 'lleno';
+  return franja.ocupadas > 0 ? 'parcial' : 'libre';
+}
+
+const ESTILO_FRANJA: Record<EstadoFranja, string> = {
+  libre: 'bg-white border-cato-navy/40 text-cato-navy',
+  parcial: 'bg-semaforo-amber-bg border-semaforo-amber-border text-semaforo-amber-text',
+  lleno: 'bg-semaforo-red-bg border-semaforo-red-border text-semaforo-red-text',
+  pasada: 'bg-cato-canvas border-cato-border text-cato-muted',
 };
+
+const SEGMENTO_OCUPADO: Record<EstadoFranja, string> = {
+  libre: 'bg-cato-navy',
+  parcial: 'bg-semaforo-amber-border',
+  lleno: 'bg-semaforo-red-border',
+  pasada: 'bg-cato-muted',
+};
+
+const LEYENDA: { estado: EstadoFranja; texto: string }[] = [
+  { estado: 'libre', texto: 'Libre' },
+  { estado: 'parcial', texto: 'Con cupos ocupados' },
+  { estado: 'lleno', texto: 'Sin cupos' },
+  { estado: 'pasada', texto: 'Pasada' },
+];
+
+function iniciales(nombre: string): string {
+  return nombre
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? '')
+    .join('');
+}
 
 interface CalendarioSemanalProps {
   disponibilidad: DisponibilidadSemanal;
   onCambiarSemana: (desplazamientoDias: number) => void;
-  /** Modo selección (Postulante / reprogramar): permite elegir una franja libre. */
+  /** Muestra quién ocupa cada bloque (solo personal; para el Postulante llega vacío). */
+  mostrarEntrevistadores?: boolean;
+  /** Modo selección: permite elegir un bloque con cupo. */
   franjaSeleccionada?: string | null;
   onSeleccionarFranja?: (franja: FranjaDisponible) => void;
-  /** Modo consulta (Admin / Catolíder): permite elegir el día que se muestra abajo. */
+  /** Modo consulta: permite elegir el día que se detalla abajo. */
   diaSeleccionado?: string;
   onSeleccionarDia?: (fecha: string) => void;
 }
 
-/** Calendario semanal de franjas configurables (por defecto L–V, 12:00–17:00, bloques de 20 min). */
+/** Calendario semanal de bloques configurables (por defecto L–V, 12:00–17:00, cada 30 min). */
 export const CalendarioSemanal: FC<CalendarioSemanalProps> = ({
   disponibilidad,
   onCambiarSemana,
+  mostrarEntrevistadores = false,
   franjaSeleccionada,
   onSeleccionarFranja,
   diaSeleccionado,
@@ -37,15 +69,18 @@ export const CalendarioSemanal: FC<CalendarioSemanalProps> = ({
 }) => {
   const { dias } = disponibilidad;
   const ultimo = dias[dias.length - 1]?.fecha ?? disponibilidad.semanaInicio;
+  const horas = dias[0]?.franjas.map((f) => f.hora) ?? [];
+  const capacidad = dias[0]?.franjas[0]?.capacidad ?? 0;
 
   return (
     <section className="cato-card space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg">Calendario semanal</h2>
+          <h2 className="text-lg">Ocupación semanal de turnos</h2>
           <p className="text-xs text-cato-muted">
             Del {formatearDia(disponibilidad.semanaInicio)} al {formatearDia(ultimo)} · bloques de{' '}
-            {disponibilidad.duracionMinutos} min ({disponibilidad.horaInicio}–{disponibilidad.horaFin})
+            {disponibilidad.duracionMinutos} min ({disponibilidad.horaInicio}–{disponibilidad.horaFin}) ·{' '}
+            {capacidad} entrevistador(es) por bloque
           </p>
         </div>
         <div className="flex gap-2">
@@ -58,80 +93,127 @@ export const CalendarioSemanal: FC<CalendarioSemanalProps> = ({
         </div>
       </header>
 
-      <div className="flex flex-wrap gap-4 text-xs text-cato-muted">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded bg-white border border-cato-navy" /> Disponible
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded bg-cato-canvas border border-cato-border" /> Sin cupo / pasada
-        </span>
+      <ul className="flex flex-wrap gap-4 text-xs text-cato-muted" aria-label="Leyenda">
+        {LEYENDA.map(({ estado, texto }) => (
+          <li key={estado} className="inline-flex items-center gap-1.5">
+            <span className={cn('w-3 h-3 rounded border', ESTILO_FRANJA[estado])} /> {texto}
+          </li>
+        ))}
         {onSeleccionarFranja && (
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded bg-cato-navy" /> Seleccionada
-          </span>
+          <li className="inline-flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded bg-cato-navy" /> Seleccionado
+          </li>
         )}
-      </div>
+      </ul>
 
       {dias.length === 0 ? (
         <p className="text-sm text-cato-muted">No hay días de entrevista configurados en esta semana.</p>
       ) : (
         <div className="overflow-x-auto">
-          <div className={cn('grid gap-3 min-w-[640px]', COLUMNAS[dias.length] ?? 'grid-cols-7')}>
-            {dias.map((dia) => {
-              const { nombre, numero } = formatearDiaCorto(dia.fecha);
-              const libres = dia.franjas.filter((f) => f.disponible).length;
-              const activo = diaSeleccionado === dia.fecha;
-              return (
-                <div key={dia.fecha} className="space-y-2">
-                  <button
-                    type="button"
-                    disabled={!onSeleccionarDia}
-                    onClick={() => onSeleccionarDia?.(dia.fecha)}
-                    className={cn(
-                      'w-full rounded-lg border px-2 py-2 text-center transition-colors',
-                      activo ? 'bg-cato-navy border-cato-navy text-white' : 'bg-cato-surface-header border-cato-border text-cato-slate',
-                      onSeleccionarDia && !activo && 'hover:border-cato-navy',
-                    )}
-                  >
-                    <span className="block text-xs uppercase font-semibold">{nombre}</span>
-                    <span className="block text-lg font-bold leading-tight">{numero}</span>
-                    <span className={cn('block text-[11px]', activo ? 'text-cato-gold' : 'text-cato-muted')}>
-                      {libres} libre{libres === 1 ? '' : 's'}
-                    </span>
-                  </button>
-                  <ul className="space-y-1.5">
-                    {dia.franjas.map((franja) => {
-                      const seleccionada = franjaSeleccionada === franja.inicio;
-                      const seleccionable = Boolean(onSeleccionarFranja) && franja.disponible;
-                      return (
-                        <li key={franja.inicio}>
-                          <button
-                            type="button"
-                            disabled={!seleccionable}
-                            onClick={() => onSeleccionarFranja?.(franja)}
-                            title={`${franja.ocupadas} de ${franja.capacidad} cupos ocupados`}
-                            className={cn(
-                              'w-full flex items-center justify-between rounded-md border px-2 py-1 text-xs transition-colors',
-                              seleccionada && 'bg-cato-navy border-cato-navy text-white',
-                              !seleccionada && franja.disponible && 'bg-white border-cato-navy/40 text-cato-navy',
-                              !seleccionada && !franja.disponible && 'bg-cato-canvas border-cato-border text-cato-muted',
-                              seleccionable && !seleccionada && 'hover:bg-cato-gold-light',
-                              !seleccionable && 'cursor-default',
-                            )}
-                          >
-                            <span className="font-semibold">{franja.hora}</span>
-                            <span>
+          <table className="w-full min-w-[640px] border-separate border-spacing-1 text-xs">
+            <thead>
+              <tr>
+                <th className="w-14" />
+                {dias.map((dia) => {
+                  const { nombre, numero } = formatearDiaCorto(dia.fecha);
+                  const libres = dia.franjas.reduce((t, f) => t + (f.pasada ? 0 : f.libres), 0);
+                  const activo = diaSeleccionado === dia.fecha;
+                  return (
+                    <th key={dia.fecha} scope="col">
+                      <button
+                        type="button"
+                        disabled={!onSeleccionarDia}
+                        onClick={() => onSeleccionarDia?.(dia.fecha)}
+                        aria-pressed={activo}
+                        className={cn(
+                          'w-full rounded-lg border px-2 py-1.5 text-center transition-colors',
+                          activo ? 'bg-cato-navy border-cato-navy text-white' : 'bg-cato-surface-header border-cato-border text-cato-slate',
+                          onSeleccionarDia && !activo && 'hover:border-cato-navy',
+                        )}
+                      >
+                        <span className="block uppercase font-semibold">{nombre}</span>
+                        <span className="block text-base font-bold leading-tight">{numero}</span>
+                        <span className={cn('block text-[11px] font-normal', activo ? 'text-cato-gold' : 'text-cato-muted')}>
+                          {libres} cupo{libres === 1 ? '' : 's'} libre{libres === 1 ? '' : 's'}
+                        </span>
+                      </button>
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+            <tbody>
+              {horas.map((hora, fila) => (
+                <tr key={hora}>
+                  <th scope="row" className="pr-1 text-right font-semibold text-cato-navy align-middle">
+                    {hora}
+                  </th>
+                  {dias.map((dia) => {
+                    const franja = dia.franjas[fila];
+                    if (!franja) return <td key={dia.fecha} />;
+                    const estado = estadoFranja(franja);
+                    const seleccionada = franjaSeleccionada === franja.inicio;
+                    const seleccionable = Boolean(onSeleccionarFranja) && franja.disponible;
+                    return (
+                      <td key={dia.fecha} className="p-0">
+                        <button
+                          type="button"
+                          data-estado={estado}
+                          disabled={!seleccionable}
+                          onClick={() => onSeleccionarFranja?.(franja)}
+                          aria-pressed={seleccionada}
+                          aria-label={`${dia.fecha} ${hora}: ${franja.ocupadas} de ${franja.capacidad} cupos ocupados`}
+                          className={cn(
+                            'w-full rounded-md border px-1.5 py-1 text-left transition-colors space-y-1',
+                            seleccionada ? 'bg-cato-navy border-cato-navy text-white' : ESTILO_FRANJA[estado],
+                            seleccionable && !seleccionada && 'hover:ring-2 hover:ring-cato-gold',
+                            !seleccionable && 'cursor-default',
+                          )}
+                        >
+                          <span className="flex items-center justify-between gap-1">
+                            <span className="font-semibold">
                               {franja.ocupadas}/{franja.capacidad}
                             </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              );
-            })}
-          </div>
+                            <span className="text-[10px]">
+                              {estado === 'pasada' ? 'pasada' : `${franja.libres} libre${franja.libres === 1 ? '' : 's'}`}
+                            </span>
+                          </span>
+                          <span className="flex gap-0.5" aria-hidden="true">
+                            {Array.from({ length: franja.capacidad }, (_, i) => (
+                              <span
+                                key={i}
+                                className={cn(
+                                  'h-1.5 flex-1 rounded-full',
+                                  i < franja.ocupadas
+                                    ? seleccionada
+                                      ? 'bg-cato-gold'
+                                      : SEGMENTO_OCUPADO[estado]
+                                    : 'bg-cato-border',
+                                )}
+                              />
+                            ))}
+                          </span>
+                          {mostrarEntrevistadores && franja.entrevistadoresOcupados.length > 0 && (
+                            <span className="flex flex-wrap gap-0.5">
+                              {franja.entrevistadoresOcupados.map((e) => (
+                                <span
+                                  key={e.catoliderId}
+                                  title={e.nombreCompleto}
+                                  className="inline-flex items-center justify-center rounded bg-role-catolider-bg text-role-catolider-text px-1 text-[10px] font-bold"
+                                >
+                                  {iniciales(e.nombreCompleto)}
+                                </span>
+                              ))}
+                            </span>
+                          )}
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </section>

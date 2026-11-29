@@ -81,6 +81,7 @@ export const PanelGestionCitas: FC = () => {
         <CalendarioSemanal
           disponibilidad={disponibilidad.datos}
           onCambiarSemana={(d) => setDia(sumarDias(disponibilidad.datos?.semanaInicio ?? dia, d))}
+          mostrarEntrevistadores
           diaSeleccionado={dia}
           onSeleccionarDia={setDia}
           onSeleccionarFranja={(franja) => {
@@ -106,7 +107,7 @@ export const PanelGestionCitas: FC = () => {
 
       {modalAsignarAbierto && (
         <ModalAsignarEntrevista
-          catolideres={citas.datos?.catolideres || []}
+          catolideres={disponibilidad.datos?.catolideres ?? citas.datos?.catolideres ?? []}
           franjaInicial={franjaParaAsignar}
           onCerrar={() => {
             setModalAsignarAbierto(false);
