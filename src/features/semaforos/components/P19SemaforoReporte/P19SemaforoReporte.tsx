@@ -12,6 +12,7 @@ import {
   Phone,
 } from 'lucide-react';
 import { useActiveSemester } from '../../../../components/layout/active-semester';
+import { useAuth } from '../../../auth/hooks/useAuth';
 import { semaforosService } from '../../services/semaforos.service';
 import { dashboardService } from '../../../../services/dashboard.service';
 import type {
@@ -20,9 +21,10 @@ import type {
 } from '../../types/semaforo.types';
 
 export const P19SemaforoReporte: React.FC = () => {
+  const { user } = useAuth();
   const semestreActivo = useActiveSemester();
   const anioActivo = parseInt(semestreActivo.split('/')[1] || '2026', 10);
-  const [proyectoId, setProyectoId] = useState<number>(1);
+  const [proyectoId, setProyectoId] = useState<number>(user?.proyectoAsignadoId || 4);
   const [listaProyectos, setListaProyectos] = useState<{ id: number; nombre: string }[]>([]);
   const [mesSeleccionado, setMesSeleccionado] = useState<string>('Septiembre');
   const [voluntarios, setVoluntarios] = useState<VoluntarioSemaforo[]>([]);
@@ -38,12 +40,20 @@ export const P19SemaforoReporte: React.FC = () => {
       .getCuposProyectos()
       .then((res) => {
         if (res && res.proyectos && res.proyectos.length > 0) {
-          setListaProyectos(res.proyectos.map((p) => ({ id: p.id, nombre: p.nombre })));
-          setProyectoId(res.proyectos[0].id);
+          const visibles =
+            user?.rol === 'CATOLIDER' && user?.proyectoAsignadoId
+              ? res.proyectos.filter((p) => p.id === user.proyectoAsignadoId)
+              : res.proyectos;
+          const lista = (visibles.length > 0 ? visibles : res.proyectos).map((p) => ({
+            id: p.id,
+            nombre: p.nombre,
+          }));
+          setListaProyectos(lista);
+          setProyectoId(lista[0].id);
         }
       })
       .catch((err) => console.error('Error cargando proyectos para semaforo:', err));
-  }, []);
+  }, [user?.rol, user?.proyectoAsignadoId]);
 
   // Cargar datos
   const cargarDatos = useCallback(async () => {
@@ -283,7 +293,7 @@ export const P19SemaforoReporte: React.FC = () => {
           </label>
           <div className="text-xs font-semibold text-slate-700 bg-slate-100 p-2 rounded-lg border border-slate-200 flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Mateo Alarcón (Catolíder Titular)</span>
+            <span>{user ? `${user.nombres} ${user.primerApellido}` : 'Catolíder Titular'}</span>
           </div>
         </div>
 
@@ -412,9 +422,9 @@ export const P19SemaforoReporte: React.FC = () => {
                   <th className="py-3 px-4 min-w-[200px]">Voluntario / Carrera</th>
                   <th className="py-3 px-3 min-w-[130px]">Horario Comprometido</th>
                   <th className="py-3 px-3 text-center w-24">Horas Mes</th>
-                  <th className="py-3 px-3 min-w-[200px]">Calificación Semáforo (RF-18)</th>
+                  <th className="py-3 px-3 min-w-[200px]">Calificación Semáforo</th>
                   <th className="py-3 px-4 min-w-[280px]">
-                    Justificación Obligatoria Pastoral (RF-19)
+                    Justificación Obligatoria Pastoral
                   </th>
                   <th className="py-3 px-3 text-center w-32">Acción Alerta</th>
                 </tr>
@@ -591,7 +601,7 @@ export const P19SemaforoReporte: React.FC = () => {
             <span className="font-semibold text-cato-navy">
               Normativa Pastoral UCB:
             </span>
-            <span>Los semáforos morados clasifican directamente para el ranking RF-22 de premiaciones.</span>
+            <span>Los semáforos morados clasifican directamente para el ranking de premiaciones.</span>
           </div>
         </div>
       </div>

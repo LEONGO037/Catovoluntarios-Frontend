@@ -109,12 +109,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           icon: Coins,
           roles: ['VOLUNTARIO'],
         },
-        {
-          to: '/podio',
-          label: 'Podio de Excelencia',
-          icon: Trophy,
-          roles: ['VOLUNTARIO'],
-        },
       ],
     },
     {
@@ -155,25 +149,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       group: 'Entrevistas y Psicología',
-      roles: ['CATOLIDER'],
+      roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
       items: [
         {
           to: '/entrevistas',
           label: 'Agendar Citas y Turnos',
           icon: Calendar,
-          roles: ['CATOLIDER'],
+          roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
         },
         {
           to: '/ficha-entrevista',
           label: 'Ficha de Entrevista',
           icon: ClipboardList,
-          roles: ['CATOLIDER'],
+          roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
         },
         {
           to: '/psicologia',
           label: 'Citas Psicológicas E-SRE',
           icon: Brain,
-          roles: ['CATOLIDER'],
+          roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
         },
       ],
     },
@@ -197,13 +191,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       group: 'Proyectos y Ubicación',
-      roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
+      roles: ['ADMIN_PASTORAL'],
       items: [
         {
           to: '/proyectos',
           label: 'Proyectos Receptores',
           icon: Building2,
-          roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
+          roles: ['ADMIN_PASTORAL'],
         },
         {
           to: '/ubicacion',

@@ -158,16 +158,20 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
     }
   };
 
+  if (!isAdmin) {
+    return (
+      <div className="space-y-4">
+        <AlertBanner
+          type="warning"
+          title="Acceso Restringido a Administrador Pastoral"
+          message="La gestión del catálogo completo de Proyectos Receptores es de uso exclusivo de Administración Pastoral."
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      {!isAdmin && (
-        <AlertBanner
-          type="info"
-          title="Modo Consulta (Solo Lectura)"
-          message="Como Catolíder tiene acceso de consulta al catálogo de Proyectos Receptores y sus respectivas fichas técnicas de la gestión activa."
-        />
-      )}
-
       {(error || actionError) && (
         <AlertBanner
           type="danger"

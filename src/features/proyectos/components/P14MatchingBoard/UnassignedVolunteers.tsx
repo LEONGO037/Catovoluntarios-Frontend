@@ -3,6 +3,7 @@ import { Search, Filter, Users, RefreshCw } from 'lucide-react';
 import type { VoluntarioAdmitido, FiltrosUbicacion, ProyectoReceptor } from '../../types/proyectos.types';
 import { CARRERAS_UCB } from '../../../../constants/carreras';
 import { POBLACIONES_OBJETIVO } from '../../../../constants/poblaciones';
+import { matchesPoblacionFilter } from '../../hooks/useMatching';
 import { VolunteerCard } from './VolunteerCard';
 
 export interface UnassignedVolunteersProps {
@@ -168,7 +169,9 @@ export const UnassignedVolunteers: React.FC<UnassignedVolunteersProps> = ({
         ) : (
           volunteers.map((vol) => {
             const matchesPopulation = Boolean(
-              currentProject?.poblacion_objetivo.includes(vol.poblacion_sugerida)
+              currentProject?.poblacion_objetivo.some((p) =>
+                matchesPoblacionFilter(vol.poblacion_sugerida, p)
+              )
             );
             return (
               <VolunteerCard

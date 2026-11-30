@@ -21,20 +21,24 @@ function ocupaBloque(cita: CitaVista): boolean {
   return cita.estado !== 'REPROGRAMADA';
 }
 
+const MAX_CITAS_POR_BLOQUE = 4;
+
 /** Matriz del día: bloques (filas) × Catolíder entrevistador (columnas), con totales. */
 export const MatrizCitasCatolider: FC<MatrizCitasCatoliderProps> = ({ horas, catolideres, citas }) => {
   const porCelda = new Map(citas.map((c) => [`${c.hora}|${c.catoliderId ?? 0}`, c]));
   const sinAsignar = citas.filter((c) => c.catoliderId === null || !catolideres.some((l) => l.userId === c.catoliderId));
   const usadosPorHora = (hora: string) => citas.filter((c) => c.hora === hora && ocupaBloque(c)).length;
   const citasPorCatolider = (id: number) => citas.filter((c) => c.catoliderId === id && ocupaBloque(c)).length;
-  const capacidad = catolideres.length;
+  const capacidad = Math.min(catolideres.length, MAX_CITAS_POR_BLOQUE);
 
   return (
     <section className="cato-card space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="text-lg">Matriz de citas por Catolíder</h2>
-          <p className="text-xs text-cato-muted">{capacidad} entrevistador(es) activo(s) en la gestión</p>
+          <p className="text-xs text-cato-muted">
+            {catolideres.length} entrevistador(es) activo(s) · máximo {capacidad} cita(s) por horario
+          </p>
         </div>
         <ul className="flex flex-wrap gap-2 text-[11px]" aria-label="Leyenda de estados">
           {(Object.keys(CELDA_POR_ESTADO) as EstadoCita[]).map((estado) => (

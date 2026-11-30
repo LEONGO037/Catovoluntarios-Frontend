@@ -31,6 +31,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAuthState((prev) => ({ ...prev, isLoading: true }));
     try {
       const response: LoginResponse = await authService.login(credentials);
+      if (response.user?.rol === 'POSTULANTE' || response.user?.rol === 'INTERESADO') {
+        throw new Error(
+          'Tu postulación está registrada, pero el acceso al sistema solo se habilita cuando Pastoral apruebe tu ingreso como Catovoluntario.',
+        );
+      }
       localStorage.setItem('catovoluntarios_token', response.accessToken);
       localStorage.setItem('catovoluntarios_user', JSON.stringify(response.user));
       setAuthState({

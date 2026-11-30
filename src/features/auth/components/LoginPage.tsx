@@ -52,18 +52,23 @@ export const LoginPage: React.FC = () => {
       const savedUserStr = localStorage.getItem('catovoluntarios_user');
       const loggedUser = savedUserStr ? JSON.parse(savedUserStr) : null;
 
-      if (loggedUser?.rol === 'POSTULANTE') {
+      if (loggedUser?.rol === 'POSTULANTE' || loggedUser?.rol === 'INTERESADO') {
+        localStorage.removeItem('catovoluntarios_token');
+        localStorage.removeItem('catovoluntarios_user');
         setPostulanteNotice(
-          'Tu postulación se encuentra registrada. Conforme a la normativa de Pastoral UCB, el acceso al panel operativo se habilitará una vez completadas las etapas de selección e inducción.',
+          'Tu postulación se encuentra registrada, pero el acceso al sistema solo se habilita una vez que seas aprobado como Catovoluntario.',
         );
       } else {
         navigate(getDefaultRouteForRole(loggedUser?.rol));
       }
     } catch (err: unknown) {
       const errObj = err as Error;
-      setErrorMessage(
-        errObj.message || 'Credenciales incorrectas. Verifica tu correo y contraseña.',
-      );
+      const msg = errObj.message || 'Credenciales incorrectas. Verifica tu correo y contraseña.';
+      if (msg.toLowerCase().includes('postulación') || msg.toLowerCase().includes('catovoluntario')) {
+        setPostulanteNotice(msg);
+      } else {
+        setErrorMessage(msg);
+      }
     } finally {
       setIsLoading(false);
     }

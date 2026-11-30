@@ -96,6 +96,7 @@ export interface VoluntarioRanking {
   score: number;
   merito: string;
   aprobadoRetiro: boolean;
+  premios?: string[];
 }
 
 export interface RankingResponse {

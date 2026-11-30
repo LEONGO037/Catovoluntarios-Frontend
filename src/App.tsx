@@ -107,11 +107,11 @@ export function App() {
             }
           />
 
-          {/* CATOLIDER: Agendar y Realizar Entrevistas / Citas Psicológicas */}
+          {/* ADMIN_PASTORAL y CATOLIDER: Agendar y Realizar Entrevistas / Citas Psicológicas */}
           <Route
             path="/entrevistas"
             element={
-              <RutaPorRol roles={['CATOLIDER']}>
+              <RutaPorRol roles={['ADMIN_PASTORAL', 'CATOLIDER']}>
                 <P07AgendaEntrevistas />
               </RutaPorRol>
             }
@@ -119,7 +119,7 @@ export function App() {
           <Route
             path="/ficha-entrevista"
             element={
-              <RutaPorRol roles={['CATOLIDER']}>
+              <RutaPorRol roles={['ADMIN_PASTORAL', 'CATOLIDER']}>
                 <AppShell>
                   <ListaFichasEntrevista />
                 </AppShell>
@@ -129,7 +129,7 @@ export function App() {
           <Route
             path="/ficha-entrevista/:entrevistaId"
             element={
-              <RutaPorRol roles={['CATOLIDER']}>
+              <RutaPorRol roles={['ADMIN_PASTORAL', 'CATOLIDER']}>
                 <AppShell>
                   <P08FichaEntrevista />
                 </AppShell>
@@ -139,7 +139,7 @@ export function App() {
           <Route
             path="/psicologia"
             element={
-              <RutaPorRol roles={['CATOLIDER']}>
+              <RutaPorRol roles={['ADMIN_PASTORAL', 'CATOLIDER']}>
                 <AppShell>
                   <ListaPostulantesEvaluables />
                 </AppShell>
@@ -149,7 +149,7 @@ export function App() {
           <Route
             path="/psicologia/:postulacionId"
             element={
-              <RutaPorRol roles={['CATOLIDER']}>
+              <RutaPorRol roles={['ADMIN_PASTORAL', 'CATOLIDER']}>
                 <AppShell>
                   <P09EvaluacionEsre />
                 </AppShell>
@@ -193,11 +193,11 @@ export function App() {
             }
           />
 
-          {/* ADMIN_PASTORAL y CATOLIDER (consulta): Proyectos; ADMIN_PASTORAL: Ubicación y Reasignaciones */}
+          {/* ADMIN_PASTORAL: Proyectos, Ubicación y Reasignaciones */}
           <Route
             path="/proyectos"
             element={
-              <RutaPorRol roles={['ADMIN_PASTORAL', 'CATOLIDER']}>
+              <RutaPorRol roles={['ADMIN_PASTORAL']}>
                 <AppShell>
                   <P13ReceptorCatalog />
                 </AppShell>
@@ -301,11 +301,11 @@ export function App() {
             }
           />
 
-          {/* ADMIN_PASTORAL, CATOLIDER y VOLUNTARIO: Nueva Pantalla de Podio y Premiación */}
+          {/* ADMIN_PASTORAL y CATOLIDER: Pantalla de Podio y Premiación */}
           <Route
             path="/podio"
             element={
-              <RutaPorRol roles={['ADMIN_PASTORAL', 'CATOLIDER', 'VOLUNTARIO']}>
+              <RutaPorRol roles={['ADMIN_PASTORAL', 'CATOLIDER']}>
                 <AppShell>
                   <PodioExcelenciaPage />
                 </AppShell>

@@ -11,6 +11,7 @@ import { ListaDiariaCitas } from './ListaDiariaCitas';
 import { MatrizCitasCatolider } from './MatrizCitasCatolider';
 import { ModalReprogramar } from './ModalReprogramar';
 import { ModalAsignarEntrevista } from './ModalAsignarEntrevista';
+import { ModalDetalleHorario } from './ModalDetalleHorario';
 import { CalendarPlus } from 'lucide-react';
 
 /** Vista de Administración Pastoral y Catolíderes en P-07. */
@@ -22,6 +23,7 @@ export const PanelGestionCitas: FC = () => {
   const [aReprogramar, setAReprogramar] = useState<CitaVista | null>(null);
   const [modalAsignarAbierto, setModalAsignarAbierto] = useState(false);
   const [franjaParaAsignar, setFranjaParaAsignar] = useState<FranjaDisponible | null>(null);
+  const [franjaInspeccion, setFranjaInspeccion] = useState<FranjaDisponible | null>(null);
   const [aviso, setAviso] = useState<{ tipo: 'success' | 'danger'; texto: string } | null>(null);
 
   const refrescar = async () => {
@@ -82,11 +84,11 @@ export const PanelGestionCitas: FC = () => {
           disponibilidad={disponibilidad.datos}
           onCambiarSemana={(d) => setDia(sumarDias(disponibilidad.datos?.semanaInicio ?? dia, d))}
           mostrarEntrevistadores
+          permitirInspeccion
           diaSeleccionado={dia}
           onSeleccionarDia={setDia}
           onSeleccionarFranja={(franja) => {
-            setFranjaParaAsignar(franja);
-            setModalAsignarAbierto(true);
+            setFranjaInspeccion(franja);
           }}
         />
       )}
@@ -103,6 +105,24 @@ export const PanelGestionCitas: FC = () => {
           />
           <MatrizCitasCatolider horas={horasDelDia} catolideres={citas.datos.catolideres} citas={citas.datos.citas} />
         </>
+      )}
+
+      {franjaInspeccion && (
+        <ModalDetalleHorario
+          franja={franjaInspeccion}
+          citasDiaActual={citas.datos?.citas}
+          fechaDiaActual={dia}
+          onCerrar={() => setFranjaInspeccion(null)}
+          onAgendarEnFranja={(franja) => {
+            setFranjaInspeccion(null);
+            setFranjaParaAsignar(franja);
+            setModalAsignarAbierto(true);
+          }}
+          onReprogramar={(cita) => {
+            setFranjaInspeccion(null);
+            setAReprogramar(cita);
+          }}
+        />
       )}
 
       {modalAsignarAbierto && (

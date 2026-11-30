@@ -54,19 +54,9 @@ export const PodioExcelenciaPage: React.FC = () => {
   const cargarRanking = useCallback(async () => {
     setCargando(true);
     try {
-      // 1. Obtener ranking calculado por algoritmo RF-22
       const dataRanking = await semaforosService.obtenerRankingDestacados(semestreActivo);
-      // 2. Obtener Base Madre para asociar los premios históricos
-      const dataBaseMadre = await semaforosService.obtenerBaseMadre({ semestre: semestreActivo });
-
-      const premiosMap = new Map<number, string[]>();
-      dataBaseMadre.voluntarios.forEach((v) => {
-        const nombresPremios = (v.premios || []).map((p) => p.nombrePremio);
-        premiosMap.set(v.id, nombresPremios);
-      });
 
       const listaFormateada: VoluntarioPodioView[] = dataRanking.rankingCompleto.map((item: VoluntarioRanking) => {
-        const misPremios = premiosMap.get(item.idUsuario) || [];
         return {
           id: item.idUsuario,
           posicion: item.posicion,
@@ -76,7 +66,7 @@ export const PodioExcelenciaPage: React.FC = () => {
           horasSemestre: item.horasSemestre,
           puntaje: item.score,
           semaforo: item.semaforosMorados > 0 ? 'MORADO' : 'VERDE',
-          premios: misPremios,
+          premios: item.premios || [],
         };
       });
 
@@ -169,7 +159,7 @@ export const PodioExcelenciaPage: React.FC = () => {
           </h1>
           <p className="text-sm text-cato-muted mt-0.5">
             {canAward
-              ? 'Visualiza el ranking de excelencia calculado por el algoritmo oficial RF-22 y otorga distinciones a los voluntarios destacados.'
+              ? 'Visualiza el ranking de excelencia y otorga distinciones a los voluntarios destacados.'
               : 'Consulta el cuadro de honor semestral y verifica tu posición en el Podio de Excelencia.'}
           </p>
         </div>
@@ -235,7 +225,7 @@ export const PodioExcelenciaPage: React.FC = () => {
       {cargando ? (
         <div className="bg-white rounded-2xl border border-cato-border p-12 text-center shadow-card">
           <Loader2 className="w-8 h-8 text-cato-gold animate-spin mx-auto mb-3" />
-          <p className="text-sm font-semibold text-cato-navy">Calculando ranking ponderado RF-22 con base de datos...</p>
+          <p className="text-sm font-semibold text-cato-navy">Calculando ranking ponderado con base de datos...</p>
         </div>
       ) : ranking.length === 0 ? (
         <div className="bg-white rounded-2xl border border-cato-border p-12 text-center shadow-card">

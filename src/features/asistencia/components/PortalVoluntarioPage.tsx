@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+/* oxlint-disable react/set-state-in-effect */
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Clock,
   Building2,
@@ -8,262 +9,635 @@ import {
   ShieldCheck,
   UserCheck,
   Smile,
+  Award,
+  Activity,
+  AlertCircle,
+  Loader2,
+  RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { Button } from '../../../components/ui/Button';
+import { apiClient } from '../../../services/api.client';
 
-interface RegistroHora {
+type NivelRango = 'JUNIOR' | 'PRO' | 'SUPER_PRO';
+type ColorSemaforo = 'MORADO' | 'VERDE' | 'AMARILLO' | 'ROJO';
+
+interface AsistenciaReciente {
   id: number;
+  asignacionId: number;
+  proyecto: string | null;
   fecha: string;
-  proyecto: string;
+  horaIngreso?: string;
+  horaSalida?: string;
   horas: number;
-  actividad: string;
-  estado: 'APROBADO' | 'PENDIENTE';
+  tareas: string;
+  tipoActividad: string;
+  estado: string;
+  observaciones?: string | null;
 }
 
-const INITIAL_REGISTROS: RegistroHora[] = [
-  {
-    id: 1,
-    fecha: '2026-11-21',
-    proyecto: 'Hogar San Ramón',
-    horas: 4,
-    actividad: 'Taller de estimulación cognitiva y lectura grupal con abuelitos',
-    estado: 'APROBADO',
+interface PortalResumenResponse {
+  voluntario: {
+    id: number;
+    nombre: string;
+    nombres: string;
+    ci: string;
+    carrera: string;
+  };
+  mensaje: string;
+  asignacion: {
+    id: number;
+    semestre: string;
+    condicion: string;
+    horario: string;
+    polizaValidada: boolean;
+    induccionCompletada: boolean;
+    habilitadoCampo: boolean;
+  } | null;
+  proyecto: {
+    id: number;
+    nombre: string;
+    direccion: string;
+    zona: string;
+    poblacion: string;
+    actividades: string;
+    supervisor: string;
+    supervisorTelefono: string;
+    tarifaPasaje: number;
+  } | null;
+  catolider: { nombre: string; celular: string } | null;
+  catoliderAprendiz: { nombre: string; celular: string } | null;
+  poliza: {
+    numero: string | null;
+    vigenciaInicio: string | null;
+    vigenciaFin: string | null;
+    estado: string;
+  } | null;
+  horas: {
+    semestre: string;
+    meta: number;
+    total: number;
+    presenciales: number;
+    noPresenciales: number;
+    emergentes: number;
+    validadas: number;
+    semanaActual: number;
+    metaSemanal: number;
+    porcentaje: number;
+  };
+  nivel: {
+    actual: NivelRango;
+    horasHistoricas: number;
+    faltanParaSiguiente: number;
+  };
+  semaforoActual: {
+    color: ColorSemaforo;
+    mes: string;
+    anio: number;
+    observaciones: string;
+  } | null;
+  asistenciasRecientes: AsistenciaReciente[];
+}
+
+const RANGO_CONFIG: Record<
+  NivelRango,
+  { label: string; desc: string; badgeClass: string }
+> = {
+  JUNIOR: {
+    label: 'Junior',
+    desc: 'Voluntario inicial (< 30 hrs acumuladas)',
+    badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
   },
-  {
-    id: 2,
-    fecha: '2026-11-14',
-    proyecto: 'Hogar San Ramón',
-    horas: 4,
-    actividad: 'Apoyo en almuerzo y juegos de mesa recreativos',
-    estado: 'APROBADO',
+  PRO: {
+    label: 'Pro',
+    desc: 'Voluntario intermedio (30 a 59 hrs acumuladas)',
+    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
   },
-  {
-    id: 3,
-    fecha: '2026-11-07',
-    proyecto: 'Hogar San Ramón',
-    horas: 4,
-    actividad: 'Dinámicas musicales y acompañamiento en patio',
-    estado: 'APROBADO',
+  SUPER_PRO: {
+    label: 'Super Pro',
+    desc: 'Voluntario destacado (60+ hrs acumuladas)',
+    badgeClass: 'bg-purple-50 text-purple-800 border-purple-200',
   },
-];
+};
+
+const SEMAFORO_CONFIG: Record<
+  ColorSemaforo,
+  { label: string; badgeClass: string; dotClass: string }
+> = {
+  MORADO: {
+    label: 'Morado · Desempeño Sobresaliente',
+    badgeClass: 'bg-purple-50 text-purple-800 border-purple-200',
+    dotClass: 'bg-purple-600',
+  },
+  VERDE: {
+    label: 'Verde · Desempeño Satisfactorio',
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    dotClass: 'bg-emerald-500',
+  },
+  AMARILLO: {
+    label: 'Amarillo · En Observación / Mejora',
+    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+    dotClass: 'bg-amber-500',
+  },
+  ROJO: {
+    label: 'Rojo · Atención Prioritaria',
+    badgeClass: 'bg-rose-50 text-rose-800 border-rose-200',
+    dotClass: 'bg-rose-600',
+  },
+};
+
+function calcularMinutosEntreHoras(horaIngreso: string, horaSalida: string): number | null {
+  if (!horaIngreso || !horaSalida) return null;
+  const [h1, m1] = horaIngreso.split(':').map(Number);
+  const [h2, m2] = horaSalida.split(':').map(Number);
+  if ([h1, m1, h2, m2].some((v) => Number.isNaN(v))) return null;
+  const diff = h2 * 60 + m2 - (h1 * 60 + m1);
+  return diff > 0 ? diff : null;
+}
+
+function formatearHorasYMinutos(horasDecimal: number): string {
+  const totalMin = Math.max(0, Math.round(horasDecimal * 60));
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return `${h} h ${m} min`;
+}
+
+function formatearMinutos(totalMinutos: number | null): string {
+  if (totalMinutos === null || totalMinutos <= 0) return 'Horario inválido';
+  const h = Math.floor(totalMinutos / 60);
+  const m = totalMinutos % 60;
+  return `${h} h ${m} min`;
+}
 
 export const PortalVoluntarioPage: React.FC = () => {
   const { user } = useAuth();
-  const proyectoNombre = user?.proyectoNombre || 'Hogar San Ramón';
+  const hoyLocal = useMemo(() => new Date().toLocaleDateString('en-CA'), []);
 
-  const [registros, setRegistros] = useState<RegistroHora[]>(INITIAL_REGISTROS);
-  const [fecha, setFecha] = useState('2026-11-25');
-  const [horas, setHoras] = useState(4);
+  const [resumen, setResumen] = useState<PortalResumenResponse | null>(null);
+  const [cargando, setCargando] = useState<boolean>(true);
+  const [guardando, setGuardando] = useState<boolean>(false);
+
+  const [fecha, setFecha] = useState(hoyLocal);
+  const [horaIngreso, setHoraIngreso] = useState('09:00');
+  const [horaSalida, setHoraSalida] = useState('13:00');
+  const [tipoActividad, setTipoActividad] = useState<'PRESENCIAL' | 'NO_PRESENCIAL'>('PRESENCIAL');
   const [actividad, setActividad] = useState('');
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ tipo: 'success' | 'error'; mensaje: string } | null>(null);
 
-  const horasBasePrevias = 50; // Horas acumuladas previas en el semestre
-  const totalHoras = horasBasePrevias + registros.reduce((acc, r) => acc + r.horas, 0);
-  const metaHoras = 64;
-  const porcentaje = Math.min(100, Math.round((totalHoras / metaHoras) * 100));
+  const cargarResumen = useCallback(async () => {
+    setCargando(true);
+    try {
+      const data = await apiClient.get<PortalResumenResponse>('/portal-voluntario/resumen');
+      setResumen(data);
+    } catch (err: any) {
+      console.error('Error cargando resumen del catovoluntario:', err);
+      setToast({
+        tipo: 'error',
+        mensaje: err?.message || 'No se pudo cargar tu información de voluntariado.',
+      });
+    } finally {
+      setCargando(false);
+    }
+  }, []);
 
-  const handleRegistrarHoras = (e: React.FormEvent) => {
+  useEffect(() => {
+    void cargarResumen();
+  }, [cargarResumen]);
+
+  const minutosCalculados = useMemo(
+    () => calcularMinutosEntreHoras(horaIngreso, horaSalida),
+    [horaIngreso, horaSalida],
+  );
+  const duracionTexto = useMemo(
+    () => formatearMinutos(minutosCalculados),
+    [minutosCalculados],
+  );
+
+  const handleRegistrarHoras = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!actividad.trim() || horas <= 0) return;
+    if (!actividad.trim()) return;
+    if (minutosCalculados === null || minutosCalculados <= 0) {
+      setToast({
+        tipo: 'error',
+        mensaje: 'La hora de salida debe ser posterior a la hora de llegada.',
+      });
+      return;
+    }
 
-    const nuevo: RegistroHora = {
-      id: Date.now(),
-      fecha,
-      proyecto: proyectoNombre,
-      horas: Number(horas),
-      actividad: actividad.trim(),
-      estado: 'PENDIENTE',
-    };
+    setGuardando(true);
+    setToast(null);
+    try {
+      const resp = await apiClient.post<{ message: string }>('/asistencia/marcar', {
+        fecha,
+        horaIngreso,
+        horaSalida,
+        tareasRealizadas: actividad.trim(),
+        tipoActividad,
+      });
 
-    setRegistros((prev) => [nuevo, ...prev]);
-    setActividad('');
-    setToast('¡Tus horas fueron registradas y enviadas a tu Catolíder para validación!');
-    setTimeout(() => setToast(null), 4000);
+      setActividad('');
+      setToast({
+        tipo: 'success',
+        mensaje:
+          resp?.message ||
+          `¡Jornada registrada (${duracionTexto}) y enviada a tu Catolíder para validación!`,
+      });
+      await cargarResumen();
+      setTimeout(() => setToast(null), 5000);
+    } catch (err: any) {
+      setToast({
+        tipo: 'error',
+        mensaje: err?.message || 'No se pudo registrar la jornada.',
+      });
+    } finally {
+      setGuardando(false);
+    }
   };
+
+  const proyectoNombre =
+    resumen?.proyecto?.nombre || user?.proyectoNombre || 'Sin proyecto receptor asignado';
+  const totalHoras = resumen?.horas?.total ?? 0;
+  const metaHoras = resumen?.horas?.meta ?? 64;
+  const porcentaje = resumen?.horas?.porcentaje ?? 0;
+  const nivelActual = resumen?.nivel?.actual ?? 'JUNIOR';
+  const rangoInfo = RANGO_CONFIG[nivelActual] || RANGO_CONFIG.JUNIOR;
+  const semaforoActual = resumen?.semaforoActual ?? null;
+  const semaforoInfo = semaforoActual ? SEMAFORO_CONFIG[semaforoActual.color] : null;
+  const registros = resumen?.asistenciasRecientes ?? [];
 
   return (
     <div className="space-y-6">
       {/* Encabezado */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full border border-amber-200 inline-flex items-center gap-1.5">
-            <Smile className="w-3.5 h-3.5 text-amber-700" />
-            Portal del Catovoluntario
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full border border-amber-200 inline-flex items-center gap-1.5">
+              <Smile className="w-3.5 h-3.5 text-amber-700" />
+              Portal del Catovoluntario
+            </span>
+            <button
+              type="button"
+              onClick={() => void cargarResumen()}
+              className="p-1.5 text-cato-muted hover:text-cato-navy rounded-lg hover:bg-slate-100 transition-colors"
+              title="Actualizar información"
+            >
+              <RefreshCw className={`w-4 h-4 ${cargando ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
           <h1 className="text-2xl sm:text-3xl font-black text-cato-navy mt-2">
             Mis Voluntariados y Registro de Horas
           </h1>
           <p className="text-sm text-cato-muted mt-0.5">
-            Hola <strong className="text-cato-navy">{user?.nombres}</strong>, consulta tu proyecto asignado, horas acumuladas y registra tus jornadas.
+            Hola <strong className="text-cato-navy">{resumen?.voluntario?.nombres || user?.nombres}</strong>, revisa tu proyecto asignado, tu rango, tu rendimiento en el semáforo y registra tus horarios de entrada y salida.
           </p>
         </div>
       </div>
 
       {toast && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl flex items-center gap-2 text-sm font-semibold shadow-sm">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>{toast}</span>
+        <div
+          className={`px-4 py-3 rounded-xl flex items-center gap-2 text-sm font-semibold shadow-sm ${
+            toast.tipo === 'success'
+              ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+              : 'bg-rose-50 border border-rose-200 text-rose-800'
+          }`}
+        >
+          {toast.tipo === 'success' ? (
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+          )}
+          <span>{toast.mensaje}</span>
         </div>
       )}
 
-      {/* Tarjetas de Mi Voluntariado y Progreso */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Mi Voluntariado Asignado */}
-        <div className="bg-white rounded-2xl border border-cato-border p-5 shadow-card space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase text-cato-muted tracking-wider">
-              Voluntariado Actual
-            </span>
-            <span className="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-              Activo
-            </span>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-cato-navy text-cato-gold flex items-center justify-center shrink-0">
-              <Building2 className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="font-black text-base text-cato-navy">{proyectoNombre}</h3>
-              <p className="text-xs text-cato-muted">Obrajes, Zona Sur · Sábados 09:00 - 13:00</p>
-            </div>
-          </div>
-          <div className="pt-2 border-t border-gray-100 space-y-1.5 text-xs text-cato-slate">
-            <p className="flex items-center gap-2">
-              <UserCheck className="w-3.5 h-3.5 text-cato-gold" />
-              <span>
-                Catolíder: <strong>Camila Rojas Quispe</strong>
-              </span>
-            </p>
-            <p className="flex items-center gap-2">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>
-                Seguro Estudiantil: <strong className="text-emerald-700">Vigente y Validado</strong>
-              </span>
-            </p>
-          </div>
+      {cargando && !resumen ? (
+        <div className="bg-white rounded-2xl border border-cato-border p-12 text-center shadow-card">
+          <Loader2 className="w-8 h-8 text-cato-gold animate-spin mx-auto mb-3" />
+          <p className="text-sm font-semibold text-cato-navy">Cargando tu portal de voluntariado...</p>
         </div>
-
-        {/* Progreso de Horas */}
-        <div className="bg-white rounded-2xl border border-cato-border p-5 shadow-card flex flex-col justify-between space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase text-cato-muted tracking-wider">
-              Mis Horas Acumuladas
-            </span>
-            <Clock className="w-5 h-5 text-cato-gold" />
-          </div>
-          <div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-black text-cato-navy">{totalHoras}</span>
-              <span className="text-sm text-cato-muted font-semibold">/ {metaHoras} hrs meta</span>
-            </div>
-            <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden mt-3">
-              <div
-                className="h-full bg-gradient-to-r from-cato-navy to-cato-gold rounded-full transition-all duration-300"
-                style={{ width: `${porcentaje}%` }}
-              />
-            </div>
-            <p className="text-xs text-cato-muted mt-2 font-medium">
-              Has completado el <strong className="text-cato-navy">{porcentaje}%</strong> de tu meta semestral.
-            </p>
-          </div>
-        </div>
-
-        {/* Formulario Rápido Registrar Horas */}
-        <div className="bg-white rounded-2xl border border-cato-border p-5 shadow-card">
-          <h3 className="font-black text-sm text-cato-navy flex items-center gap-2 mb-3">
-            <PlusCircle className="w-4 h-4 text-cato-gold" />
-            Registrar Mis Horas de Jornada
-          </h3>
-          <form onSubmit={handleRegistrarHoras} className="space-y-3">
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="block text-[11px] font-bold text-cato-slate mb-1">Fecha</label>
-                <input
-                  type="date"
-                  value={fecha}
-                  onChange={(e) => setFecha(e.target.value)}
-                  required
-                  className="w-full border border-cato-border rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-cato-navy/20"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold text-cato-slate mb-1">Horas</label>
-                <input
-                  type="number"
-                  min={1}
-                  max={8}
-                  value={horas}
-                  onChange={(e) => setHoras(Number(e.target.value))}
-                  required
-                  className="w-full border border-cato-border rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-cato-navy/20"
-                />
+      ) : (
+        <>
+          {/* Tarjeta de Rango y Rendimiento Actual en el Semáforo */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-white rounded-2xl border border-cato-border p-5 shadow-card flex items-start justify-between gap-4">
+              <div className="space-y-1.5">
+                <span className="text-xs font-bold uppercase text-cato-muted tracking-wider">
+                  Tu Rango de Voluntario
+                </span>
+                <div className="flex items-center gap-2.5 flex-wrap pt-0.5">
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-sm font-black px-3 py-1 rounded-full border ${rangoInfo.badgeClass}`}
+                  >
+                    <Award className="w-4 h-4" />
+                    Rango {rangoInfo.label}
+                  </span>
+                  <span className="text-xs font-semibold text-cato-slate">
+                    {formatearHorasYMinutos(resumen?.nivel?.horasHistoricas ?? totalHoras)} acumuladas
+                  </span>
+                </div>
+                <p className="text-xs text-cato-muted">
+                  {rangoInfo.desc}
+                  {resumen?.nivel?.faltanParaSiguiente
+                    ? ` · Te faltan ${resumen.nivel.faltanParaSiguiente} hrs para el siguiente rango.`
+                    : ' · ¡Alcanzaste el rango máximo!'}
+                </p>
               </div>
             </div>
-            <div>
-              <label className="block text-[11px] font-bold text-cato-slate mb-1">
-                Actividad realizada
-              </label>
-              <input
-                type="text"
-                value={actividad}
-                onChange={(e) => setActividad(e.target.value)}
-                placeholder="Ej. Apoyo en comedor y talleres..."
-                required
-                className="w-full border border-cato-border rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-cato-navy/20"
-              />
+
+            <div className="bg-white rounded-2xl border border-cato-border p-5 shadow-card space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase text-cato-muted tracking-wider flex items-center gap-1.5">
+                  <Activity className="w-4 h-4 text-cato-gold" />
+                  Rendimiento Actual en el Semáforo
+                </span>
+                {semaforoActual && (
+                  <span className="text-[11px] font-semibold text-cato-muted">
+                    {semaforoActual.mes} {semaforoActual.anio}
+                  </span>
+                )}
+              </div>
+
+              {semaforoActual && semaforoInfo ? (
+                <div className="space-y-1.5 pt-0.5">
+                  <span
+                    className={`inline-flex items-center gap-2 text-xs font-extrabold px-3 py-1 rounded-full border ${semaforoInfo.badgeClass}`}
+                  >
+                    <span className={`w-2.5 h-2.5 rounded-full ${semaforoInfo.dotClass}`} />
+                    {semaforoInfo.label}
+                  </span>
+                  <p className="text-xs text-cato-slate">
+                    <strong className="text-cato-navy">Observación de tu Catolíder:</strong>{' '}
+                    {semaforoActual.observaciones?.trim()
+                      ? semaforoActual.observaciones
+                      : 'Sin observaciones adicionales registradas.'}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-xs text-cato-muted pt-1">
+                  Tu Catolíder aún no ha registrado tu calificación mensual en el semáforo para este periodo.
+                </p>
+              )}
             </div>
-            <Button variant="cta" size="sm" type="submit" className="w-full font-bold">
-              Registrar Jornada
-            </Button>
-          </form>
-        </div>
-      </div>
+          </div>
 
-      {/* Historial de Jornadas */}
-      <div className="bg-white rounded-2xl border border-cato-border shadow-card overflow-hidden">
-        <div className="p-4 border-b border-cato-border flex items-center justify-between">
-          <h2 className="font-bold text-base text-cato-navy flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-cato-gold" />
-            Historial de Mis Horas Registradas
-          </h2>
-        </div>
+          {/* Tarjetas de Mi Voluntariado, Progreso y Formulario */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Mi Voluntariado Asignado */}
+            <div className="bg-white rounded-2xl border border-cato-border p-5 shadow-card space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase text-cato-muted tracking-wider">
+                  Voluntariado Actual
+                </span>
+                <span
+                  className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                    resumen?.asignacion?.habilitadoCampo
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-amber-50 text-amber-800 border-amber-200'
+                  }`}
+                >
+                  {resumen?.asignacion?.habilitadoCampo ? 'Habilitado en Campo' : 'Pendiente Habilitación'}
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-xl bg-cato-navy text-cato-gold flex items-center justify-center shrink-0">
+                  <Building2 className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="font-black text-base text-cato-navy">{proyectoNombre}</h3>
+                  <p className="text-xs text-cato-muted">
+                    {resumen?.proyecto
+                      ? `${resumen.proyecto.zona || resumen.proyecto.direccion} · ${
+                          resumen.asignacion?.horario || 'Horario coordinado'
+                        }`
+                      : 'Aún sin proyecto receptor asignado'}
+                  </p>
+                </div>
+              </div>
+              <div className="pt-2 border-t border-gray-100 space-y-1.5 text-xs text-cato-slate">
+                <p className="flex items-center gap-2">
+                  <UserCheck className="w-3.5 h-3.5 text-cato-gold" />
+                  <span>
+                    Catolíder: <strong>{resumen?.catolider?.nombre || 'Por asignar'}</strong>
+                  </span>
+                </p>
+                <p className="flex items-center gap-2">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>
+                    Seguro Estudiantil:{' '}
+                    <strong className={resumen?.asignacion?.polizaValidada ? 'text-emerald-700' : 'text-amber-700'}>
+                      {resumen?.asignacion?.polizaValidada ? 'Vigente y Validado' : 'Pendiente de validación'}
+                    </strong>
+                  </span>
+                </p>
+              </div>
+            </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-cato-canvas border-b border-cato-border text-[11px] uppercase text-cato-muted font-bold">
-                <th className="py-3 px-4">Fecha</th>
-                <th className="py-3 px-4">Proyecto Receptor</th>
-                <th className="py-3 px-4">Horas</th>
-                <th className="py-3 px-4">Actividad Realizada</th>
-                <th className="py-3 px-4">Estado</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-cato-border text-sm">
-              {registros.map((r) => (
-                <tr key={r.id} className="hover:bg-gray-50/70">
-                  <td className="py-3 px-4 text-xs font-semibold text-cato-navy">{r.fecha}</td>
-                  <td className="py-3 px-4 text-xs text-cato-slate">{r.proyecto}</td>
-                  <td className="py-3 px-4 font-bold text-cato-navy">{r.horas} hrs</td>
-                  <td className="py-3 px-4 text-xs text-cato-slate">{r.actividad}</td>
-                  <td className="py-3 px-4">
-                    {r.estado === 'APROBADO' ? (
-                      <span className="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-                        Validado por Catolíder
-                      </span>
-                    ) : (
-                      <span className="text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full">
-                        Pendiente de aprobación
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+            {/* Progreso de Horas */}
+            <div className="bg-white rounded-2xl border border-cato-border p-5 shadow-card flex flex-col justify-between space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase text-cato-muted tracking-wider">
+                  Mis Horas Acumuladas
+                </span>
+                <Clock className="w-5 h-5 text-cato-gold" />
+              </div>
+              <div>
+                <div className="flex items-baseline gap-2 flex-wrap">
+                  <span className="text-2xl sm:text-3xl font-black text-cato-navy">
+                    {formatearHorasYMinutos(totalHoras)}
+                  </span>
+                  <span className="text-sm text-cato-muted font-semibold">/ {metaHoras} h meta</span>
+                </div>
+                <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden mt-3">
+                  <div
+                    className="h-full bg-gradient-to-r from-cato-navy to-cato-gold rounded-full transition-all duration-300"
+                    style={{ width: `${porcentaje}%` }}
+                  />
+                </div>
+                <p className="text-xs text-cato-muted mt-2 font-medium">
+                  Has completado el <strong className="text-cato-navy">{porcentaje}%</strong> de tu meta semestral ({formatearHorasYMinutos(resumen?.horas?.validadas ?? 0)} validadas).
+                </p>
+              </div>
+            </div>
+
+            {/* Formulario Registrar Asistencia con Hora de Llegada y Salida */}
+            <div className="bg-white rounded-2xl border border-cato-border p-5 shadow-card">
+              <h3 className="font-black text-sm text-cato-navy flex items-center gap-2 mb-3">
+                <PlusCircle className="w-4 h-4 text-cato-gold" />
+                Registrar Asistencia por Horario
+              </h3>
+              <form onSubmit={handleRegistrarHoras} className="space-y-2.5">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label htmlFor="asistencia-fecha" className="block text-[11px] font-bold text-cato-slate mb-1">
+                      Fecha
+                    </label>
+                    <input
+                      id="asistencia-fecha"
+                      type="date"
+                      max={hoyLocal}
+                      value={fecha}
+                      onChange={(e) => setFecha(e.target.value)}
+                      required
+                      className="w-full border border-cato-border rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-cato-navy/20"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="asistencia-tipo" className="block text-[11px] font-bold text-cato-slate mb-1">
+                      Modalidad
+                    </label>
+                    <select
+                      id="asistencia-tipo"
+                      value={tipoActividad}
+                      onChange={(e) =>
+                        setTipoActividad(e.target.value as 'PRESENCIAL' | 'NO_PRESENCIAL')
+                      }
+                      className="w-full border border-cato-border rounded-lg px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-cato-navy/20"
+                    >
+                      <option value="PRESENCIAL">Presencial</option>
+                      <option value="NO_PRESENCIAL">No Presencial</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label htmlFor="asistencia-llegada" className="block text-[11px] font-bold text-cato-slate mb-1">
+                      Hora de llegada
+                    </label>
+                    <input
+                      id="asistencia-llegada"
+                      type="time"
+                      value={horaIngreso}
+                      onChange={(e) => setHoraIngreso(e.target.value)}
+                      required
+                      className="w-full border border-cato-border rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-cato-navy/20"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="asistencia-salida" className="block text-[11px] font-bold text-cato-slate mb-1">
+                      Hora de salida
+                    </label>
+                    <input
+                      id="asistencia-salida"
+                      type="time"
+                      value={horaSalida}
+                      onChange={(e) => setHoraSalida(e.target.value)}
+                      required
+                      className="w-full border border-cato-border rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-cato-navy/20"
+                    />
+                  </div>
+                </div>
+
+                <div
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold flex items-center justify-between border ${
+                    minutosCalculados
+                      ? 'bg-amber-50/70 border-amber-200 text-cato-navy'
+                      : 'bg-rose-50 border-rose-200 text-rose-700'
+                  }`}
+                >
+                  <span>Tiempo calculado automáticamente:</span>
+                  <span data-testid="duracion-calculada">{duracionTexto}</span>
+                </div>
+
+                <div>
+                  <label htmlFor="asistencia-actividad" className="block text-[11px] font-bold text-cato-slate mb-1">
+                    Actividad realizada
+                  </label>
+                  <input
+                    id="asistencia-actividad"
+                    type="text"
+                    value={actividad}
+                    onChange={(e) => setActividad(e.target.value)}
+                    placeholder="Ej. Apoyo en comedor y talleres..."
+                    required
+                    className="w-full border border-cato-border rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-cato-navy/20"
+                  />
+                </div>
+                <Button
+                  variant="cta"
+                  size="sm"
+                  type="submit"
+                  disabled={guardando || !minutosCalculados}
+                  className="w-full font-bold"
+                >
+                  {guardando ? 'Registrando...' : 'Registrar Asistencia'}
+                </Button>
+              </form>
+            </div>
+          </div>
+
+          {/* Historial de Jornadas */}
+          <div className="bg-white rounded-2xl border border-cato-border shadow-card overflow-hidden">
+            <div className="p-4 border-b border-cato-border flex items-center justify-between">
+              <h2 className="font-bold text-base text-cato-navy flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-cato-gold" />
+                Historial de Mis Horas Registradas
+              </h2>
+            </div>
+
+            {registros.length === 0 ? (
+              <div className="p-8 text-center text-xs text-cato-muted">
+                Aún no registraste asistencias en este semestre. Utiliza el formulario superior para marcar tu hora de llegada y salida.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-cato-canvas border-b border-cato-border text-[11px] uppercase text-cato-muted font-bold">
+                      <th className="py-3 px-4">Fecha</th>
+                      <th className="py-3 px-4">Proyecto Receptor</th>
+                      <th className="py-3 px-4">Horario</th>
+                      <th className="py-3 px-4">Duración</th>
+                      <th className="py-3 px-4">Actividad Realizada</th>
+                      <th className="py-3 px-4">Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-cato-border text-sm">
+                    {registros.map((r) => (
+                      <tr key={r.id} className="hover:bg-gray-50/70">
+                        <td className="py-3 px-4 text-xs font-semibold text-cato-navy">{r.fecha}</td>
+                        <td className="py-3 px-4 text-xs text-cato-slate">
+                          {r.proyecto || proyectoNombre}
+                        </td>
+                        <td className="py-3 px-4 text-xs text-cato-slate">
+                          {r.horaIngreso && r.horaSalida
+                            ? `${r.horaIngreso} - ${r.horaSalida}`
+                            : '-'}
+                        </td>
+                        <td className="py-3 px-4 font-bold text-cato-navy">
+                          {formatearHorasYMinutos(r.horas)}
+                        </td>
+                        <td className="py-3 px-4 text-xs text-cato-slate">{r.tareas}</td>
+                        <td className="py-3 px-4">
+                          {r.estado === 'APROBADO_CATOLIDER' ||
+                          r.estado === 'CONCILIADO_PASTORAL' ||
+                          r.estado === 'APROBADO' ? (
+                            <span className="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                              {r.estado === 'CONCILIADO_PASTORAL'
+                                ? 'Conciliado Pastoral'
+                                : 'Validado por Catolíder'}
+                            </span>
+                          ) : r.estado === 'OBSERVADO_CATOLIDER' ||
+                            r.estado === 'RECHAZADO' ||
+                            r.estado === 'OBSERVADO' ? (
+                            <span className="text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">
+                              Observado
+                            </span>
+                          ) : (
+                            <span className="text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                              Pendiente de aprobación
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 };

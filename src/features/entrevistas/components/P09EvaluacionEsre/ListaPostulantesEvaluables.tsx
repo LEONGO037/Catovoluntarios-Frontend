@@ -25,7 +25,7 @@ export const ListaPostulantesEvaluables: FC = () => {
         <div>
           <h1>Evaluación psicológica E-SRE</h1>
           <p className="text-sm text-cato-muted mt-1 flex items-center gap-1.5">
-            <Lock className="w-3.5 h-3.5" /> Módulo confidencial · solo Administración Pastoral
+            <Lock className="w-3.5 h-3.5" /> Módulo confidencial · Administración Pastoral y Catolíderes
           </p>
         </div>
         <div className="w-56">

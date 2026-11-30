@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { postulacionesApi } from '../../../services/postulaciones.service';
+import { proyectosService } from '../../proyectos/services/proyectos.service';
+import type { ProyectoReceptor } from '../../proyectos/types/proyectos.types';
 import { NotificationModal } from '../../../components/feedback/NotificationModal';
 import { useActiveSemester } from '../../../components/layout/active-semester';
 import {
@@ -14,6 +16,7 @@ import {
   UserMinus,
   Mail,
   Loader2,
+  Building2,
 } from 'lucide-react';
 
 interface CatoliderVigente {
@@ -24,6 +27,7 @@ interface CatoliderVigente {
   ci: string;
   modalidadLiderazgo?: string;
   semestreLiderazgo?: string;
+  proyectoReceptorAsignadoId?: number | null;
   esCatoliderVigente: boolean;
 }
 
@@ -47,6 +51,7 @@ export const SeleccionCatolideres: React.FC = () => {
 
   const [voluntariosElegibles, setVoluntariosElegibles] = useState<VoluntarioElegible[]>([]);
   const [catolideresVigentes, setCatolideresVigentes] = useState<CatoliderVigente[]>([]);
+  const [proyectosDisponibles, setProyectosDisponibles] = useState<ProyectoReceptor[]>([]);
   const [cargando, setCargando] = useState(false);
 
   // Filtros de búsqueda y modalidad
@@ -58,8 +63,10 @@ export const SeleccionCatolideres: React.FC = () => {
   const [voluntarioId, setVoluntarioId] = useState<number>(0);
   const [modalidad, setModalidad] = useState('Catolíder y Voluntario de Campo');
   const [catoliderTipo, setCatoliderTipo] = useState('Titular');
+  const [proyectoAsignadoForm, setProyectoAsignadoForm] = useState<string>('');
   const [semestre, setSemestre] = useState(activeSemester || '2/2026');
   const [asignando, setAsignando] = useState(false);
+  const [actualizandoProyectoId, setActualizandoProyectoId] = useState<number | null>(null);
 
   // Notificación amigable
   const [notificacion, setNotificacion] = useState<{
@@ -77,12 +84,14 @@ export const SeleccionCatolideres: React.FC = () => {
   const cargarDatos = useCallback(async () => {
     setCargando(true);
     try {
-      const [elegibles, vigentes] = await Promise.all([
+      const [elegibles, vigentes, proyectos] = await Promise.all([
         postulacionesApi.obtenerVoluntariosElegibles(),
         postulacionesApi.obtenerCatolideresVigentes('ADMIN_PASTORAL', activeSemester),
+        proyectosService.fetchProyectos(activeSemester).catch(() => []),
       ]);
       setVoluntariosElegibles(elegibles);
       setCatolideresVigentes(vigentes);
+      setProyectosDisponibles(proyectos.filter((p) => p.estado === 'activo'));
       setVoluntarioId((prevId) => {
         const existe = elegibles.some((e: VoluntarioElegible) => e.id === prevId);
         if (existe) return prevId;
@@ -177,6 +186,33 @@ export const SeleccionCatolideres: React.FC = () => {
     }
   };
 
+  const handleCambiarProyectoLider = async (liderId: number, proyectoStr: string) => {
+    const proyectoId = proyectoStr ? Number(proyectoStr) : null;
+    setActualizandoProyectoId(liderId);
+    try {
+      await postulacionesApi.asignarProyectoCatolider(liderId, proyectoId, 'Titular');
+      setNotificacion({
+        abierto: true,
+        tipo: 'success',
+        titulo: 'Proyecto Asignado',
+        mensaje: proyectoId
+          ? 'El Catolíder fue vinculado correctamente al Proyecto Receptor seleccionado.'
+          : 'Se desvinculó el Proyecto Receptor del Catolíder.',
+      });
+      await cargarDatos();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Error al asignar proyecto';
+      setNotificacion({
+        abierto: true,
+        tipo: 'error',
+        titulo: 'Error al asignar proyecto',
+        mensaje: msg,
+      });
+    } finally {
+      setActualizandoProyectoId(null);
+    }
+  };
+
   const handleAsignar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!voluntarioId) {
@@ -195,6 +231,7 @@ export const SeleccionCatolideres: React.FC = () => {
         modalidadLiderazgo: modalidad,
         semestre,
         catoliderTipo,
+        proyectoReceptorAsignadoId: proyectoAsignadoForm ? Number(proyectoAsignadoForm) : undefined,
       });
       setNotificacion({
         abierto: true,
@@ -202,6 +239,7 @@ export const SeleccionCatolideres: React.FC = () => {
         titulo: 'Designación Confirmada',
         mensaje: 'El voluntario ha sido designado exitosamente como Catolíder para este semestre.',
       });
+      setProyectoAsignadoForm('');
       await cargarDatos();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Error al asignar';
@@ -435,6 +473,24 @@ export const SeleccionCatolideres: React.FC = () => {
 
               <div>
                 <label className="block font-bold text-cato-slate uppercase text-[11px] tracking-wide mb-1">
+                  4. Proyecto Receptor Asignado (Opcional)
+                </label>
+                <select
+                  value={proyectoAsignadoForm}
+                  onChange={(e) => setProyectoAsignadoForm(e.target.value)}
+                  className="cato-input text-xs bg-white"
+                >
+                  <option value="">-- Asignar después --</option>
+                  {proyectosDisponibles.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.nombre_proyecto}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-bold text-cato-slate uppercase text-[11px] tracking-wide mb-1">
                   Semestre de Vigencia *
                 </label>
                 <input
@@ -534,8 +590,8 @@ export const SeleccionCatolideres: React.FC = () => {
                 <tr className="border-b border-cato-border bg-slate-50/50 text-slate-500 font-bold text-[10px] uppercase tracking-wider">
                   <th className="py-3 px-5">Catolíder</th>
                   <th className="py-3 px-4">Modalidad</th>
+                  <th className="py-3 px-4">Proyecto Receptor Asignado</th>
                   <th className="py-3 px-4">Vigencia</th>
-                  <th className="py-3 px-4">Estado</th>
                   <th className="py-3 px-5 text-right">Acciones</th>
                 </tr>
               </thead>
@@ -598,16 +654,37 @@ export const SeleccionCatolideres: React.FC = () => {
                           </span>
                         </td>
 
-                        <td className="py-4 px-4 align-middle">
-                          <span className="font-mono font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 text-[11px]">
-                            {lider.semestreLiderazgo || activeSemester}
-                          </span>
+                        <td className="py-4 px-4 align-middle min-w-[200px]">
+                          <div className="flex items-center gap-1.5">
+                            <Building2 className="w-3.5 h-3.5 text-cato-steel shrink-0" />
+                            <select
+                              aria-label={`Proyecto receptor de ${lider.nombres} ${lider.primerApellido}`}
+                              disabled={actualizandoProyectoId === lider.id}
+                              value={
+                                lider.proyectoReceptorAsignadoId
+                                  ? String(lider.proyectoReceptorAsignadoId)
+                                  : proyectosDisponibles.find(
+                                      (p) =>
+                                        Number(p.catolider_titular_id) === lider.id ||
+                                        Number(p.catolider_aprendiz_id) === lider.id,
+                                    )?.id || ''
+                              }
+                              onChange={(e) => void handleCambiarProyectoLider(lider.id, e.target.value)}
+                              className="w-full rounded-lg border border-cato-border bg-white px-2 py-1 text-[11px] font-medium text-cato-navy focus:border-cato-navy focus:outline-none"
+                            >
+                              <option value="">-- Sin proyecto asignado --</option>
+                              {proyectosDisponibles.map((p) => (
+                                <option key={p.id} value={p.id}>
+                                  {p.nombre_proyecto}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
                         </td>
 
                         <td className="py-4 px-4 align-middle">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                            Activo
+                          <span className="font-mono font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 text-[11px]">
+                            {lider.semestreLiderazgo || activeSemester}
                           </span>
                         </td>
 

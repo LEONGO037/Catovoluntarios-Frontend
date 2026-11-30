@@ -131,6 +131,7 @@ export const postulacionesApi = {
       modalidadLiderazgo: string;
       semestre: string;
       catoliderTipo?: string;
+      proyectoReceptorAsignadoId?: number;
     },
     userRol: string = 'ADMIN_PASTORAL',
   ): Promise<{ message: string; user: any }> {
@@ -140,6 +141,21 @@ export const postulacionesApi = {
         'x-user-rol': userRol,
       },
       body: JSON.stringify(data),
+    });
+  },
+
+  async asignarProyectoCatolider(
+    catoliderId: number,
+    proyectoId: number | null,
+    tipo: string = 'Titular',
+    userRol: string = 'ADMIN_PASTORAL',
+  ): Promise<{ message: string; user: any }> {
+    return apiClient<{ message: string; user: any }>(`/users/${catoliderId}/assign-project`, {
+      method: 'PATCH',
+      headers: {
+        'x-user-rol': userRol,
+      },
+      body: JSON.stringify({ proyectoId, tipo }),
     });
   },
 

@@ -113,6 +113,28 @@ class SemaforosService {
     return await apiClient.upload<CertificadoFundacionItem>('/certificados/fundacion/upload', formData);
   }
 
+  async obtenerMiProyectoCertificadosFundacion(
+    semestre: string = '2/2026',
+    proyectoId?: number,
+  ): Promise<{
+    semestre: string;
+    proyecto: { id: number; nombreProyecto: string; institucionMatriz: string; semestre: string } | null;
+    proyectosDisponibles: Array<{ id: number; nombreProyecto: string; institucionMatriz: string; semestre: string }>;
+    voluntarios: Array<{
+      asignacionId: number;
+      usuarioId: number;
+      nombreCompleto: string;
+      ci: string;
+      carrera: string;
+      horasCumplidas: number;
+      certificado: CertificadoFundacionItem | null;
+    }>;
+  }> {
+    const params = new URLSearchParams({ semestre });
+    if (proyectoId) params.append('proyectoId', String(proyectoId));
+    return await apiClient.get(`/certificados/fundacion/mi-proyecto?${params.toString()}`);
+  }
+
   async obtenerCertificadosFundacionPorProyecto(
     proyectoId: number,
     semestre: string = '2/2026',

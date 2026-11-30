@@ -100,7 +100,7 @@ export const P20BaseMadre: React.FC = () => {
         return { ...v, nivelCalculado: nuevoNivel };
       }),
     );
-    setNotificacion('¡Algoritmo RF-21 ejecutado! Niveles Junior, Pro y Super Pro actualizados.');
+    setNotificacion('Niveles Junior, Pro y Super Pro actualizados correctamente.');
     setTimeout(() => setNotificacion(null), 4000);
   };
 
@@ -154,7 +154,7 @@ export const P20BaseMadre: React.FC = () => {
             title="Recalcula Junior (<40h), Pro (40-59h) y Super Pro (60+h)"
           >
             <RefreshCw className="w-3.5 h-3.5 text-cato-navy" />
-            Recalcular Niveles (RF-21)
+            Recalcular Niveles
           </button>
           <button
             onClick={handleExportarExcel}
@@ -203,7 +203,7 @@ export const P20BaseMadre: React.FC = () => {
           type="button"
         >
           <Trophy className="w-4 h-4 text-cato-gold" />
-          Preselección y Ranking de Voluntarios Destacados (RF-22)
+          Preselección y Ranking de Voluntarios Destacados
           <span className="bg-amber-100 text-amber-800 text-[10px] px-2 py-0.5 rounded-full font-mono font-bold">
             Top Podio
           </span>
@@ -339,7 +339,7 @@ export const P20BaseMadre: React.FC = () => {
                     <th className="py-3 px-3">Semestres Activos</th>
                     <th className="py-3 px-3 min-w-[170px]">Proyecto Reciente</th>
                     <th className="py-3 px-3 text-center">Horas Históricas</th>
-                    <th className="py-3 px-3 text-center">Nivel Calculado (RF-21)</th>
+                    <th className="py-3 px-3 text-center">Nivel Calculado</th>
                     <th className="py-3 px-3 text-center">Premios Pastoral</th>
                     <th className="py-3 px-3 text-center">Estado</th>
                     <th className="py-3 px-4 text-center">Acciones</th>
@@ -473,7 +473,7 @@ export const P20BaseMadre: React.FC = () => {
               <span className="text-3xl">📐</span>
               <div>
                 <h3 className="text-xs font-extrabold text-amber-900 uppercase tracking-wider">
-                  Fórmula Oficial del Algoritmo de Destacados (RF-22)
+                  Fórmula Oficial del Algoritmo de Destacados
                 </h3>
                 <p className="text-xs text-amber-900 mt-1">
                   <code className="bg-white/90 px-2.5 py-1 rounded font-mono font-bold text-slate-900 border border-amber-200 shadow-xs">
@@ -528,7 +528,7 @@ export const P20BaseMadre: React.FC = () => {
                       <strong className="text-purple-700">{podio[1].semaforosMorados} 🟣</strong>
                     </div>
                     <div>
-                      <span className="text-slate-400 block text-[9px] font-bold">SCORE RF-22</span>
+                      <span className="text-slate-400 block text-[9px] font-bold">SCORE</span>
                       <strong className="text-slate-900">{podio[1].score} pts</strong>
                     </div>
                   </div>
@@ -578,7 +578,7 @@ export const P20BaseMadre: React.FC = () => {
                       <strong className="text-purple-700 text-sm">{podio[0].semaforosMorados} 🟣</strong>
                     </div>
                     <div>
-                      <span className="text-amber-800 block text-[10px] font-extrabold">SCORE RF-22</span>
+                      <span className="text-amber-800 block text-[10px] font-extrabold">SCORE</span>
                       <strong className="text-amber-950 text-sm font-black">{podio[0].score} pts</strong>
                     </div>
                   </div>
@@ -628,7 +628,7 @@ export const P20BaseMadre: React.FC = () => {
                       <strong className="text-purple-700">{podio[2].semaforosMorados} 🟣</strong>
                     </div>
                     <div>
-                      <span className="text-slate-400 block text-[9px] font-bold">SCORE RF-22</span>
+                      <span className="text-slate-400 block text-[9px] font-bold">SCORE</span>
                       <strong className="text-slate-900">{podio[2].score} pts</strong>
                     </div>
                   </div>
@@ -673,7 +673,7 @@ export const P20BaseMadre: React.FC = () => {
                     <th className="py-2.5 px-3 text-center">Semáforos Morados</th>
                     <th className="py-2.5 px-3 text-center">Nota Institución</th>
                     <th className="py-2.5 px-3 text-center">Nivel</th>
-                    <th className="py-2.5 px-3 text-center font-black">Score RF-22</th>
+                    <th className="py-2.5 px-3 text-center font-black">Score</th>
                     <th className="py-2.5 px-3 text-center">Estado Retiro</th>
                   </tr>
                 </thead>

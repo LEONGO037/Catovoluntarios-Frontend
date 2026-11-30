@@ -7,6 +7,46 @@ import type {
 } from '../types/proyectos.types';
 import { proyectosService } from '../services/proyectos.service';
 
+function normalizeText(value?: string | null): string {
+  return (value ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/_/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const POBLACION_KEYWORDS: Record<string, string[]> = {
+  'Adultos mayores': ['adulto mayor', 'adultos mayores', 'anciano', 'tercera edad', 'geriatric'],
+  'Niños y niñas en situación de vulnerabilidad': ['nino', 'ninos', 'nina', 'ninas', 'primera infancia', 'infantil', 'vulnerab', 'aldea'],
+  'Personas con discapacidad mental o psiquiátrico': ['discapacidad', 'psiquiatr', 'salud mental', 'mental', 'cuidados paliativos'],
+  'Comedores populares y personas en situación de calle': ['comedor', 'comedores', 'situacion de calle', 'calle', 'alimenta', 'logistica'],
+  'Apoyo escolar y primera infancia': ['apoyo escolar', 'primera infancia', 'ludico', 'refuerzo escolar', 'guarderia'],
+  'Adolescentes en centros de acogida': ['adolescent', 'acogida', 'conflicto', 'joven'],
+};
+
+export function matchesPoblacionFilter(volunteerPop: string, filterPop: string): boolean {
+  const normFilter = normalizeText(filterPop);
+  const normVol = normalizeText(volunteerPop);
+  if (!normFilter || normFilter === 'todas') return true;
+  if (!normVol) return false;
+  if (normVol.includes(normFilter) || normFilter.includes(normVol)) return true;
+  const keywords = POBLACION_KEYWORDS[filterPop] ?? [];
+  return keywords.some((kw) => normVol.includes(normalizeText(kw)));
+}
+
+function matchesCarreraFilter(volunteerCareer: string, filterCareer: string): boolean {
+  const normFilter = normalizeText(filterCareer);
+  const normVol = normalizeText(volunteerCareer);
+  if (!normFilter || normFilter === 'todas') return true;
+  if (!normVol) return false;
+  if (normVol === normFilter || normVol.includes(normFilter) || normFilter.includes(normVol)) {
+    return true;
+  }
+  return false;
+}
+
 export function useMatching(
   proyectos: ProyectoReceptor[],
   selectedProyectoId: string,
@@ -106,10 +146,13 @@ export function useMatching(
     return voluntarios
       .filter((v) => !v.proyecto_id)
       .filter((v) => {
-        if (filtros.carrera !== 'Todas' && v.carrera !== filtros.carrera) {
+        if (filtros.carrera !== 'Todas' && !matchesCarreraFilter(v.carrera, filtros.carrera)) {
           return false;
         }
-        if (filtros.condicion !== 'Todos' && v.condicion !== filtros.condicion) {
+        if (
+          filtros.condicion !== 'Todos' &&
+          normalizeText(v.condicion) !== normalizeText(filtros.condicion)
+        ) {
           return false;
         }
         if (filtros.rangoEdad !== 'Todos') {
@@ -125,16 +168,17 @@ export function useMatching(
         }
         if (
           filtros.poblacionSugerida !== 'Todas' &&
-          v.poblacion_sugerida !== filtros.poblacionSugerida
+          !matchesPoblacionFilter(v.poblacion_sugerida, filtros.poblacionSugerida)
         ) {
           return false;
         }
         if (filtros.searchTerm) {
-          const term = filtros.searchTerm.toLowerCase();
-          const matchName = v.nombre_completo.toLowerCase().includes(term);
-          const matchCi = v.ci.toLowerCase().includes(term);
-          const matchCareer = v.carrera.toLowerCase().includes(term);
-          if (!matchName && !matchCi && !matchCareer) return false;
+          const term = normalizeText(filtros.searchTerm);
+          const matchName = normalizeText(v.nombre_completo).includes(term);
+          const matchCi = normalizeText(v.ci).includes(term);
+          const matchCareer = normalizeText(v.carrera).includes(term);
+          const matchPob = normalizeText(v.poblacion_sugerida).includes(term);
+          if (!matchName && !matchCi && !matchCareer && !matchPob) return false;
         }
         return true;
       });

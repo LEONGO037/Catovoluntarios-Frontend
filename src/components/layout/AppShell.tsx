@@ -74,7 +74,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         if (vigente) setCargandoNotificaciones(false);
       });
     return () => { vigente = false; };
-  }, [puedeVerNotificaciones, selectedSemestre, showNotificationsModal]);
+  }, [puedeVerNotificaciones, selectedSemestre, showNotificationsModal, user?.id]);
 
   const elegirSemestre = (semestre: string) => {
     if (semestre === selectedSemestre) return;
@@ -139,6 +139,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       <Modal
         isOpen={showNotificationsModal}
         onClose={() => setShowNotificationsModal(false)}
+        maxWidth="xl"
         title={
           <div className="flex items-center gap-2 text-rose-600">
             <Bell className="w-5 h-5" />
@@ -158,26 +159,26 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           {notificaciones.map((notif) => (
               <div
                 key={notif.id}
-                className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left ${
+                className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-left overflow-hidden ${
                   notif.leida ? 'border-cato-border bg-white' : 'border-blue-200 bg-blue-50'
                 }`}
               >
-                <div>
-                  <h5 className="font-bold text-sm text-cato-navy">
+                <div className="min-w-0 flex-1">
+                  <h5 className="font-bold text-sm text-cato-navy [overflow-wrap:anywhere]">
                     {notif.titulo}
                   </h5>
-                  <p className="text-sm text-cato-muted mt-0.5 break-words">{notif.mensaje}</p>
+                  <p className="text-sm text-cato-muted mt-0.5 [overflow-wrap:anywhere]">{notif.mensaje}</p>
                 </div>
-                <div className="flex flex-wrap gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0 sm:pt-0.5">
                   {notif.enlaceDestino && (
                     <button type="button" onClick={() => void leerNotificacion(notif, true)}
-                      className="text-xs font-semibold px-3 py-1.5 bg-cato-navy text-white rounded-lg">
+                      className="text-xs font-semibold px-3 py-1.5 bg-cato-navy text-white rounded-lg whitespace-nowrap hover:bg-cato-navy-dark transition-colors">
                       Ver detalle
                     </button>
                   )}
                   {!notif.leida && (
                     <button type="button" onClick={() => void leerNotificacion(notif, false)}
-                      className="text-xs font-semibold px-3 py-1.5 text-cato-navy rounded-lg border border-cato-border bg-white">
+                      className="text-xs font-semibold px-3 py-1.5 text-cato-navy rounded-lg border border-cato-border bg-white whitespace-nowrap hover:bg-slate-50 transition-colors">
                       Marcar como leída
                     </button>
                   )}

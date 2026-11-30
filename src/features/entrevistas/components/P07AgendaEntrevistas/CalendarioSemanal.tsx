@@ -49,6 +49,8 @@ interface CalendarioSemanalProps {
   onCambiarSemana: (desplazamientoDias: number) => void;
   /** Muestra quién ocupa cada bloque (solo personal; para el Postulante llega vacío). */
   mostrarEntrevistadores?: boolean;
+  /** Permite hacer clic incluso en bloques llenos/pasados para ver sus citas agendadas (modo gestión). */
+  permitirInspeccion?: boolean;
   /** Modo selección: permite elegir un bloque con cupo. */
   franjaSeleccionada?: string | null;
   onSeleccionarFranja?: (franja: FranjaDisponible) => void;
@@ -62,6 +64,7 @@ export const CalendarioSemanal: FC<CalendarioSemanalProps> = ({
   disponibilidad,
   onCambiarSemana,
   mostrarEntrevistadores = false,
+  permitirInspeccion = false,
   franjaSeleccionada,
   onSeleccionarFranja,
   diaSeleccionado,
@@ -153,7 +156,7 @@ export const CalendarioSemanal: FC<CalendarioSemanalProps> = ({
                     if (!franja) return <td key={dia.fecha} />;
                     const estado = estadoFranja(franja);
                     const seleccionada = franjaSeleccionada === franja.inicio;
-                    const seleccionable = Boolean(onSeleccionarFranja) && franja.disponible;
+                    const seleccionable = Boolean(onSeleccionarFranja) && (franja.disponible || permitirInspeccion);
                     return (
                       <td key={dia.fecha} className="p-0">
                         <button
