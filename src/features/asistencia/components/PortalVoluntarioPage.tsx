@@ -18,6 +18,9 @@ import {
 import { useAuth } from '../../auth/hooks/useAuth';
 import { Button } from '../../../components/ui/Button';
 import { apiClient } from '../../../services/api.client';
+import { useActiveSemester } from '../../../components/layout/active-semester';
+import { mensajeDeError } from '../../../services/asistencia.service';
+import { ActividadesEmergentesCard } from './ActividadesEmergentesCard';
 
 type NivelRango = 'JUNIOR' | 'PRO' | 'SUPER_PRO';
 type ColorSemaforo = 'MORADO' | 'VERDE' | 'AMARILLO' | 'ROJO';
@@ -171,6 +174,7 @@ function formatearMinutos(totalMinutos: number | null): string {
 
 export const PortalVoluntarioPage: React.FC = () => {
   const { user } = useAuth();
+  const semestre = useActiveSemester();
   const hoyLocal = useMemo(() => new Date().toLocaleDateString('en-CA'), []);
 
   const [resumen, setResumen] = useState<PortalResumenResponse | null>(null);
@@ -187,18 +191,19 @@ export const PortalVoluntarioPage: React.FC = () => {
   const cargarResumen = useCallback(async () => {
     setCargando(true);
     try {
-      const data = await apiClient.get<PortalResumenResponse>('/portal-voluntario/resumen');
+      const data = await apiClient.get<PortalResumenResponse>(
+        `/portal-voluntario/resumen?semestre=${encodeURIComponent(semestre)}`,
+      );
       setResumen(data);
-    } catch (err: any) {
-      console.error('Error cargando resumen del catovoluntario:', err);
+    } catch (err: unknown) {
       setToast({
         tipo: 'error',
-        mensaje: err?.message || 'No se pudo cargar tu información de voluntariado.',
+        mensaje: mensajeDeError(err, 'No se pudo cargar tu información de voluntariado.'),
       });
     } finally {
       setCargando(false);
     }
-  }, []);
+  }, [semestre]);
 
   useEffect(() => {
     void cargarResumen();
@@ -244,10 +249,10 @@ export const PortalVoluntarioPage: React.FC = () => {
       });
       await cargarResumen();
       setTimeout(() => setToast(null), 5000);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setToast({
         tipo: 'error',
-        mensaje: err?.message || 'No se pudo registrar la jornada.',
+        mensaje: mensajeDeError(err, 'No se pudo registrar la jornada.'),
       });
     } finally {
       setGuardando(false);
@@ -566,6 +571,8 @@ export const PortalVoluntarioPage: React.FC = () => {
             </div>
           </div>
 
+          <ActividadesEmergentesCard onRegistrada={() => void cargarResumen()} />
+
           {/* Historial de Jornadas */}
           <div className="bg-white rounded-2xl border border-cato-border shadow-card overflow-hidden">
             <div className="p-4 border-b border-cato-border flex items-center justify-between">
@@ -607,7 +614,12 @@ export const PortalVoluntarioPage: React.FC = () => {
                         <td className="py-3 px-4 font-bold text-cato-navy">
                           {formatearHorasYMinutos(r.horas)}
                         </td>
-                        <td className="py-3 px-4 text-xs text-cato-slate">{r.tareas}</td>
+                        <td className="py-3 px-4 text-xs text-cato-slate">
+                          <div>{r.tareas}</div>
+                          {r.observaciones && (
+                            <div className="text-rose-700 mt-0.5">Observación del Catolíder: {r.observaciones}</div>
+                          )}
+                        </td>
                         <td className="py-3 px-4">
                           {r.estado === 'APROBADO_CATOLIDER' ||
                           r.estado === 'CONCILIADO_PASTORAL' ||
