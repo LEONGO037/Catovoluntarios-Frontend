@@ -176,6 +176,29 @@ export const GestionesAdminPage: React.FC = () => {
     }
   };
 
+  const handleToggleUbicacion = async (gestion: GestionSemestre) => {
+    setError(null);
+    setMensajeExito(null);
+    try {
+      if (gestion.ubicacionFinalizada) {
+        await gestionesService.reabrirUbicacion(gestion.id);
+        setMensajeExito(
+          `La etapa de ubicación de ${gestion.codigo} fue reabierta para Catolíderes.`,
+        );
+      } else {
+        await gestionesService.finalizarUbicacion(gestion.id);
+        setMensajeExito(
+          `Ubicación de ${gestion.codigo} finalizada. Los Catolíderes pasaron a modo solo lectura en P-14.`,
+        );
+      }
+      await cargarGestiones();
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error ? err.message : 'No se pudo actualizar el candado de ubicación.',
+      );
+    }
+  };
+
   const estadoConvocatoriaBadge = (gestion: GestionSemestre) => {
     const hoy = new Date().toISOString().slice(0, 10);
     if (!gestion.convocatoriaActiva) {
@@ -276,6 +299,15 @@ export const GestionesAdminPage: React.FC = () => {
                       >
                         Convocatoria: {convBadge.label}
                       </span>
+                      <span
+                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+                          g.ubicacionFinalizada
+                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                            : 'bg-sky-50 text-sky-700 border-sky-200'
+                        }`}
+                      >
+                        Ubicación: {g.ubicacionFinalizada ? 'Finalizada' : 'Abierta'}
+                      </span>
                     </div>
                     <p className="text-sm text-cato-slate mt-1 font-medium">{g.nombre}</p>
                   </div>
@@ -313,6 +345,24 @@ export const GestionesAdminPage: React.FC = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-end gap-2 mt-4 pt-3 border-t border-cato-border">
+                  <button
+                    type="button"
+                    onClick={() => void handleToggleUbicacion(g)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-cato-border hover:bg-cato-canvas text-cato-navy transition-colors"
+                  >
+                    {g.ubicacionFinalizada ? (
+                      <>
+                        <Unlock className="w-3.5 h-3.5 text-sky-600" />
+                        Reabrir ubicación
+                      </>
+                    ) : (
+                      <>
+                        <Lock className="w-3.5 h-3.5 text-amber-600" />
+                        Finalizar ubicación
+                      </>
+                    )}
+                  </button>
+
                   <button
                     type="button"
                     onClick={() => void handleToggleConvocatoria(g)}

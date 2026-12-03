@@ -7,7 +7,11 @@ import { useNavigate } from 'react-router-dom';
 import { apiClient } from '../../services/api.client';
 import { notificacionesService, type Notificacion } from '../../services/notificaciones.service';
 import { useAuth } from '../../features/auth/hooks/useAuth';
-import { ActiveSemesterContext } from './active-semester';
+import {
+  ActiveSemesterContext,
+  UbicacionFinalizadaContext,
+  UbicacionFinalizadaMapContext,
+} from './active-semester';
 
 export interface AppShellProps {
   children: React.ReactNode;
@@ -27,6 +31,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     () => sessionStorage.getItem('catovoluntarios_semestre') || '2/2026',
   );
   const [semestres, setSemestres] = useState<string[]>([]);
+  const [ubicacionPorSemestre, setUbicacionPorSemestre] = useState<Record<string, boolean>>({});
   const [showNotificationsModal, setShowNotificationsModal] = useState(false);
   const [notificaciones, setNotificaciones] = useState<Notificacion[]>([]);
   const [cargandoNotificaciones, setCargandoNotificaciones] = useState(true);
@@ -37,7 +42,12 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
   useEffect(() => {
     const controller = new AbortController();
-    apiClient.get<{ opciones: string[]; activa: string }>('/gestiones/opciones', {
+    apiClient.get<{
+      opciones: string[];
+      activa: string;
+      ubicacionFinalizada?: boolean;
+      ubicacionFinalizadaPorCodigo?: Record<string, boolean>;
+    }>('/gestiones/opciones', {
       signal: controller.signal,
     })
       .catch(() =>
@@ -45,8 +55,14 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           signal: controller.signal,
         }),
       )
-      .then(({ opciones, activa }) => {
+      .then((data) => {
+        const { opciones, activa } = data;
         setSemestres(opciones);
+        if ('ubicacionFinalizadaPorCodigo' in data && data.ubicacionFinalizadaPorCodigo) {
+          setUbicacionPorSemestre(data.ubicacionFinalizadaPorCodigo);
+        } else if ('ubicacionFinalizada' in data && data.ubicacionFinalizada !== undefined) {
+          setUbicacionPorSemestre({ [activa]: Boolean(data.ubicacionFinalizada) });
+        }
         setSelectedSemestre((actual) =>
           sessionStorage.getItem('catovoluntarios_semestre') && opciones.includes(actual)
             ? actual
@@ -131,7 +147,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
         <main className="flex-1 p-6 sm:p-8 overflow-y-auto">
           <ActiveSemesterContext.Provider value={selectedSemestre}>
-            {children}
+            <UbicacionFinalizadaMapContext.Provider value={ubicacionPorSemestre}>
+              <UbicacionFinalizadaContext.Provider value={Boolean(ubicacionPorSemestre[selectedSemestre])}>
+                {children}
+              </UbicacionFinalizadaContext.Provider>
+            </UbicacionFinalizadaMapContext.Provider>
           </ActiveSemesterContext.Provider>
         </main>
       </div>

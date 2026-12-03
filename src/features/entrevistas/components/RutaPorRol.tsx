@@ -9,18 +9,27 @@ import { Button } from '../../../components/ui/Button';
 interface RutaPorRolProps {
   roles: UserRole[];
   children: ReactNode;
+  allowPendingPasswordChange?: boolean;
 }
 
 /**
  * Protección estricta de rutas por rol en el Frontend.
  * Impide que un usuario navegue manualmente por URL a módulos fuera de su rol.
  */
-export const RutaPorRol: FC<RutaPorRolProps> = ({ roles, children }) => {
+export const RutaPorRol: FC<RutaPorRolProps> = ({
+  roles,
+  children,
+  allowPendingPasswordChange = false,
+}) => {
   const { isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
 
   if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (user.debeCambiarPassword && !allowPendingPasswordChange) {
+    return <Navigate to="/cambiar-password-inicial" replace />;
   }
 
   if (!roles.includes(user.rol)) {

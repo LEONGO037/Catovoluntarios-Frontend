@@ -75,6 +75,11 @@ export default {
             bg: '#D1FAE5',
             text: '#065F46',
           },
+          receptor: {
+            primary: '#A855F7',
+            bg: '#F3E8FF',
+            text: '#6B21A8',
+          },
         },
       },
       fontFamily: {

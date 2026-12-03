@@ -24,9 +24,12 @@ import {
   Trophy,
   UploadCloud,
   CalendarDays,
+  FileText,
+  UserCog,
 } from 'lucide-react';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 import { RoleBadge } from '../feedback/RoleBadge';
+import { ROLE_CONFIGS } from '../../constants/roles';
 import type { UserRole } from '../../types/auth.types';
 import { cn } from '../../utils/cn';
 
@@ -61,6 +64,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const userRole: UserRole = user?.rol || 'INTERESADO';
+  const roleConfig = ROLE_CONFIGS[userRole] || ROLE_CONFIGS.INTERESADO;
 
   const handleLogout = () => {
     logout();
@@ -88,26 +93,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
       ],
     },
     {
-      group: 'Mi Voluntariado',
-      roles: ['VOLUNTARIO'],
+      group: userRole === 'CATOLIDER' ? 'Mi Seguimiento' : 'Mi Voluntariado',
+      roles: ['VOLUNTARIO', 'CATOLIDER'],
       items: [
         {
           to: '/portal-voluntario',
-          label: 'Mis Voluntariados y Horas',
+          label: userRole === 'CATOLIDER' ? 'Seguimiento' : 'Mis Voluntariados y Horas',
           icon: Smile,
-          roles: ['VOLUNTARIO'],
+          roles: ['VOLUNTARIO', 'CATOLIDER'],
         },
         {
           to: '/documentos',
           label: 'Carga de Documentos',
           icon: FileCheck2,
-          roles: ['VOLUNTARIO'],
+          roles: ['VOLUNTARIO', 'CATOLIDER'],
         },
         {
           to: '/mis-pasajes',
           label: 'Mi Planilla de Pasajes',
           icon: Coins,
-          roles: ['VOLUNTARIO'],
+          roles: ['VOLUNTARIO', 'CATOLIDER'],
+        },
+        {
+          to: '/mis-certificados',
+          label: 'Mis Certificados',
+          icon: FileBadge,
+          roles: ['VOLUNTARIO', 'CATOLIDER'],
         },
       ],
     },
@@ -125,6 +136,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           to: '/receptor-certificados',
           label: 'Subir Certificados',
           icon: UploadCloud,
+          roles: ['ENCARGADO_RECEPTOR'],
+        },
+        {
+          to: '/receptor-informe',
+          label: 'Informe del Proyecto Receptor',
+          icon: FileText,
           roles: ['ENCARGADO_RECEPTOR'],
         },
       ],
@@ -179,7 +196,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           to: '/validacion-documental',
           label: 'Validar Documentos',
           icon: ShieldCheck,
-          roles: ['ADMIN_PASTORAL'],
+          roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
         },
         {
           to: '/induccion',
@@ -191,19 +208,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       group: 'Proyectos y Ubicación',
-      roles: ['ADMIN_PASTORAL'],
+      roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
       items: [
         {
           to: '/proyectos',
           label: 'Proyectos Receptores',
           icon: Building2,
-          roles: ['ADMIN_PASTORAL'],
+          roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
         },
         {
           to: '/ubicacion',
           label: 'Ubicación Voluntarios',
           icon: Shuffle,
-          roles: ['ADMIN_PASTORAL'],
+          roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
         },
         {
           to: '/reasignaciones',
@@ -254,6 +271,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           roles: ['ADMIN_PASTORAL'],
         },
         {
+          to: '/informes-proyectos',
+          label: 'Respuestas Proyectos',
+          icon: FileText,
+          roles: ['ADMIN_PASTORAL'],
+        },
+        {
           to: '/podio',
           label: 'Podio y Premiación',
           icon: Trophy,
@@ -261,12 +284,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
         },
       ],
     },
+    {
+      group: 'Cuenta',
+      roles: ['ADMIN_PASTORAL', 'CATOLIDER', 'VOLUNTARIO', 'ENCARGADO_RECEPTOR'],
+      items: [
+        {
+          to: '/perfil',
+          label: 'Mi Perfil',
+          icon: UserCog,
+          roles: ['ADMIN_PASTORAL', 'CATOLIDER', 'VOLUNTARIO', 'ENCARGADO_RECEPTOR'],
+        },
+      ],
+    },
   ];
-
-  const userRole: UserRole = user?.rol || 'INTERESADO';
 
   return (
     <aside
+      style={{ borderLeft: `4px solid ${roleConfig.pastelStripHex}` }}
       className={cn(
         'h-screen bg-cato-navy text-white flex flex-col justify-between shrink-0 transition-all duration-300 border-r border-cato-navy-dark shadow-xl z-30 select-none sticky top-0',
         isCollapsed ? 'w-[72px]' : 'w-[260px]',

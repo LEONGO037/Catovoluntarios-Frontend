@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Search, Bell, CalendarDays, ExternalLink } from 'lucide-react';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 import { RoleBadge } from '../feedback/RoleBadge';
+import { ROLE_CONFIGS } from '../../constants/roles';
 import { Link } from 'react-router-dom';
 
 interface TopbarProps {
@@ -12,6 +13,15 @@ interface TopbarProps {
   onOpenNotifications?: () => void;
 }
 
+const TOPBAR_PASTEL_BG: Record<string, string> = {
+  ADMIN_PASTORAL: '#D1FAE5',
+  CATOLIDER: '#FEE2E2',
+  VOLUNTARIO: '#FEF9C3',
+  ENCARGADO_RECEPTOR: '#F3E8FF',
+  POSTULANTE: '#DBEAFE',
+  INTERESADO: '#E0F2FE',
+};
+
 export const Topbar: React.FC<TopbarProps> = ({
   selectedSemestre,
   semestres,
@@ -21,9 +31,19 @@ export const Topbar: React.FC<TopbarProps> = ({
 }) => {
   const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
+  const activeRole = user?.rol || 'ADMIN_PASTORAL';
+  const roleConfig = ROLE_CONFIGS[activeRole] || ROLE_CONFIGS.ADMIN_PASTORAL;
+  const topbarBg = TOPBAR_PASTEL_BG[activeRole] || roleConfig.pastelSurfaceHex;
 
   return (
-    <header className="h-16 bg-white border-b border-cato-border px-6 flex items-center justify-between sticky top-0 z-20 shadow-xs">
+    <header
+      className="border-b-2 sticky top-0 z-20 shadow-xs transition-colors duration-200"
+      style={{
+        backgroundColor: topbarBg,
+        borderBottomColor: roleConfig.pastelBorderHex,
+      }}
+    >
+      <div className="h-16 px-6 flex items-center justify-between">
       {/* Buscador Global */}
       <div className="flex items-center gap-4 flex-1 max-w-md">
         <div className="relative w-full">
@@ -33,7 +53,7 @@ export const Topbar: React.FC<TopbarProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Buscar voluntario, CI, proyecto receptor... (Ctrl+K)"
-            className="w-full h-9 pl-9 pr-4 bg-cato-canvas border border-cato-border rounded-lg text-xs text-cato-text placeholder-cato-muted focus:outline-none focus:border-cato-navy focus:bg-white transition-all"
+            className="w-full h-9 pl-9 pr-4 bg-white/85 border border-black/10 rounded-lg text-xs text-cato-text placeholder-cato-muted focus:outline-none focus:border-cato-navy focus:bg-white transition-all"
           />
         </div>
       </div>
@@ -41,7 +61,7 @@ export const Topbar: React.FC<TopbarProps> = ({
       {/* Acciones Derecha */}
       <div className="flex items-center gap-4">
         {/* Selector de Semestre Rápido */}
-        <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-blue-50/70 border border-blue-200/60 rounded-lg text-xs">
+        <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-white/80 border border-black/10 rounded-lg text-xs">
           <CalendarDays className="w-3.5 h-3.5 text-cato-navy shrink-0" />
           <span className="text-[11px] font-medium text-cato-slate">Período:</span>
           <select
@@ -60,7 +80,7 @@ export const Topbar: React.FC<TopbarProps> = ({
         {onOpenNotifications && <button
           onClick={onOpenNotifications}
           type="button"
-          className="relative p-2 rounded-lg text-cato-muted hover:text-cato-navy hover:bg-cato-canvas transition-colors"
+          className="relative p-2 rounded-lg text-cato-slate hover:text-cato-navy hover:bg-white/70 transition-colors"
           title="Notificaciones"
           aria-label={urgentCount ? `Notificaciones, ${urgentCount} sin leer` : 'Notificaciones'}
         >
@@ -76,7 +96,7 @@ export const Topbar: React.FC<TopbarProps> = ({
         <Link
           to="/"
           target="_blank"
-          className="hidden md:inline-flex items-center gap-1 text-xs text-cato-slate hover:text-cato-navy font-medium px-2 py-1 rounded hover:bg-cato-canvas transition-colors"
+          className="hidden md:inline-flex items-center gap-1 text-xs text-cato-slate hover:text-cato-navy font-medium px-2.5 py-1.5 rounded-lg hover:bg-white/70 transition-colors"
           title="Abrir portal público de convocatoria"
         >
           <span>Portal Público</span>
@@ -84,11 +104,25 @@ export const Topbar: React.FC<TopbarProps> = ({
         </Link>
 
         {/* Separador */}
-        <div className="h-6 w-px bg-cato-border hidden sm:block" />
+        <div className="h-6 w-px bg-black/10 hidden sm:block" />
 
         {/* Perfil del Usuario */}
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-cato-navy text-white font-bold text-xs flex items-center justify-center shadow-xs">
+        <Link
+          to="/perfil"
+          title="Ver y editar mi perfil"
+          className="flex items-center gap-3 px-2.5 py-1 rounded-xl border bg-white/80 hover:bg-white transition-colors"
+          style={{
+            borderColor: roleConfig.pastelBorderHex,
+          }}
+        >
+          <div
+            className="w-8 h-8 rounded-full font-bold text-xs flex items-center justify-center shadow-xs border"
+            style={{
+              backgroundColor: roleConfig.pastelStripHex,
+              borderColor: roleConfig.pastelBorderHex,
+              color: roleConfig.textHex,
+            }}
+          >
             {user ? user.nombres.charAt(0) : 'U'}
           </div>
           <div className="hidden sm:flex flex-col text-left">
@@ -99,7 +133,8 @@ export const Topbar: React.FC<TopbarProps> = ({
               <RoleBadge rol={user?.rol || 'ADMIN_PASTORAL'} showDot={false} />
             </div>
           </div>
-        </div>
+        </Link>
+      </div>
       </div>
     </header>
   );

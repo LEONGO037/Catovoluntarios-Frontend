@@ -58,6 +58,8 @@ export const LoginPage: React.FC = () => {
         setPostulanteNotice(
           'Tu postulación se encuentra registrada, pero el acceso al sistema solo se habilita una vez que seas aprobado como Catovoluntario.',
         );
+      } else if (loggedUser?.debeCambiarPassword) {
+        navigate('/cambiar-password-inicial', { replace: true });
       } else {
         navigate(getDefaultRouteForRole(loggedUser?.rol));
       }

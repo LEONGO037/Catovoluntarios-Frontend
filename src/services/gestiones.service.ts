@@ -10,8 +10,16 @@ export interface GestionSemestre {
   fechaFinConvocatoria: string | null;
   convocatoriaActiva: boolean;
   activo: boolean;
+  ubicacionFinalizada: boolean;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface GestionesOpcionesResponse {
+  opciones: string[];
+  activa: string;
+  ubicacionFinalizada?: boolean;
+  ubicacionFinalizadaPorCodigo?: Record<string, boolean>;
 }
 
 export interface ConvocatoriaActual {
@@ -42,6 +50,7 @@ export interface UpdateGestionPayload {
   fechaFinConvocatoria?: string | null;
   convocatoriaActiva?: boolean;
   activo?: boolean;
+  ubicacionFinalizada?: boolean;
 }
 
 export const gestionesService = {
@@ -49,8 +58,12 @@ export const gestionesService = {
     return apiClient.get('/gestiones');
   },
 
-  obtenerOpciones(): Promise<{ opciones: string[]; activa: string }> {
+  obtenerOpciones(): Promise<GestionesOpcionesResponse> {
     return apiClient.get('/gestiones/opciones');
+  },
+
+  obtenerActiva(): Promise<GestionSemestre | null> {
+    return apiClient.get('/gestiones/activa');
   },
 
   obtenerConvocatoriaActual(): Promise<ConvocatoriaActual> {
@@ -67,5 +80,13 @@ export const gestionesService = {
 
   activar(id: number): Promise<GestionSemestre> {
     return apiClient.patch(`/gestiones/${id}/activar`);
+  },
+
+  finalizarUbicacion(id: number): Promise<GestionSemestre> {
+    return apiClient.post(`/gestiones/${id}/finalizar-ubicacion`);
+  },
+
+  reabrirUbicacion(id: number): Promise<GestionSemestre> {
+    return apiClient.post(`/gestiones/${id}/reabrir-ubicacion`);
   },
 };

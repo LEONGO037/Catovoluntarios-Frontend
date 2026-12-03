@@ -4,6 +4,11 @@ import { Input } from '../../../components/ui/Input';
 import { Button } from '../../../components/ui/Button';
 import { AlertBanner } from '../../../components/feedback/AlertBanner';
 import { authService } from '../../../services/auth.service';
+import { PasswordRequirementsChecklist } from '../../../components/feedback/PasswordRequirementsChecklist';
+import {
+  evaluarRequisitosPassword,
+  PASSWORD_POLICY_ERROR_TEXT,
+} from '../../../utils/password-policy';
 import {
   Heart,
   Lock,
@@ -37,8 +42,8 @@ export const ResetPasswordPage: React.FC = () => {
       return;
     }
 
-    if (newPassword.length < 6) {
-      setErrorMessage('La nueva contraseña debe tener al menos 6 caracteres');
+    if (!evaluarRequisitosPassword(newPassword).esValida) {
+      setErrorMessage(PASSWORD_POLICY_ERROR_TEXT);
       return;
     }
 
@@ -129,7 +134,7 @@ export const ResetPasswordPage: React.FC = () => {
               type={showPassword ? 'text' : 'password'}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Mínimo 6 caracteres"
+              placeholder="Mínimo 12 caracteres"
               required
               leftIcon={<Lock className="w-4 h-4" />}
               rightIcon={
@@ -152,6 +157,11 @@ export const ResetPasswordPage: React.FC = () => {
               placeholder="Repite tu nueva contraseña"
               required
               leftIcon={<ShieldCheck className="w-4 h-4" />}
+            />
+
+            <PasswordRequirementsChecklist
+              password={newPassword}
+              confirmPassword={confirmPassword}
             />
 
             <Button

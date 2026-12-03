@@ -81,4 +81,8 @@
   .badge-role-admin {
     @apply bg-role-admin-bg text-role-admin-text px-2.5 py-0.5 rounded-full text-xs font-semibold;
   }
+
+  .badge-role-receptor {
+    @apply bg-role-receptor-bg text-role-receptor-text px-2.5 py-0.5 rounded-full text-xs font-semibold;
+  }
 }

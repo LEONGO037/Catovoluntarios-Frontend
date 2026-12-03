@@ -278,7 +278,7 @@ export const PortalVoluntarioPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full border border-amber-200 inline-flex items-center gap-1.5">
               <Smile className="w-3.5 h-3.5 text-amber-700" />
-              Portal del Catovoluntario
+              {user?.rol === 'CATOLIDER' ? 'Seguimiento — Catolíder' : 'Portal del Catovoluntario'}
             </span>
             <button
               type="button"
@@ -290,7 +290,7 @@ export const PortalVoluntarioPage: React.FC = () => {
             </button>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-cato-navy mt-2">
-            Mis Voluntariados y Registro de Horas
+            {user?.rol === 'CATOLIDER' ? 'Seguimiento' : 'Mis Voluntariados y Registro de Horas'}
           </h1>
           <p className="text-sm text-cato-muted mt-0.5">
             Hola <strong className="text-cato-navy">{resumen?.voluntario?.nombres || user?.nombres}</strong>, revisa tu proyecto asignado, tu rango, tu rendimiento en el semáforo y registra tus horarios de entrada y salida.
