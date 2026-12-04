@@ -29,6 +29,7 @@ export interface PostulacionFormData {
   celular: string;
   correoElectronico: string;
   carrera: string;
+  unidadTrabajo?: string;
   zonaResidencia: string;
 
   // Paso 2: Filtro Académico (RF-03)

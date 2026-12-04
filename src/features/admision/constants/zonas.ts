@@ -1,5 +1,6 @@
 export const ZONAS_RESIDENCIA: string[] = [
   'Centro / San Jorge / Sopocachi',
+  'San Pedro',
   'Miraflores / Villa Fátima',
   'Calacoto / San Miguel / Cota Cota (Zona Sur)',
   'Achumani / Irpavi / Chasquipampa',

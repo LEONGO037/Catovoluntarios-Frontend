@@ -66,7 +66,7 @@ export const Step1Identificacion: React.FC<Step1Props> = ({
           {esRolNoEstudiantil && (
             <p className="text-[11px] text-blue-700 mt-1 flex items-center gap-1 font-medium">
               <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 inline" />
-              Al postular como familiar o externo, no requieres seleccionar una carrera universitaria.
+              Al postular como familiar o externo, no requieres especificar carrera ni unidad de trabajo.
             </p>
           )}
         </div>
@@ -269,20 +269,14 @@ export const Step1Identificacion: React.FC<Step1Props> = ({
           )}
         </div>
 
-        {/* Carrera UCB (30 opciones oficiales o N/A para familiares/externos) */}
-        <div>
-          <label className="block text-xs font-semibold text-cato-slate uppercase mb-1 flex items-center gap-1.5">
-            <GraduationCap className="w-3.5 h-3.5 text-slate-400" />
-            Carrera (Regional La Paz) *
-          </label>
-          {esRolNoEstudiantil ? (
-            <input
-              type="text"
-              disabled
-              value="No Aplica (Externo / Familiar)"
-              className="cato-input bg-slate-100 text-slate-500 cursor-not-allowed text-xs font-medium"
-            />
-          ) : (
+        {/* Carrera UCB (solo Estudiante o Titulado) o Unidad donde trabaja (solo Docente o Administrativo) */}
+        {(formData.tipoRelacionUcb === 'Estudiante Regular' ||
+          formData.tipoRelacionUcb === 'Titulado/Alumni') && (
+          <div>
+            <label className="block text-xs font-semibold text-cato-slate uppercase mb-1 flex items-center gap-1.5">
+              <GraduationCap className="w-3.5 h-3.5 text-slate-400" />
+              Carrera (Regional La Paz) *
+            </label>
             <select
               value={formData.carrera}
               onChange={(e) => updateField('carrera', e.target.value)}
@@ -294,8 +288,26 @@ export const Step1Identificacion: React.FC<Step1Props> = ({
                 </option>
               ))}
             </select>
-          )}
-        </div>
+          </div>
+        )}
+
+        {(formData.tipoRelacionUcb === 'Docente' ||
+          formData.tipoRelacionUcb === 'Administrativo') && (
+          <div>
+            <label className="block text-xs font-semibold text-cato-slate uppercase mb-1 flex items-center gap-1.5">
+              <Building2 className="w-3.5 h-3.5 text-slate-400" />
+              Unidad donde trabaja *
+            </label>
+            <input
+              type="text"
+              value={formData.unidadTrabajo || ''}
+              onChange={(e) => updateField('unidadTrabajo', e.target.value)}
+              placeholder="Ej. Pastoral Universitaria, Dirección Académica, Decanato..."
+              className="cato-input text-xs"
+              required
+            />
+          </div>
+        )}
 
         {/* Zona de Residencia con Opción 'Otro' */}
         <div>

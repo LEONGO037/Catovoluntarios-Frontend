@@ -18,6 +18,7 @@ export const INITIAL_FORM_DATA: PostulacionFormData = {
   celular: '',
   correoElectronico: '',
   carrera: 'Ingeniería de Sistemas',
+  unidadTrabajo: '',
   zonaResidencia: 'Centro / San Jorge / Sopocachi',
   semestre: '2/2026',
 
@@ -85,6 +86,25 @@ export function usePostulacionForm() {
     setNotificacion((prev) => ({ ...prev, abierto: false }));
   }, []);
 
+  const esEstudiante = useMemo(
+    () => formData.tipoRelacionUcb === 'Estudiante Regular',
+    [formData.tipoRelacionUcb],
+  );
+
+  const esPersonalUcb = useMemo(
+    () =>
+      formData.tipoRelacionUcb === 'Docente' ||
+      formData.tipoRelacionUcb === 'Administrativo',
+    [formData.tipoRelacionUcb],
+  );
+
+  const esRolConCarrera = useMemo(
+    () =>
+      formData.tipoRelacionUcb === 'Estudiante Regular' ||
+      formData.tipoRelacionUcb === 'Titulado/Alumni',
+    [formData.tipoRelacionUcb],
+  );
+
   const esRolNoEstudiantil = useMemo(() => {
     return (
       formData.tipoRelacionUcb === 'Familiar de personal UCB' ||
@@ -99,10 +119,24 @@ export function usePostulacionForm() {
 
         if (campo === 'tipoRelacionUcb') {
           const val = valor as TipoRelacionUcb;
-          if (val === 'Familiar de personal UCB' || val === 'Externo autorizado') {
+          if (val === 'Estudiante Regular' || val === 'Titulado/Alumni') {
+            if (prev.carrera === 'N/A' || !prev.carrera) {
+              updated.carrera = 'Ingeniería de Sistemas';
+            }
+            updated.unidadTrabajo = '';
+          } else if (val === 'Docente' || val === 'Administrativo') {
             updated.carrera = 'N/A';
-          } else if (prev.carrera === 'N/A') {
-            updated.carrera = 'Ingeniería de Sistemas';
+          } else {
+            updated.carrera = 'N/A';
+            updated.unidadTrabajo = '';
+          }
+
+          if (val === 'Estudiante Regular') {
+            if (prev.numeroMaterias === 0) updated.numeroMaterias = 5;
+          } else {
+            updated.numeroMaterias = 0;
+            updated.tieneMateriasPesadas = false;
+            updated.detalleMateriasPesadas = '';
           }
         }
 
@@ -172,6 +206,13 @@ export function usePostulacionForm() {
           mensaje: 'Ingresa una dirección de correo válida con dominio completo (ej. nombre@dominio.com o nombre@ucb.edu.bo).',
         };
       }
+      if (esPersonalUcb && !formData.unidadTrabajo?.trim()) {
+        return {
+          valido: false,
+          titulo: 'Unidad de Trabajo',
+          mensaje: 'Por favor, especifica la unidad donde trabajas dentro de la UCB.',
+        };
+      }
       if (formData.zonaResidencia === 'Otro (Especificar)' && !zonaEspecifica.trim()) {
         return {
           valido: false,
@@ -183,7 +224,7 @@ export function usePostulacionForm() {
     }
 
     if (pasoActual === 2) {
-      if (formData.numeroMaterias > 6) {
+      if (esEstudiante && formData.numeroMaterias > 6) {
         return {
           valido: false,
           titulo: 'Límite de Materias Excedido',
@@ -191,7 +232,7 @@ export function usePostulacionForm() {
             'La normativa de Pastoral UCB establece un máximo de 6 materias inscritas para postular al voluntariado. Te invitamos a ajustar tu selección para continuar.',
         };
       }
-      if (formData.tieneMateriasPesadas && !formData.detalleMateriasPesadas?.trim()) {
+      if (esEstudiante && formData.tieneMateriasPesadas && !formData.detalleMateriasPesadas?.trim()) {
         return {
           valido: false,
           titulo: 'Detalle de Materias',
@@ -249,7 +290,7 @@ export function usePostulacionForm() {
     }
 
     return { valido: true };
-  }, [pasoActual, formData, esMenorDeEdad, zonaEspecifica]);
+  }, [pasoActual, formData, esMenorDeEdad, zonaEspecifica, esPersonalUcb, esEstudiante]);
 
   const avanzarPaso = useCallback(() => {
     const res = validarPasoActual();
@@ -280,6 +321,9 @@ export function usePostulacionForm() {
     setZonaEspecifica,
     tieneSobrecarga,
     esMenorDeEdad,
+    esEstudiante,
+    esPersonalUcb,
+    esRolConCarrera,
     esRolNoEstudiantil,
     notificacion,
     mostrarNotificacion,
