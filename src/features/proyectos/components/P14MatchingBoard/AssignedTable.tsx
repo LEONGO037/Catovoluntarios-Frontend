@@ -1,5 +1,14 @@
 import React from 'react';
-import { Phone, UserMinus, ExternalLink, Calendar } from 'lucide-react';
+import {
+  Phone,
+  UserMinus,
+  ExternalLink,
+  Calendar,
+  AlertTriangle,
+  ClipboardList,
+  FileText,
+  UserX,
+} from 'lucide-react';
 import type { VoluntarioAdmitido } from '../../types/proyectos.types';
 import { formatWhatsAppUrl } from '../../../../utils/formatters';
 import { Button } from '../../../../components/ui/Button';
@@ -7,13 +16,21 @@ import { Button } from '../../../../components/ui/Button';
 export interface AssignedTableProps {
   volunteers: VoluntarioAdmitido[];
   onUnassign: (volunteerId: string) => void;
-  canManage?: boolean;
+  onAbandon?: (volunteer: VoluntarioAdmitido) => void;
+  onViewEntrevista?: (volunteer: VoluntarioAdmitido) => void;
+  onViewPostulacion?: (volunteer: VoluntarioAdmitido) => void;
+  canUnassign?: boolean;
+  canAbandon?: boolean;
 }
 
 export const AssignedTable: React.FC<AssignedTableProps> = ({
   volunteers,
   onUnassign,
-  canManage = true,
+  onAbandon,
+  onViewEntrevista,
+  onViewPostulacion,
+  canUnassign = false,
+  canAbandon = false,
 }) => {
   if (volunteers.length === 0) {
     return (
@@ -39,7 +56,7 @@ export const AssignedTable: React.FC<AssignedTableProps> = ({
             <th className="px-3.5 py-3 text-center">Condición</th>
             <th className="px-3.5 py-3 text-center">Edad</th>
             <th className="px-3.5 py-3">Horario Comprometido</th>
-            {canManage && <th className="px-3.5 py-3 text-right">Acción</th>}
+            <th className="px-3.5 py-3 text-right">Acciones</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-cato-border">
@@ -53,7 +70,18 @@ export const AssignedTable: React.FC<AssignedTableProps> = ({
               >
                 {/* Nombre y CI */}
                 <td className="px-3.5 py-3 font-semibold text-cato-navy">
-                  <div>{vol.nombre_completo}</div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span>{vol.nombre_completo}</span>
+                    {vol.observadoPsicologia && (
+                      <span
+                        className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold border border-amber-300"
+                        title="Observado en Psicología"
+                      >
+                        <AlertTriangle className="w-3 h-3 text-amber-700" />
+                        Obs. Psicología
+                      </span>
+                    )}
+                  </div>
                   <div className="text-[10px] text-cato-muted font-normal font-mono">
                     CI: {vol.ci}
                   </div>
@@ -105,21 +133,63 @@ export const AssignedTable: React.FC<AssignedTableProps> = ({
                   </span>
                 </td>
 
-                {/* Acción desasignar */}
-                {canManage && (
-                  <td className="px-3.5 py-3 text-right">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => onUnassign(vol.id)}
-                      className="text-[11px] h-7 px-2 text-red-600 hover:bg-red-50 hover:border-red-300"
-                      title="Desasignar del proyecto"
-                    >
-                      <UserMinus className="w-3.5 h-3.5" />
-                      <span>Desasignar</span>
-                    </Button>
-                  </td>
-                )}
+                {/* Acciones y consulta rápida */}
+                <td className="px-3.5 py-3 text-right">
+                  <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                    {onViewEntrevista && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onViewEntrevista(vol)}
+                        className="text-[11px] h-7 px-2"
+                        title="Ver ficha de entrevista"
+                      >
+                        <ClipboardList className="w-3.5 h-3.5" />
+                        <span>Ver Entrevista</span>
+                      </Button>
+                    )}
+                    {onViewPostulacion && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onViewPostulacion(vol)}
+                        className="text-[11px] h-7 px-2"
+                        title="Ver ficha de postulación"
+                      >
+                        <FileText className="w-3.5 h-3.5" />
+                        <span>Ver Postulación</span>
+                      </Button>
+                    )}
+                    {canUnassign && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onUnassign(vol.id)}
+                        className="text-[11px] h-7 px-2 text-slate-700 hover:bg-slate-100"
+                        title="Desasignar del proyecto"
+                      >
+                        <UserMinus className="w-3.5 h-3.5" />
+                        <span>Desasignar</span>
+                      </Button>
+                    )}
+                    {canAbandon && onAbandon && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onAbandon(vol)}
+                        className="text-[11px] h-7 px-2 text-red-600 hover:bg-red-50 hover:border-red-300"
+                        title="Dar de baja por abandono (Solo Admin)"
+                      >
+                        <UserX className="w-3.5 h-3.5" />
+                        <span>Dar de baja por abandono</span>
+                      </Button>
+                    )}
+                  </div>
+                </td>
               </tr>
             );
           })}

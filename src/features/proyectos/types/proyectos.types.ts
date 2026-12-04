@@ -18,6 +18,23 @@ export interface Institucion {
   activo: boolean;
 }
 
+export type DiaSemanaProyecto =
+  | 'LUNES'
+  | 'MARTES'
+  | 'MIERCOLES'
+  | 'JUEVES'
+  | 'VIERNES'
+  | 'SABADO'
+  | 'DOMINGO';
+
+export interface HorarioProyecto {
+  dia: DiaSemanaProyecto;
+  horaInicio: string;
+  horaFin: string;
+}
+
+export type ModalidadAsistencia = 'DIGITAL' | 'MANUAL';
+
 export interface ProyectoReceptor {
   id: string;
   institucion_id: string;
@@ -35,6 +52,8 @@ export interface ProyectoReceptor {
   monto_pasaje_fijo: number;
   cupo_maximo_voluntarios: number;
   cupos_ocupados?: number;
+  horariosDisponibles: HorarioProyecto[];
+  modalidadAsistencia: ModalidadAsistencia;
   catolider_titular_id: string;
   catolider_titular_nombre?: string;
   catolider_aprendiz_id?: string;
@@ -74,6 +93,8 @@ export interface CrearProyectoReceptorDto {
   actividades_semestre_actual: string;
   monto_pasaje_fijo: number;
   cupo_maximo_voluntarios: number;
+  horariosDisponibles?: HorarioProyecto[];
+  modalidadAsistencia?: ModalidadAsistencia;
   catolider_titular_id: string;
   catolider_aprendiz_id?: string | null;
 }
@@ -88,12 +109,45 @@ export interface ReutilizarProyectoDto {
   actividades_semestre_actual?: string;
   cupo_maximo_voluntarios?: number;
   monto_pasaje_fijo?: number;
+  horariosDisponibles?: HorarioProyecto[];
+  modalidadAsistencia?: ModalidadAsistencia;
   catolider_titular_id?: string;
   catolider_aprendiz_id?: string;
 }
 
+export interface EntrevistaResumenUbicacion {
+  id?: number;
+  dictamen?: string;
+  dictamenPsicologico?: string;
+  observacionPsicologia?: string;
+  proyectoSugerido?: string;
+  poblacionSugerida?: string;
+  observacionesGenerales?: string;
+  fechaEntrevista?: string;
+  entrevistador?: string;
+  horariosDisponibles?: HorarioProyecto[];
+}
+
+export interface PostulacionResumenUbicacion {
+  id?: number;
+  motivacion?: string;
+  experienciaPrevia?: string;
+  habilidades?: string[];
+  disponibilidad?: string;
+  poblacionInteres?: string;
+  facultad?: string;
+  carrera?: string;
+  semestreAcademico?: number;
+  esEstudianteUcb?: boolean;
+  unidadTrabajo?: string;
+  numeroMaterias?: number;
+  macrodistritoZona?: string;
+  telefonoEmergencia?: string;
+}
+
 export interface VoluntarioAdmitido {
   id: string;
+  id_asignacion?: number;
   nombre_completo: string;
   ci: string;
   telefono: string;
@@ -102,7 +156,15 @@ export interface VoluntarioAdmitido {
   edad: number;
   condicion: 'Nuevo' | 'Antiguo';
   horario_comprometido: string;
+  poblacionInteres: string;
   poblacion_sugerida: string;
+  proyectoSugerido?: string;
+  entrevistaId?: number;
+  postulacionId?: number;
+  observadoPsicologia: boolean;
+  dictamenPsicologico?: string;
+  entrevistaResumen?: EntrevistaResumenUbicacion;
+  postulacionResumen?: PostulacionResumenUbicacion;
   puntaje_esre?: number;
   poliza_validada: boolean;
   proyecto_id?: string;
@@ -186,7 +248,8 @@ export interface BalanceDemografico {
 export interface FiltrosUbicacion {
   carrera: string;
   condicion: 'Todos' | 'Nuevo' | 'Antiguo';
-  rangoEdad: 'Todos' | '18-20' | '21-23' | '24+';
-  poblacionSugerida: string;
+  rangoEdad: 'Todos' | 'Menores de 18' | '18-20' | '21-23' | '24+';
+  menorDe18: boolean;
+  poblacionInteres: string;
   searchTerm: string;
 }

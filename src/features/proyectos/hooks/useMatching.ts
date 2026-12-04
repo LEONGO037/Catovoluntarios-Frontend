@@ -7,8 +7,14 @@ import type {
 } from '../types/proyectos.types';
 import { proyectosService } from '../services/proyectos.service';
 
-function normalizeText(value?: string | null): string {
-  return (value ?? '')
+function normalizeText(value: unknown): string {
+  const text = Array.isArray(value)
+    ? value.filter((item) => item !== null && item !== undefined).join(' ')
+    : value === null || value === undefined
+      ? ''
+      : String(value);
+
+  return text
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -26,14 +32,23 @@ const POBLACION_KEYWORDS: Record<string, string[]> = {
   'Adolescentes en centros de acogida': ['adolescent', 'acogida', 'conflicto', 'joven'],
 };
 
-export function matchesPoblacionFilter(volunteerPop: string, filterPop: string): boolean {
+export function matchesPoblacionFilter(
+  volunteerPop: string | string[] | null | undefined,
+  filterPop: string
+): boolean {
   const normFilter = normalizeText(filterPop);
-  const normVol = normalizeText(volunteerPop);
   if (!normFilter || normFilter === 'todas') return true;
-  if (!normVol) return false;
-  if (normVol.includes(normFilter) || normFilter.includes(normVol)) return true;
+
+  const values = Array.isArray(volunteerPop) ? volunteerPop : [volunteerPop];
+  const normalizedValues = values.map((v) => normalizeText(v)).filter(Boolean);
+  if (normalizedValues.length === 0) return false;
+
   const keywords = POBLACION_KEYWORDS[filterPop] ?? [];
-  return keywords.some((kw) => normVol.includes(normalizeText(kw)));
+
+  return normalizedValues.some((normVol) => {
+    if (normVol.includes(normFilter) || normFilter.includes(normVol)) return true;
+    return keywords.some((kw) => normVol.includes(normalizeText(kw)));
+  });
 }
 
 function matchesCarreraFilter(volunteerCareer: string, filterCareer: string): boolean {
@@ -62,7 +77,8 @@ export function useMatching(
     carrera: 'Todas',
     condicion: 'Todos',
     rangoEdad: 'Todos',
-    poblacionSugerida: 'Todas',
+    menorDe18: false,
+    poblacionInteres: 'Todas',
     searchTerm: '',
   });
 
@@ -155,7 +171,13 @@ export function useMatching(
         ) {
           return false;
         }
+        if (filtros.menorDe18 && v.edad >= 18) {
+          return false;
+        }
         if (filtros.rangoEdad !== 'Todos') {
+          if (filtros.rangoEdad === 'Menores de 18' && v.edad >= 18) {
+            return false;
+          }
           if (filtros.rangoEdad === '18-20' && (v.edad < 18 || v.edad > 20)) {
             return false;
           }
@@ -166,9 +188,11 @@ export function useMatching(
             return false;
           }
         }
+        const popVol: string | string[] | null | undefined =
+          v.poblacionInteres ?? v.poblacion_sugerida;
         if (
-          filtros.poblacionSugerida !== 'Todas' &&
-          !matchesPoblacionFilter(v.poblacion_sugerida, filtros.poblacionSugerida)
+          filtros.poblacionInteres !== 'Todas' &&
+          !matchesPoblacionFilter(popVol, filtros.poblacionInteres)
         ) {
           return false;
         }
@@ -177,8 +201,9 @@ export function useMatching(
           const matchName = normalizeText(v.nombre_completo).includes(term);
           const matchCi = normalizeText(v.ci).includes(term);
           const matchCareer = normalizeText(v.carrera).includes(term);
-          const matchPob = normalizeText(v.poblacion_sugerida).includes(term);
-          if (!matchName && !matchCi && !matchCareer && !matchPob) return false;
+          const matchPob = normalizeText(popVol).includes(term);
+          const matchProj = normalizeText(v.proyectoSugerido).includes(term);
+          if (!matchName && !matchCi && !matchCareer && !matchPob && !matchProj) return false;
         }
         return true;
       });
@@ -200,6 +225,14 @@ export function useMatching(
     [refreshVoluntarios, semestre]
   );
 
+  const darBajaAbandono = useCallback(
+    async (voluntarioId: string, motivo?: string) => {
+      await proyectosService.darBajaPorAbandono(voluntarioId, semestre, motivo);
+      refreshVoluntarios();
+    },
+    [refreshVoluntarios, semestre]
+  );
+
   return {
     voluntarios,
     currentProyecto,
@@ -211,6 +244,7 @@ export function useMatching(
     setFiltros,
     asignar,
     desasignar,
+    darBajaAbandono,
     refreshVoluntarios,
   };
 }

@@ -12,6 +12,9 @@ export interface UnassignedVolunteersProps {
   filtros: FiltrosUbicacion;
   onFiltrosChange: (filtros: FiltrosUbicacion) => void;
   onAssignClick: (volunteer: VoluntarioAdmitido) => void;
+  onViewEntrevista: (volunteer: VoluntarioAdmitido) => void;
+  onViewPostulacion: (volunteer: VoluntarioAdmitido) => void;
+  canAssign?: boolean;
   currentProject?: ProyectoReceptor;
 }
 
@@ -21,6 +24,9 @@ export const UnassignedVolunteers: React.FC<UnassignedVolunteersProps> = ({
   filtros,
   onFiltrosChange,
   onAssignClick,
+  onViewEntrevista,
+  onViewPostulacion,
+  canAssign = true,
   currentProject,
 }) => {
   const handleResetFilters = () => {
@@ -28,7 +34,8 @@ export const UnassignedVolunteers: React.FC<UnassignedVolunteersProps> = ({
       carrera: 'Todas',
       condicion: 'Todos',
       rangoEdad: 'Todos',
-      poblacionSugerida: 'Todas',
+      menorDe18: false,
+      poblacionInteres: 'Todas',
       searchTerm: '',
     });
   };
@@ -113,22 +120,23 @@ export const UnassignedVolunteers: React.FC<UnassignedVolunteersProps> = ({
             className="h-7 px-2 rounded border border-cato-input bg-white text-[11px] text-cato-text focus:outline-none"
           >
             <option value="Todos">Edad: Todas</option>
+            <option value="Menores de 18">Menores de 18 (&lt; 18)</option>
             <option value="18-20">18 - 20 años</option>
             <option value="21-23">21 - 23 años</option>
             <option value="24+">24+ años</option>
           </select>
 
           <select
-            value={filtros.poblacionSugerida}
+            value={filtros.poblacionInteres}
             onChange={(e) =>
               onFiltrosChange({
                 ...filtros,
-                poblacionSugerida: e.target.value,
+                poblacionInteres: e.target.value,
               })
             }
             className="h-7 px-2 rounded border border-cato-input bg-white text-[11px] text-cato-text focus:outline-none"
           >
-            <option value="Todas">Población Sugerida</option>
+            <option value="Todas">Población de interés</option>
             {POBLACIONES_OBJETIVO.map((p) => (
               <option key={p} value={p}>
                 {p}
@@ -137,11 +145,27 @@ export const UnassignedVolunteers: React.FC<UnassignedVolunteersProps> = ({
           </select>
         </div>
 
+        <label className="flex items-center gap-2 px-2 py-1 rounded bg-white border border-cato-border text-[11px] font-medium text-cato-slate cursor-pointer">
+          <input
+            type="checkbox"
+            checked={filtros.menorDe18}
+            onChange={(e) =>
+              onFiltrosChange({
+                ...filtros,
+                menorDe18: e.target.checked,
+              })
+            }
+            className="w-3.5 h-3.5 rounded text-cato-navy border-cato-input focus:ring-cato-navy"
+          />
+          <span>Menores de 18 años (&lt; 18)</span>
+        </label>
+
         {/* Reset button */}
         {(filtros.carrera !== 'Todas' ||
           filtros.condicion !== 'Todos' ||
           filtros.rangoEdad !== 'Todos' ||
-          filtros.poblacionSugerida !== 'Todas' ||
+          filtros.menorDe18 ||
+          filtros.poblacionInteres !== 'Todas' ||
           filtros.searchTerm) && (
           <button
             type="button"
@@ -168,16 +192,22 @@ export const UnassignedVolunteers: React.FC<UnassignedVolunteersProps> = ({
           </div>
         ) : (
           volunteers.map((vol) => {
-            const matchesPopulation = Boolean(
-              currentProject?.poblacion_objetivo.some((p) =>
-                matchesPoblacionFilter(vol.poblacion_sugerida, p)
-              )
+            const popVol: string | string[] | null | undefined =
+              vol.poblacionInteres ?? vol.poblacion_sugerida;
+            const objetivosProyecto = Array.isArray(currentProject?.poblacion_objetivo)
+              ? currentProject.poblacion_objetivo
+              : [];
+            const matchesPopulation = objetivosProyecto.some((p) =>
+              matchesPoblacionFilter(popVol, p)
             );
             return (
               <VolunteerCard
                 key={vol.id}
                 volunteer={vol}
                 onAssignClick={onAssignClick}
+                onViewEntrevista={onViewEntrevista}
+                onViewPostulacion={onViewPostulacion}
+                canAssign={canAssign}
                 matchesCurrentProjectPopulation={matchesPopulation}
               />
             );
