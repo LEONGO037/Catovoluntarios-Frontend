@@ -158,6 +158,15 @@ function PortalExpediente({ semestre }: { semestre: string }) {
                   </span>
                 </div>
 
+                {tipo === 'POLIZA_ACCIDENTES_APC7083' && (
+                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+                    <p className="font-semibold">Póliza de Seguro contra Accidentes</p>
+                    <p className="mt-1">
+                      El pago y la presentación de la póliza de seguro contra accidentes corren por cuenta propia del catovoluntario.
+                      Debe encontrarse vigente y validada antes de iniciar actividades en campo.
+                    </p>
+                  </div>
+                )}
                 {tipo === 'COMPROMISO_VOLUNTARIADO' && semestre === '2/2026' && (
                   <a href="/docs/plantillas/Compromiso_Catovoluntario_Pastoral_UCB_2_2026.pdf" download className="text-sm text-cato-navy underline">
                     Descargar carta de compromiso (2/2026)
@@ -188,7 +197,7 @@ function PortalExpediente({ semestre }: { semestre: string }) {
                 <form key={`${tipo}-${doc?.id ?? 'nuevo'}`} onSubmit={(event) => void subir(event, tipo)} className="space-y-3">
                   {tipo === 'POLIZA_ACCIDENTES_APC7083' && (
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <label className="grid gap-1 text-xs font-medium">Número de póliza<input className={campo} name="numeroPoliza" maxLength={50} defaultValue={doc?.numeroPoliza ?? 'APC-7083'} /></label>
+                      <label className="grid gap-1 text-xs font-medium">Número de póliza<input className={campo} name="numeroPoliza" maxLength={50} placeholder="Ej. APC-7083" defaultValue={doc?.numeroPoliza ?? ''} /></label>
                       <label className="grid gap-1 text-xs font-medium">ID de póliza<input className={campo} name="idPoliza" maxLength={50} defaultValue={doc?.idPoliza} /></label>
                       <label className="grid gap-1 text-xs font-medium">Número de certificado<input className={campo} name="numeroCertificado" maxLength={50} defaultValue={doc?.numeroCertificado} /></label>
                       <label className="grid gap-1 text-xs font-medium">Persona asegurada<input className={campo} name="asegurado" maxLength={150} defaultValue={doc?.asegurado ?? expediente.nombreCompleto} /></label>

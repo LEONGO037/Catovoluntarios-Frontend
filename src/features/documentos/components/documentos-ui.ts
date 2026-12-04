@@ -1,7 +1,7 @@
 import type { EstadoDocumento, TipoDocumento } from '../../../types/documentos.types';
 
 export const nombresDocumento: Record<TipoDocumento, string> = {
-  POLIZA_ACCIDENTES_APC7083: 'Póliza de accidentes UCB',
+  POLIZA_ACCIDENTES_APC7083: 'Póliza de Seguro contra Accidentes',
   COMPROMISO_VOLUNTARIADO: 'Carta de compromiso',
   CI_ANVERSO_REVERSO: 'CI (frente y reverso)',
   CARTA_AUTORIZACION_PADRES_MENOR: 'Carta de autorización del menor',

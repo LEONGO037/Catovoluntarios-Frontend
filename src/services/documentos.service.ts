@@ -66,8 +66,12 @@ export const documentosService = {
     return response.blob();
   },
 
-  getProyectosInduccion(semestre: string, signal: AbortSignal) {
+  getProyectosInduccion(semestre: string, signal?: AbortSignal) {
     return apiClient.get<{ id: number; nombre: string }[]>(enSemestre('/induccion/proyectos', semestre), { signal });
+  },
+
+  getSesionesInduccion(semestre: string, signal?: AbortSignal) {
+    return apiClient.get<SesionInduccion[]>(enSemestre('/induccion/sesiones', semestre), { signal });
   },
 
   getParticipantesInduccion(semestre: string, signal?: AbortSignal) {
@@ -91,7 +95,30 @@ export const documentosService = {
     });
   },
 
-  crearSesionInduccion(semestre: string, sesion: Omit<SesionInduccion, 'id'>) {
+  registrarAsistenciaMasivaInduccion(
+    semestre: string,
+    data: {
+      userId: number;
+      asistencias: { sesionId: number; asistio: boolean }[];
+      reprogramar?: boolean;
+      observaciones?: string;
+    },
+  ) {
+    return apiClient.post<{ userId: number; induccionCompletada: boolean }>(
+      enSemestre('/induccion/asistencia/masiva', semestre),
+      data,
+    );
+  },
+
+  crearSesionInduccion(semestre: string, sesion: Omit<SesionInduccion, 'id' | 'proyectoNombre'>) {
     return apiClient.post<SesionInduccion>(enSemestre('/induccion/sesiones', semestre), sesion);
+  },
+
+  editarSesionInduccion(
+    semestre: string,
+    sesionId: number,
+    sesion: Partial<Omit<SesionInduccion, 'id' | 'proyectoNombre'>>,
+  ) {
+    return apiClient.patch<SesionInduccion>(enSemestre(`/induccion/sesiones/${sesionId}`, semestre), sesion);
   },
 };

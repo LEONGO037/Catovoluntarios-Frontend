@@ -3,6 +3,7 @@ import { Button } from '../../../components/ui/Button';
 import { useActiveSemester } from '../../../components/layout/active-semester';
 import { documentosService } from '../../../services/documentos.service';
 import type { BandejaDocumental, EstadoDocumento } from '../../../types/documentos.types';
+import { useAuth } from '../../auth/hooks/useAuth';
 import { DocumentoArchivo } from './DocumentoArchivo';
 import { colorDocumento, estadosDocumento, mensajeError, nombresDocumento } from './documentos-ui';
 
@@ -14,6 +15,7 @@ export function BandejaValidacionDocumental() {
 }
 
 function BandejaPorSemestre({ semestre }: { semestre: string }) {
+  const { user } = useAuth();
   const [bandeja, setBandeja] = useState<BandejaDocumental>();
   const [voluntarioId, setVoluntarioId] = useState<number>();
   const [documentoId, setDocumentoId] = useState<number>();
@@ -99,7 +101,9 @@ function BandejaPorSemestre({ semestre }: { semestre: string }) {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-cato-navy">Validación documental</h1>
-          <p className="text-sm text-cato-muted">Gestión {semestre}</p>
+          <p className="text-sm text-cato-muted">
+            Gestión {semestre} · {user?.rol === 'CATOLIDER' ? 'Voluntarios de tu proyecto' : 'Todos los proyectos'}
+          </p>
         </div>
         <Button variant="outline" isLoading={loading} disabled={saving} onClick={actualizar}>Actualizar</Button>
       </header>

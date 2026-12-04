@@ -51,6 +51,21 @@ export interface BandejaDocumental {
   voluntarios: VoluntarioExpediente[];
 }
 
+export interface SesionInduccionDetalle {
+  sesionId: number;
+  asistenciaId: number | null;
+  titulo: string;
+  fechaHora: string;
+  modalidad: 'PRESENCIAL' | 'VIRTUAL';
+  lugarEnlace?: string | null;
+  facilitador?: string | null;
+  proyectoId?: number | null;
+  proyectoNombre?: string | null;
+  asistio: boolean;
+  estadoInduccion: EstadoInduccion;
+  observaciones?: string | null;
+}
+
 export interface ParticipanteInduccion {
   id: number | null;
   sesionId: number | null;
@@ -65,7 +80,11 @@ export interface ParticipanteInduccion {
   estadoInduccion: EstadoInduccion;
   proyectoId?: number | null;
   proyectoAsignado: string;
-  observaciones?: string;
+  observaciones?: string | null;
+  habilitadoCampo?: boolean;
+  totalSesiones: number;
+  sesionesAsistidas: number;
+  sesiones: SesionInduccionDetalle[];
 }
 
 export interface ParticipantesInduccion {
@@ -83,7 +102,8 @@ export interface SesionInduccion {
   titulo: string;
   fechaHora: string;
   modalidad: 'PRESENCIAL' | 'VIRTUAL';
-  lugarEnlace?: string;
-  facilitador?: string;
-  proyectoId?: number;
+  lugarEnlace?: string | null;
+  facilitador?: string | null;
+  proyectoId?: number | null;
+  proyectoNombre?: string | null;
 }
