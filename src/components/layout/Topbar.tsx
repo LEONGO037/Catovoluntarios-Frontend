@@ -15,7 +15,7 @@ interface TopbarProps {
 
 const TOPBAR_PASTEL_BG: Record<string, string> = {
   ADMIN_PASTORAL: '#D1FAE5',
-  CATOLIDER: '#FEE2E2',
+  CATOLIDER: '#FCA5A5',
   VOLUNTARIO: '#FEF9C3',
   ENCARGADO_RECEPTOR: '#F3E8FF',
   POSTULANTE: '#DBEAFE',
