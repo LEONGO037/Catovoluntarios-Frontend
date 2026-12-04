@@ -8,7 +8,10 @@ import {
 import type { UserRole } from '../../../../types/auth.types';
 import type { VoluntarioAdmitido } from '../../types/proyectos.types';
 import { useAuth } from '../../../auth/hooks/useAuth';
-import { useActiveSemester } from '../../../../components/layout/active-semester';
+import {
+  useActiveSemester,
+  useUbicacionFinalizada,
+} from '../../../../components/layout/active-semester';
 import { useProyectos } from '../../hooks/useProyectos';
 import { useMatching } from '../../hooks/useMatching';
 import { UnassignedVolunteers } from './UnassignedVolunteers';
@@ -27,9 +30,11 @@ export const P14MatchingBoard: React.FC<P14MatchingBoardProps> = ({
 }) => {
   const { user } = useAuth();
   const activeSemester = useActiveSemester();
+  const ubicacionFinalizada = useUbicacionFinalizada();
   const effectiveRole: UserRole = userRole ?? user?.rol ?? 'CATOLIDER';
   const isAdmin = effectiveRole === 'ADMIN_PASTORAL';
   const puedeAcceder = isAdmin || effectiveRole === 'CATOLIDER';
+  const puedeEditarUbicacion = isAdmin || !ubicacionFinalizada;
 
   const { proyectos, error: proyectosError } = useProyectos(activeSemester);
   const proyectosActivos = useMemo(
@@ -74,16 +79,25 @@ export const P14MatchingBoard: React.FC<P14MatchingBoardProps> = ({
   );
 
   const handleOpenAssignModal = (vol: VoluntarioAdmitido) => {
+    if (!puedeEditarUbicacion) {
+      setActionError('La ubicación está finalizada. Solo Administración Pastoral puede asignar voluntarios.');
+      return;
+    }
     setActionError('');
     setAssignCandidate(vol);
   };
 
   const handleConfirmAssign = async (voluntarioId: string, proyectoId: string) => {
+    if (!puedeEditarUbicacion) return;
     setActionError('');
     await asignar(voluntarioId, proyectoId);
   };
 
   const handleUnassign = async (voluntarioId: string) => {
+    if (!isAdmin) {
+      setActionError('Solo Administración Pastoral puede retirar voluntarios asignados (bajas o abandonos).');
+      return;
+    }
     if (window.confirm('¿Está seguro de desasignar este voluntario del Proyecto Receptor?')) {
       setActionError('');
       try {
@@ -112,6 +126,13 @@ export const P14MatchingBoard: React.FC<P14MatchingBoardProps> = ({
 
   return (
     <div className="space-y-6">
+      {!isAdmin && ubicacionFinalizada && (
+        <AlertBanner
+          type="warning"
+          title="Ubicación Finalizada (Solo Lectura)"
+          message="La etapa de ubicación fue cerrada por Administración Pastoral. Ya no puedes ubicar ni quitar voluntarios; solo Admin puede registrar bajas por abandono o reasignaciones."
+        />
+      )}
       {(proyectosError || matchingError || actionError) && (
         <AlertBanner
           type="danger"
