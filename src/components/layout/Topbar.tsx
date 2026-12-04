@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Search, Bell, CalendarDays, ExternalLink } from 'lucide-react';
+import React from 'react';
+import { Bell, CalendarDays } from 'lucide-react';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 import { RoleBadge } from '../feedback/RoleBadge';
 import { ROLE_CONFIGS } from '../../constants/roles';
@@ -30,7 +30,6 @@ export const Topbar: React.FC<TopbarProps> = ({
   onOpenNotifications,
 }) => {
   const { user } = useAuth();
-  const [searchQuery, setSearchQuery] = useState('');
   const activeRole = user?.rol || 'ADMIN_PASTORAL';
   const roleConfig = ROLE_CONFIGS[activeRole] || ROLE_CONFIGS.ADMIN_PASTORAL;
   const topbarBg = TOPBAR_PASTEL_BG[activeRole] || roleConfig.pastelSurfaceHex;
@@ -43,21 +42,7 @@ export const Topbar: React.FC<TopbarProps> = ({
         borderBottomColor: roleConfig.pastelBorderHex,
       }}
     >
-      <div className="h-16 px-6 flex items-center justify-between">
-        {/* Buscador Global */}
-        <div className="flex items-center gap-4 flex-1 max-w-md">
-          <div className="relative w-full">
-            <Search className="w-4 h-4 text-cato-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar voluntario, CI, proyecto receptor... (Ctrl+K)"
-              className="w-full h-9 pl-9 pr-4 bg-white/85 border border-black/10 rounded-lg text-xs text-cato-text placeholder-cato-muted focus:outline-none focus:border-cato-navy focus:bg-white transition-all"
-            />
-          </div>
-        </div>
-
+      <div className="h-16 px-6 flex items-center justify-end">
         {/* Acciones Derecha */}
         <div className="flex items-center gap-4">
           {/* Selector de Semestre Rápido */}
@@ -91,17 +76,6 @@ export const Topbar: React.FC<TopbarProps> = ({
               </span>
             )}
           </button>}
-
-          {/* Ver Portal Público */}
-          <Link
-            to="/"
-            target="_blank"
-            className="hidden md:inline-flex items-center gap-1 text-xs text-cato-slate hover:text-cato-navy font-medium px-2.5 py-1.5 rounded-lg hover:bg-white/70 transition-colors"
-            title="Abrir portal público de convocatoria"
-          >
-            <span>Portal Público</span>
-            <ExternalLink className="w-3 h-3 text-cato-muted" />
-          </Link>
 
           {/* Separador */}
           <div className="h-6 w-px bg-black/10 hidden sm:block" />
