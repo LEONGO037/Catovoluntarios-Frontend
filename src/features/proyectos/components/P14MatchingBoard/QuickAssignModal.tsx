@@ -3,6 +3,7 @@ import type { VoluntarioAdmitido, ProyectoReceptor } from '../../types/proyectos
 import { Modal } from '../../../../components/ui/Modal';
 import { Button } from '../../../../components/ui/Button';
 import { formatCurrency } from '../../../../utils/formatters';
+import { matchesPoblacionFilter } from '../../hooks/useMatching';
 
 export interface QuickAssignModalProps {
   isOpen: boolean;
@@ -84,10 +85,25 @@ const QuickAssignContent: React.FC<QuickAssignContentProps> = ({
             {volunteer.condicion} ({volunteer.edad} años)
           </span>
         </div>
-        <div className="flex justify-between">
-          <span className="text-cato-muted">Población Sugerida:</span>
-          <span className="font-bold text-cato-slate">{volunteer.poblacion_sugerida}</span>
+        <div className="flex justify-between gap-2">
+          <span className="text-cato-muted">Población de interés:</span>
+          <span className="font-bold text-cato-slate text-right">
+            {Array.isArray(volunteer.poblacionInteres)
+              ? volunteer.poblacionInteres.join(', ')
+              : volunteer.poblacionInteres || volunteer.poblacion_sugerida}
+          </span>
         </div>
+        {volunteer.proyectoSugerido && (
+          <div className="flex justify-between">
+            <span className="text-cato-muted">Proyecto sugerido:</span>
+            <span className="font-bold text-cato-navy">{volunteer.proyectoSugerido}</span>
+          </div>
+        )}
+        {volunteer.observadoPsicologia && (
+          <div className="mt-1 px-2 py-1 rounded bg-amber-100 text-amber-900 border border-amber-300 font-bold">
+            Observado en Psicología
+          </div>
+        )}
         <div className="flex justify-between">
           <span className="text-cato-muted">Horario Comprometido:</span>
           <span className="font-medium text-cato-text">{volunteer.horario_comprometido}</span>
@@ -103,7 +119,10 @@ const QuickAssignContent: React.FC<QuickAssignContentProps> = ({
             const count = assignedCounts[p.id] || 0;
             const isFull = count >= p.cupo_maximo_voluntarios;
             const isSelected = selectedProjId === p.id;
-            const matchesPop = p.poblacion_objetivo.includes(volunteer.poblacion_sugerida);
+            const popVol = volunteer.poblacionInteres ?? volunteer.poblacion_sugerida;
+            const matchesPop = p.poblacion_objetivo.some((obj) =>
+              matchesPoblacionFilter(popVol, obj)
+            );
 
             return (
               <div
@@ -135,7 +154,7 @@ const QuickAssignContent: React.FC<QuickAssignContentProps> = ({
                 </div>
                 {matchesPop && (
                   <div className="mt-1 text-[10px] font-bold text-emerald-700">
-                    Coincide con la población sugerida de psicología
+                    Coincide con la población de interés del postulante
                   </div>
                 )}
               </div>

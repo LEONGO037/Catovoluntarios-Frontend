@@ -11,10 +11,14 @@ import {
   Trash2,
   ShieldCheck,
   RotateCcw,
+  Clock,
+  Monitor,
+  FileText,
 } from 'lucide-react';
 import type { ProyectoReceptor } from '../../types/proyectos.types';
 import type { UserRole } from '../../../../types/auth.types';
 import { formatCurrency, formatDate } from '../../../../utils/formatters';
+import { formatHorarioProyecto, MODALIDAD_ASISTENCIA_INFO } from '../../utils/horarios';
 import { Button } from '../../../../components/ui/Button';
 
 export interface ProjectCardProps {
@@ -49,6 +53,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   };
 
   const isInactive = project.estado === 'inactivo';
+  const modalidadInfo = MODALIDAD_ASISTENCIA_INFO[project.modalidadAsistencia ?? 'DIGITAL'];
 
   return (
     <div
@@ -67,6 +72,16 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
               </span>
               <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-cato-navy font-semibold border border-blue-200">
                 Pasaje: {formatCurrency(project.monto_pasaje_fijo)} / día
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-semibold border ${modalidadInfo.badgeClass}`}
+              >
+                {project.modalidadAsistencia === 'MANUAL' ? (
+                  <FileText className="w-3 h-3" />
+                ) : (
+                  <Monitor className="w-3 h-3" />
+                )}
+                {modalidadInfo.etiqueta}
               </span>
               {isInactive && (
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">
@@ -107,6 +122,27 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
               {project.correo || 'Sin correo'}
             </span>
           </div>
+        </div>
+
+        <div className="mb-4">
+          <div className="text-[11px] font-semibold text-cato-slate mb-1 flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5 text-cato-steel" />
+            Horarios de Asistencia:
+          </div>
+          {project.horariosDisponibles.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5">
+              {project.horariosDisponibles.map((h, idx) => (
+                <span
+                  key={`${h.dia}-${idx}`}
+                  className="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-cato-navy border border-cato-border font-semibold"
+                >
+                  {formatHorarioProyecto(h, true)}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className="text-[11px] text-cato-muted">Por coordinar con supervisor</p>
+          )}
         </div>
 
         <div className="mb-4">

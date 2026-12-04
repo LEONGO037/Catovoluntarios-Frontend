@@ -2,6 +2,11 @@ import { apiClient } from '../../../services/api.client';
 import type {
   Institucion,
   ProyectoReceptor,
+  DiaSemanaProyecto,
+  HorarioProyecto,
+  ModalidadAsistencia,
+  EntrevistaResumenUbicacion,
+  PostulacionResumenUbicacion,
   VoluntarioAdmitido,
   TrasladoRegistro,
   NotificacionTraslado,
@@ -48,6 +53,14 @@ interface RawUsuarioResumen {
   segundo_apellido?: string;
   nombre_completo?: string;
   email?: string;
+}
+
+interface RawHorarioProyecto {
+  dia?: string;
+  horaInicio?: string;
+  hora_inicio?: string;
+  horaFin?: string;
+  hora_fin?: string;
 }
 
 interface RawProyecto {
@@ -102,6 +115,10 @@ interface RawProyecto {
   catoliderAprendizNombre?: string | null;
   catolider_aprendiz?: RawUsuarioResumen | null;
   catoliderAprendiz?: RawUsuarioResumen | null;
+  horariosDisponibles?: RawHorarioProyecto[] | null;
+  horarios_disponibles?: RawHorarioProyecto[] | null;
+  modalidadAsistencia?: string | null;
+  modalidad_asistencia?: string | null;
   activo?: boolean;
   estado?: string;
 }
@@ -136,12 +153,63 @@ interface RawCatolideresResponse {
   items?: RawCatolider[];
 }
 
-interface RawVoluntarioAdmitido {
+interface RawEntrevistaEmbebida {
+  id?: number | string;
+  id_entrevista?: number | string;
+  dictamen?: string;
+  dictamenPsicologico?: string;
+  dictamen_psicologico?: string;
+  observacionPsicologia?: string;
+  observacion_psicologia?: string;
+  proyectoSugerido?: string;
+  proyecto_sugerido?: string;
+  poblacionSugerida?: string;
+  poblacion_sugerida?: string;
+  observacionesGenerales?: string;
+  observaciones_generales?: string;
+  fechaEntrevista?: string;
+  fecha_entrevista?: string;
+  entrevistador?: string;
+  horariosDisponibles?: RawHorarioProyecto[];
+  horarios_disponibles?: RawHorarioProyecto[];
+}
+
+interface RawPostulacionEmbebida {
+  id?: number | string;
+  id_postulacion?: number | string;
+  motivacion?: string;
+  experienciaPrevia?: string;
+  experiencia_previa?: string;
+  habilidades?: string[] | string;
+  disponibilidad?: string;
+  poblacionInteres?: string | string[];
+  poblacionesInteres?: string[] | string;
+  poblacion_interes?: string | string[];
+  facultad?: string;
+  carrera?: string;
+  semestreAcademico?: number;
+  semestre_academico?: number;
+  esEstudianteUcb?: boolean;
+  es_estudiante_ucb?: boolean;
+  unidadTrabajo?: string;
+  unidad_trabajo?: string;
+  numeroMaterias?: number;
+  numero_materias?: number;
+  macrodistritoZona?: string;
+  macrodistrito_zona?: string;
+  telefonoEmergencia?: string;
+  telefono_emergencia?: string;
+}
+
+interface RawVoluntarioBase {
+  id_asignacion?: number | string;
   id_usuario?: number | string;
   id?: number | string;
+  nombre?: string;
   nombre_completo?: string;
   nombres?: string;
   primerApellido?: string;
+  primer_apellido?: string;
   ci?: string;
   celular?: string;
   telefono?: string;
@@ -151,26 +219,35 @@ interface RawVoluntarioAdmitido {
   edad?: number;
   condicion?: string;
   horario_comprometido?: string;
-  poblacion_sugerida?: string;
+  poblacionInteres?: string | string[];
+  poblacionesInteres?: string[] | string;
+  poblacion_interes?: string | string[];
+  poblacion_sugerida?: string | string[];
+  proyectoSugerido?: string;
+  proyecto_sugerido?: string;
+  entrevistaId?: number | string | null;
+  entrevista_id?: number | string | null;
+  id_entrevista?: number | string | null;
+  postulacionId?: number | string | null;
+  postulacion_id?: number | string | null;
+  id_postulacion?: number | string | null;
+  observadoPsicologia?: boolean | null;
+  observado_psicologia?: boolean | null;
+  dictamenPsicologico?: string | null;
+  dictamen_psicologico?: string | null;
+  observacionPsicologia?: string | null;
+  observacion_psicologia?: string | null;
+  entrevista?: RawEntrevistaEmbebida | null;
+  postulacion?: RawPostulacionEmbebida | null;
   puntaje_esre?: number;
-}
-
-interface RawVoluntarioAsignado {
-  id_asignacion?: number;
-  id_usuario: number | string;
-  nombre?: string;
-  nombre_completo?: string;
-  ci?: string;
-  celular?: string;
-  telefono?: string;
-  correo?: string;
-  email?: string;
-  carrera?: string;
-  edad?: number;
-  condicion?: string;
-  horario_comprometido?: string;
   poliza_validada?: boolean;
   fecha_asignacion?: string;
+}
+
+type RawVoluntarioAdmitido = RawVoluntarioBase;
+
+interface RawVoluntarioAsignado extends RawVoluntarioBase {
+  id_usuario: number | string;
 }
 
 interface RawTraslado {
@@ -274,6 +351,50 @@ function formatNombreUsuario(user?: RawUsuarioResumen | null): string | undefine
   return full || user.email || undefined;
 }
 
+const DIAS_VALIDOS = new Set<DiaSemanaProyecto>([
+  'LUNES',
+  'MARTES',
+  'MIERCOLES',
+  'JUEVES',
+  'VIERNES',
+  'SABADO',
+  'DOMINGO',
+]);
+
+function normalizeDiaSemana(value?: string): DiaSemanaProyecto | null {
+  if (!value) return null;
+  const clean = value
+    .trim()
+    .toUpperCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '') as DiaSemanaProyecto;
+  return DIAS_VALIDOS.has(clean) ? clean : null;
+}
+
+function parseHorariosProyecto(raw?: RawHorarioProyecto[] | null): HorarioProyecto[] {
+  if (!Array.isArray(raw)) return [];
+  const result: HorarioProyecto[] = [];
+  for (const item of raw) {
+    const dia = normalizeDiaSemana(item?.dia);
+    const horaInicio = String(item?.horaInicio ?? item?.hora_inicio ?? '').trim();
+    const horaFin = String(item?.horaFin ?? item?.hora_fin ?? '').trim();
+    if (dia && horaInicio && horaFin) {
+      result.push({ dia, horaInicio, horaFin });
+    }
+  }
+  return result;
+}
+
+function parseModalidadAsistencia(raw?: string | null): ModalidadAsistencia {
+  return String(raw ?? '').toUpperCase() === 'MANUAL' ? 'MANUAL' : 'DIGITAL';
+}
+
+function toOptionalPositiveInt(val?: number | string | null): number | undefined {
+  if (val === undefined || val === null || val === '') return undefined;
+  const num = Number(val);
+  return !Number.isNaN(num) && num > 0 ? num : undefined;
+}
+
 function toNullableNumber(val?: string | null): number | null {
   if (!val || !val.trim()) return null;
   const num = Number(val);
@@ -364,6 +485,12 @@ function parseProyecto(
       raw.cupo_maximo_voluntarios ?? raw.cupo_maximo ?? raw.cupoMaximo ?? 10
     ),
     cupos_ocupados: cuposRaw !== undefined ? Number(cuposRaw) : undefined,
+    horariosDisponibles: parseHorariosProyecto(
+      raw.horariosDisponibles ?? raw.horarios_disponibles
+    ),
+    modalidadAsistencia: parseModalidadAsistencia(
+      raw.modalidadAsistencia ?? raw.modalidad_asistencia
+    ),
     catolider_titular_id: titularId,
     catolider_titular_nombre: titularNombre,
     catolider_aprendiz_id: aprendizId,
@@ -443,6 +570,203 @@ export function calcularPeriodoTrasladoLocal(
     fechaInicioReferencia: fechaInicio.toISOString().split('T')[0],
     fuente: 'calculado',
   };
+}
+
+function formatPoblacionText(value: unknown): string {
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => String(item ?? '').trim())
+      .filter(Boolean)
+      .join(', ');
+  }
+  if (value === null || value === undefined) return '';
+  return String(value).trim();
+}
+
+function parseEntrevistaResumen(
+  raw: RawVoluntarioBase
+): EntrevistaResumenUbicacion | undefined {
+  const ent = raw.entrevista;
+  const id = toOptionalPositiveInt(
+    raw.entrevistaId ?? raw.entrevista_id ?? raw.id_entrevista ?? ent?.id ?? ent?.id_entrevista
+  );
+  const dictamen = ent?.dictamen;
+  const dictamenPsicologico =
+    raw.dictamenPsicologico ??
+    raw.dictamen_psicologico ??
+    ent?.dictamenPsicologico ??
+    ent?.dictamen_psicologico ??
+    undefined;
+  const observacionPsicologia =
+    raw.observacionPsicologia ??
+    raw.observacion_psicologia ??
+    ent?.observacionPsicologia ??
+    ent?.observacion_psicologia ??
+    undefined;
+  const proyectoSugerido =
+    raw.proyectoSugerido ??
+    raw.proyecto_sugerido ??
+    ent?.proyectoSugerido ??
+    ent?.proyecto_sugerido ??
+    undefined;
+  const poblacionSugerida =
+    formatPoblacionText(
+      ent?.poblacionSugerida ?? ent?.poblacion_sugerida ?? raw.poblacion_sugerida
+    ) || undefined;
+  const observacionesGenerales =
+    ent?.observacionesGenerales ?? ent?.observaciones_generales ?? undefined;
+  const fechaEntrevista = ent?.fechaEntrevista ?? ent?.fecha_entrevista ?? undefined;
+  const entrevistador = ent?.entrevistador ?? undefined;
+  const horariosDisponibles = parseHorariosProyecto(
+    ent?.horariosDisponibles ?? ent?.horarios_disponibles
+  );
+
+  if (
+    !id &&
+    !dictamen &&
+    !dictamenPsicologico &&
+    !observacionPsicologia &&
+    !proyectoSugerido &&
+    !observacionesGenerales &&
+    horariosDisponibles.length === 0
+  ) {
+    return undefined;
+  }
+
+  return {
+    id,
+    dictamen,
+    dictamenPsicologico,
+    observacionPsicologia,
+    proyectoSugerido,
+    poblacionSugerida,
+    observacionesGenerales,
+    fechaEntrevista,
+    entrevistador,
+    horariosDisponibles: horariosDisponibles.length > 0 ? horariosDisponibles : undefined,
+  };
+}
+
+function parsePostulacionResumen(
+  raw: RawVoluntarioBase
+): PostulacionResumenUbicacion | undefined {
+  const post = raw.postulacion;
+  if (!post) return undefined;
+  const id = toOptionalPositiveInt(post.id ?? post.id_postulacion ?? raw.postulacionId ?? raw.postulacion_id);
+  const habilidades = Array.isArray(post.habilidades)
+    ? post.habilidades
+    : typeof post.habilidades === 'string' && post.habilidades.trim()
+    ? post.habilidades.split(',').map((item) => item.trim()).filter(Boolean)
+    : undefined;
+  return {
+    id,
+    motivacion: post.motivacion,
+    experienciaPrevia: post.experienciaPrevia ?? post.experiencia_previa,
+    habilidades,
+    disponibilidad: post.disponibilidad ?? raw.horario_comprometido,
+    poblacionInteres: formatPoblacionText(
+      post.poblacionInteres ?? post.poblacionesInteres ?? post.poblacion_interes
+    ) || undefined,
+    facultad: post.facultad,
+    carrera: post.carrera ?? raw.carrera,
+    semestreAcademico: post.semestreAcademico ?? post.semestre_academico,
+    esEstudianteUcb: post.esEstudianteUcb ?? post.es_estudiante_ucb,
+    unidadTrabajo: post.unidadTrabajo ?? post.unidad_trabajo,
+    numeroMaterias: post.numeroMaterias ?? post.numero_materias,
+    macrodistritoZona: post.macrodistritoZona ?? post.macrodistrito_zona,
+    telefonoEmergencia: post.telefonoEmergencia ?? post.telefono_emergencia,
+  };
+}
+
+function parseVoluntarioUbicacion(
+  raw: RawVoluntarioBase,
+  proj?: ProyectoReceptor
+): VoluntarioAdmitido {
+  const apellido = raw.primerApellido ?? raw.primer_apellido ?? '';
+  const nombre =
+    raw.nombre_completo ??
+    raw.nombre ??
+    `${raw.nombres ?? ''} ${apellido}`.trim();
+  const poblacionInteres =
+    formatPoblacionText(
+      raw.poblacionInteres ??
+        raw.poblacionesInteres ??
+        raw.poblacion_interes ??
+        raw.postulacion?.poblacionInteres ??
+        raw.postulacion?.poblacionesInteres ??
+        raw.postulacion?.poblacion_interes ??
+        raw.poblacion_sugerida ??
+        proj?.poblacion_objetivo[0]
+    ) || 'General';
+  const proyectoSugerido =
+    raw.proyectoSugerido ??
+    raw.proyecto_sugerido ??
+    raw.entrevista?.proyectoSugerido ??
+    raw.entrevista?.proyecto_sugerido ??
+    undefined;
+  const dictamenPsicologico =
+    raw.dictamenPsicologico ??
+    raw.dictamen_psicologico ??
+    raw.entrevista?.dictamenPsicologico ??
+    raw.entrevista?.dictamen_psicologico ??
+    undefined;
+  const observadoPsicologia = Boolean(
+    raw.observadoPsicologia ??
+      raw.observado_psicologia ??
+      (dictamenPsicologico && String(dictamenPsicologico).toUpperCase() === 'OBSERVADO')
+  );
+  const entrevistaId = toOptionalPositiveInt(
+    raw.entrevistaId ??
+      raw.entrevista_id ??
+      raw.id_entrevista ??
+      raw.entrevista?.id ??
+      raw.entrevista?.id_entrevista
+  );
+  const postulacionId = toOptionalPositiveInt(
+    raw.postulacionId ??
+      raw.postulacion_id ??
+      raw.id_postulacion ??
+      raw.postulacion?.id ??
+      raw.postulacion?.id_postulacion
+  );
+
+  return {
+    id: String(raw.id_usuario ?? raw.id ?? ''),
+    id_asignacion: toOptionalPositiveInt(raw.id_asignacion),
+    nombre_completo: nombre,
+    ci: raw.ci ?? '',
+    telefono: raw.celular ?? raw.telefono ?? '',
+    correo: raw.correo ?? raw.email ?? '',
+    carrera: raw.carrera ?? '',
+    edad: Number(raw.edad ?? 20),
+    condicion: String(raw.condicion).toUpperCase() === 'ANTIGUO' ? 'Antiguo' : 'Nuevo',
+    horario_comprometido: raw.horario_comprometido ?? 'Por coordinar',
+    poblacionInteres,
+    poblacion_sugerida: poblacionInteres,
+    proyectoSugerido,
+    entrevistaId,
+    postulacionId,
+    observadoPsicologia,
+    dictamenPsicologico: dictamenPsicologico ?? undefined,
+    entrevistaResumen: parseEntrevistaResumen(raw),
+    postulacionResumen: parsePostulacionResumen(raw),
+    puntaje_esre: raw.puntaje_esre,
+    poliza_validada: proj ? Boolean(raw.poliza_validada) : true,
+    proyecto_id: proj ? String(proj.id) : undefined,
+    fecha_asignacion: raw.fecha_asignacion
+      ? String(raw.fecha_asignacion).split('T')[0]
+      : undefined,
+  };
+}
+
+function isNotFoundHttpError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : '';
+  return (
+    msg.includes('404') ||
+    msg.includes('Cannot PATCH') ||
+    msg.includes('Cannot POST') ||
+    msg.includes('Not Found')
+  );
 }
 
 class ProyectosService {
@@ -669,6 +993,12 @@ class ProyectosService {
       actividades_semestre_actual: data.actividades_semestre_actual,
       monto_pasaje_fijo: Number(data.monto_pasaje_fijo),
       cupo_maximo_voluntarios: Number(data.cupo_maximo_voluntarios),
+      horariosDisponibles: (data.horariosDisponibles ?? []).map((h) => ({
+        dia: h.dia,
+        horaInicio: h.horaInicio,
+        horaFin: h.horaFin,
+      })),
+      modalidadAsistencia: data.modalidadAsistencia ?? 'DIGITAL',
       catolider_titular_id: toNullableNumber(data.catolider_titular_id),
       catolider_aprendiz_id: toNullableNumber(data.catolider_aprendiz_id),
     };
@@ -728,6 +1058,16 @@ class ProyectosService {
     if (data.cupo_maximo_voluntarios !== undefined) {
       payload.cupo_maximo_voluntarios = Number(data.cupo_maximo_voluntarios);
     }
+    if (data.horariosDisponibles !== undefined) {
+      payload.horariosDisponibles = data.horariosDisponibles.map((h) => ({
+        dia: h.dia,
+        horaInicio: h.horaInicio,
+        horaFin: h.horaFin,
+      }));
+    }
+    if (data.modalidadAsistencia !== undefined) {
+      payload.modalidadAsistencia = data.modalidadAsistencia;
+    }
     if (data.catolider_titular_id !== undefined) {
       payload.catolider_titular_id = toNullableNumber(data.catolider_titular_id);
     }
@@ -780,6 +1120,8 @@ class ProyectosService {
           cupo_maximo_voluntarios:
             dto.cupo_maximo_voluntarios ?? origen.cupo_maximo_voluntarios,
           monto_pasaje_fijo: dto.monto_pasaje_fijo ?? origen.monto_pasaje_fijo,
+          horariosDisponibles: dto.horariosDisponibles ?? origen.horariosDisponibles,
+          modalidadAsistencia: dto.modalidadAsistencia ?? origen.modalidadAsistencia,
           catolider_titular_id: dto.catolider_titular_id
             ? Number(dto.catolider_titular_id)
             : origen.catolider_titular_id
@@ -811,6 +1153,8 @@ class ProyectosService {
           dto.actividades_semestre_actual ?? origen.actividades_semestre_actual,
         monto_pasaje_fijo: dto.monto_pasaje_fijo ?? origen.monto_pasaje_fijo,
         cupo_maximo_voluntarios: dto.cupo_maximo_voluntarios ?? origen.cupo_maximo_voluntarios,
+        horariosDisponibles: dto.horariosDisponibles ?? origen.horariosDisponibles,
+        modalidadAsistencia: dto.modalidadAsistencia ?? origen.modalidadAsistencia,
         catolider_titular_id: dto.catolider_titular_id ?? origen.catolider_titular_id,
         catolider_aprendiz_id: dto.catolider_aprendiz_id ?? origen.catolider_aprendiz_id,
       });
@@ -886,26 +1230,7 @@ class ProyectosService {
     );
 
     const unassigned: VoluntarioAdmitido[] = (Array.isArray(admitidos) ? admitidos : []).map(
-      (e) => {
-        const nombre =
-          e.nombre_completo ?? `${e.nombres ?? ''} ${e.primerApellido ?? ''}`.trim();
-        return {
-          id: String(e.id_usuario ?? e.id ?? ''),
-          nombre_completo: nombre,
-          ci: e.ci ?? '',
-          telefono: e.celular ?? e.telefono ?? '',
-          correo: e.correo ?? e.email ?? '',
-          carrera: e.carrera ?? '',
-          edad: Number(e.edad ?? 20),
-          condicion: String(e.condicion).toUpperCase() === 'ANTIGUO' ? 'Antiguo' : 'Nuevo',
-          horario_comprometido: e.horario_comprometido ?? 'Por coordinar',
-          poblacion_sugerida: e.poblacion_sugerida ?? 'General',
-          puntaje_esre: e.puntaje_esre,
-          poliza_validada: true,
-          proyecto_id: undefined,
-          fecha_asignacion: undefined,
-        };
-      }
+      (e) => parseVoluntarioUbicacion(e)
     );
 
     const assignedResults = await Promise.allSettled(
@@ -925,23 +1250,7 @@ class ProyectosService {
       if (!Array.isArray(proVoluntarios)) continue;
 
       for (const v of proVoluntarios) {
-        assigned.push({
-          id: String(v.id_usuario),
-          nombre_completo: v.nombre_completo ?? v.nombre ?? '',
-          ci: v.ci ?? '',
-          telefono: v.celular ?? v.telefono ?? '',
-          correo: v.correo ?? v.email ?? '',
-          carrera: v.carrera ?? '',
-          edad: Number(v.edad ?? 20),
-          condicion: String(v.condicion).toUpperCase() === 'ANTIGUO' ? 'Antiguo' : 'Nuevo',
-          horario_comprometido: v.horario_comprometido ?? 'Por coordinar',
-          poblacion_sugerida: proj.poblacion_objetivo[0] ?? 'General',
-          poliza_validada: Boolean(v.poliza_validada),
-          proyecto_id: String(proj.id),
-          fecha_asignacion: v.fecha_asignacion
-            ? String(v.fecha_asignacion).split('T')[0]
-            : undefined,
-        });
+        assigned.push(parseVoluntarioUbicacion(v, proj));
       }
     }
 
@@ -975,10 +1284,16 @@ class ProyectosService {
     });
   }
 
-  async desasignarVoluntario(voluntarioId: string, semestre: string): Promise<void> {
+  private async resolveAsignacionId(
+    voluntarioId: string,
+    semestre: string
+  ): Promise<number> {
     const vol = this.voluntarios.find((v) => v.id === voluntarioId);
     if (!vol || !vol.proyecto_id) {
       throw new Error('El voluntario no tiene una asignación activa.');
+    }
+    if (vol.id_asignacion) {
+      return vol.id_asignacion;
     }
 
     const qs = new URLSearchParams({ semestre });
@@ -989,11 +1304,44 @@ class ProyectosService {
       ? asignaciones.find((a) => String(a.id_usuario) === String(voluntarioId))
       : undefined;
 
-    if (!match?.id_asignacion) {
+    const asignacionId = toOptionalPositiveInt(match?.id_asignacion);
+    if (!asignacionId) {
       throw new Error('No se encontró el identificador de asignación en el servidor.');
     }
+    return asignacionId;
+  }
 
-    await apiClient.delete(`/ubicacion/asignaciones/${match.id_asignacion}`);
+  async desasignarVoluntario(voluntarioId: string, semestre: string): Promise<void> {
+    const idAsignacion = await this.resolveAsignacionId(voluntarioId, semestre);
+    await apiClient.delete(`/ubicacion/asignaciones/${idAsignacion}`);
+  }
+
+  async darBajaPorAbandono(
+    voluntarioId: string,
+    semestre: string,
+    motivo?: string
+  ): Promise<void> {
+    const idAsignacion = await this.resolveAsignacionId(voluntarioId, semestre);
+    const body = {
+      motivo: motivo?.trim() || 'Baja por abandono registrada por Administración Pastoral',
+      semestre,
+    };
+
+    try {
+      await apiClient.patch(`/ubicacion/asignaciones/${idAsignacion}/abandono`, body);
+      return;
+    } catch (err: unknown) {
+      if (!isNotFoundHttpError(err)) throw err;
+    }
+
+    try {
+      await apiClient.post(`/ubicacion/asignaciones/${idAsignacion}/abandono`, body);
+      return;
+    } catch (err: unknown) {
+      if (!isNotFoundHttpError(err)) throw err;
+    }
+
+    await apiClient.delete(`/ubicacion/asignaciones/${idAsignacion}`);
   }
 
   getTrasladosSync(): TrasladoRegistro[] {
@@ -1191,13 +1539,14 @@ class ProyectosService {
       ? asignaciones.find((a) => String(a.id_usuario) === String(voluntarioId))
       : undefined;
 
-    if (!match?.id_asignacion) {
+    const asignacionOrigenId = toOptionalPositiveInt(match?.id_asignacion);
+    if (!asignacionOrigenId) {
       throw new Error('No se encontró la asignación activa del voluntario en el servidor.');
     }
 
     const detalleLimpio = motivo === 'Otro' ? motivoOtroDetalle?.trim() : undefined;
     const dto: ReasignarUbicacionDto = {
-      id_asignacion_origen: match.id_asignacion,
+      id_asignacion_origen: asignacionOrigenId,
       id_proyecto_destino: Number(proyectoDestinoId),
       motivo_traslado: motivo,
       motivo_otro_detalle: detalleLimpio,

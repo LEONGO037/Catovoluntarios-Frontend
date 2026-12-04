@@ -1,13 +1,20 @@
 import React, { useState } from 'react';
-import { Building2, Layers } from 'lucide-react';
+import { Building2, Clock, Layers, Plus, Trash2 } from 'lucide-react';
 import type {
   Institucion,
   ProyectoReceptor,
   CatoliderInfo,
   CrearProyectoReceptorDto,
+  DiaSemanaProyecto,
+  HorarioProyecto,
+  ModalidadAsistencia,
 } from '../../types/proyectos.types';
 import { ZONAS_LA_PAZ } from '../../../../constants/zonas';
 import { POBLACIONES_OBJETIVO } from '../../../../constants/poblaciones';
+import {
+  DIAS_SEMANA_PROYECTO,
+  MODALIDAD_ASISTENCIA_INFO,
+} from '../../utils/horarios';
 import { Modal } from '../../../../components/ui/Modal';
 import { Input } from '../../../../components/ui/Input';
 import { Select } from '../../../../components/ui/Select';
@@ -177,6 +184,14 @@ const ProjectFormContent: React.FC<ProjectFormContentProps> = ({
   const [aprendizId, setAprendizId] = useState(
     projectToEdit?.catolider_aprendiz_id || ''
   );
+  const [modalidadAsistencia, setModalidadAsistencia] = useState<ModalidadAsistencia>(
+    projectToEdit?.modalidadAsistencia ?? 'DIGITAL'
+  );
+  const [horariosDisponibles, setHorariosDisponibles] = useState<HorarioProyecto[]>(
+    projectToEdit?.horariosDisponibles?.length
+      ? projectToEdit.horariosDisponibles
+      : [{ dia: 'SABADO', horaInicio: '08:30', horaFin: '12:30' }]
+  );
 
   const [isSaving, setIsSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -237,6 +252,33 @@ const ProjectFormContent: React.FC<ProjectFormContentProps> = ({
     );
   };
 
+  const handleAddHorario = () => {
+    setHorariosDisponibles((prev) => [
+      ...prev,
+      { dia: 'LUNES', horaInicio: '14:00', horaFin: '18:00' },
+    ]);
+  };
+
+  const handleUpdateHorario = (
+    index: number,
+    field: keyof HorarioProyecto,
+    value: string
+  ) => {
+    setHorariosDisponibles((prev) =>
+      prev.map((item, idx) => {
+        if (idx !== index) return item;
+        if (field === 'dia') {
+          return { ...item, dia: value as DiaSemanaProyecto };
+        }
+        return { ...item, [field]: value };
+      })
+    );
+  };
+
+  const handleRemoveHorario = (index: number) => {
+    setHorariosDisponibles((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
@@ -276,6 +318,17 @@ const ProjectFormContent: React.FC<ProjectFormContentProps> = ({
       setErrorMsg('Debe designar un Catolíder Titular.');
       return;
     }
+    if (horariosDisponibles.length === 0) {
+      setErrorMsg('Debe registrar al menos un día y rango horario de asistencia.');
+      return;
+    }
+    const horarioInvalido = horariosDisponibles.some(
+      (h) => !h.dia || !h.horaInicio || !h.horaFin || h.horaInicio >= h.horaFin
+    );
+    if (horarioInvalido) {
+      setErrorMsg('Verifique que cada horario tenga hora de inicio menor a la hora de fin.');
+      return;
+    }
 
     const institucionPayload = {
       nombre_institucion: instName,
@@ -313,6 +366,8 @@ const ProjectFormContent: React.FC<ProjectFormContentProps> = ({
       actividades_semestre_actual: actividades.trim(),
       monto_pasaje_fijo: Number(pasajeFijo),
       cupo_maximo_voluntarios: Number(cupoMaximo),
+      horariosDisponibles,
+      modalidadAsistencia,
       catolider_titular_id: titularId,
       catolider_aprendiz_id: aprendizId || null,
     };
@@ -561,6 +616,119 @@ const ProjectFormContent: React.FC<ProjectFormContentProps> = ({
                 })),
             ]}
           />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-cato-slate mb-1.5">
+            Modalidad de Registro de Asistencia <span className="text-red-500">*</span>
+          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {(['DIGITAL', 'MANUAL'] as ModalidadAsistencia[]).map((mod) => {
+              const info = MODALIDAD_ASISTENCIA_INFO[mod];
+              const isSelected = modalidadAsistencia === mod;
+              return (
+                <button
+                  key={mod}
+                  type="button"
+                  onClick={() => setModalidadAsistencia(mod)}
+                  className={`text-left p-3 rounded-lg border transition-all ${
+                    isSelected
+                      ? 'bg-blue-50 border-cato-navy ring-1 ring-cato-navy'
+                      : 'bg-cato-canvas border-cato-border hover:border-cato-steel'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-cato-navy">
+                      {mod === 'DIGITAL' ? 'Digital' : 'Manual'}
+                    </span>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${info.badgeClass}`}>
+                      {info.etiqueta}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-cato-muted mt-1">{info.descripcion}</p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <label className="text-xs font-semibold text-cato-slate flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-cato-steel" />
+              Días y Horarios Disponibles de Asistencia <span className="text-red-500">*</span>
+            </label>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleAddHorario}
+              className="text-[11px]"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Agregar horario
+            </Button>
+          </div>
+          {horariosDisponibles.length === 0 ? (
+            <div className="p-3 rounded-lg border border-dashed border-cato-border bg-cato-canvas text-xs text-cato-muted text-center">
+              Sin horarios agregados. Haz clic en &quot;Agregar horario&quot; para configurar días de atención.
+            </div>
+          ) : (
+            <div className="space-y-2 bg-cato-canvas p-3 rounded-lg border border-cato-border">
+              {horariosDisponibles.map((horario, idx) => (
+                <div
+                  key={`${idx}-${horario.dia}`}
+                  className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2 rounded border border-cato-border"
+                >
+                  <div className="sm:col-span-5">
+                    <select
+                      aria-label={`Día de horario ${idx + 1}`}
+                      value={horario.dia}
+                      onChange={(e) => handleUpdateHorario(idx, 'dia', e.target.value)}
+                      className="w-full h-9 px-2.5 rounded border border-cato-input text-xs text-cato-text bg-white focus:outline-none focus:border-cato-navy"
+                    >
+                      {DIAS_SEMANA_PROYECTO.map((d) => (
+                        <option key={d.valor} value={d.valor}>
+                          {d.etiqueta}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="sm:col-span-3">
+                    <input
+                      type="time"
+                      aria-label={`Hora inicio ${idx + 1}`}
+                      value={horario.horaInicio}
+                      onChange={(e) => handleUpdateHorario(idx, 'horaInicio', e.target.value)}
+                      required
+                      className="w-full h-9 px-2 rounded border border-cato-input text-xs text-cato-text focus:outline-none focus:border-cato-navy"
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <input
+                      type="time"
+                      aria-label={`Hora fin ${idx + 1}`}
+                      value={horario.horaFin}
+                      onChange={(e) => handleUpdateHorario(idx, 'horaFin', e.target.value)}
+                      required
+                      className="w-full h-9 px-2 rounded border border-cato-input text-xs text-cato-text focus:outline-none focus:border-cato-navy"
+                    />
+                  </div>
+                  <div className="sm:col-span-1 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveHorario(idx)}
+                      disabled={horariosDisponibles.length === 1}
+                      title="Eliminar horario"
+                      className="p-1.5 rounded text-red-600 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div>

@@ -10,10 +10,13 @@ import {
   FileText,
   DollarSign,
   Building2,
+  Clock,
+  Monitor,
 } from 'lucide-react';
 import type { ProyectoReceptor } from '../../types/proyectos.types';
 import { Modal } from '../../../../components/ui/Modal';
 import { formatCurrency, formatDate } from '../../../../utils/formatters';
+import { formatHorarioProyecto, MODALIDAD_ASISTENCIA_INFO } from '../../utils/horarios';
 import { Button } from '../../../../components/ui/Button';
 
 export interface ProjectDetailsModalProps {
@@ -152,6 +155,48 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
             <div className="text-xs font-bold text-cato-navy mt-1">
               {formatCurrency(project.monto_pasaje_fijo)} (Monto Fijo Pastoral)
             </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="p-3 bg-white rounded-lg border border-cato-border">
+            <div className="text-[11px] text-cato-muted font-medium flex items-center gap-1 mb-1.5">
+              <Monitor className="w-3.5 h-3.5 text-cato-steel" />
+              Modalidad de Registro de Asistencia
+            </div>
+            <div className="flex items-center gap-2">
+              <span
+                className={`text-xs px-2.5 py-0.5 rounded-full font-bold border ${
+                  MODALIDAD_ASISTENCIA_INFO[project.modalidadAsistencia ?? 'DIGITAL'].badgeClass
+                }`}
+              >
+                {MODALIDAD_ASISTENCIA_INFO[project.modalidadAsistencia ?? 'DIGITAL'].etiqueta}
+              </span>
+              <span className="text-xs text-cato-muted">
+                {MODALIDAD_ASISTENCIA_INFO[project.modalidadAsistencia ?? 'DIGITAL'].descripcion}
+              </span>
+            </div>
+          </div>
+
+          <div className="p-3 bg-white rounded-lg border border-cato-border">
+            <div className="text-[11px] text-cato-muted font-medium flex items-center gap-1 mb-1.5">
+              <Clock className="w-3.5 h-3.5 text-cato-steel" />
+              Días y Horarios Disponibles
+            </div>
+            {project.horariosDisponibles.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {project.horariosDisponibles.map((h, idx) => (
+                  <span
+                    key={`${h.dia}-${idx}`}
+                    className="text-xs px-2.5 py-0.5 rounded-md bg-cato-canvas text-cato-navy font-semibold border border-cato-border"
+                  >
+                    {formatHorarioProyecto(h)}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <span className="text-xs text-cato-muted">No se registraron horarios fijos.</span>
+            )}
           </div>
         </div>
 

@@ -37,6 +37,7 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
   const activeSemester = useActiveSemester();
   const effectiveRole: UserRole = userRole ?? user?.rol ?? 'CATOLIDER';
   const isAdmin = effectiveRole === 'ADMIN_PASTORAL';
+  const canView = isAdmin || effectiveRole === 'CATOLIDER';
 
   const {
     proyectos,
@@ -108,18 +109,21 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
   }, [proyectos, proyectosInactivosActuales, searchTerm, selectedZona, showInactives]);
 
   const handleOpenCreate = () => {
+    if (!isAdmin) return;
     setActionError('');
     setSelectedProjectForEdit(null);
     setIsFormOpen(true);
   };
 
   const handleOpenEdit = (project: ProyectoReceptor) => {
+    if (!isAdmin) return;
     setActionError('');
     setSelectedProjectForEdit(project);
     setIsFormOpen(true);
   };
 
   const handleFormSubmit = async (data: CrearProyectoReceptorDto) => {
+    if (!isAdmin) return;
     setActionError('');
     if (selectedProjectForEdit) {
       await updateProyecto(selectedProjectForEdit.id, data);
@@ -129,6 +133,7 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
   };
 
   const handleReactivate = async (project: ProyectoReceptor) => {
+    if (!isAdmin) return;
     setActionError('');
     try {
       await reactivarProyecto(project.id);
@@ -140,6 +145,7 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
   };
 
   const handleDelete = async (project: ProyectoReceptor) => {
+    if (!isAdmin) return;
     const count = countsByProject[project.id] || 0;
     const confirmMessage =
       count > 0
@@ -158,13 +164,13 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
     }
   };
 
-  if (!isAdmin) {
+  if (!canView) {
     return (
       <div className="space-y-4">
         <AlertBanner
           type="warning"
-          title="Acceso Restringido a Administrador Pastoral"
-          message="La gestión del catálogo completo de Proyectos Receptores es de uso exclusivo de Administración Pastoral."
+          title="Acceso Restringido"
+          message="La consulta del catálogo de Proyectos Receptores está habilitada únicamente para Administración Pastoral y Catolíderes."
         />
       </div>
     );
@@ -177,6 +183,14 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
           type="danger"
           title="Error de sincronización"
           message={actionError || error}
+        />
+      )}
+
+      {!isAdmin && (
+        <AlertBanner
+          type="info"
+          title="Catálogo en Modo Consulta (Catolíder)"
+          message="Puedes consultar Proyectos Receptores activos, horarios disponibles, modalidad de asistencia y cupos. La creación, edición o reactivación corresponde a Administración Pastoral."
         />
       )}
 
@@ -264,7 +278,7 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-          {proyectosInactivosActuales.length > 0 && (
+          {isAdmin && proyectosInactivosActuales.length > 0 && (
             <label className="flex items-center gap-1.5 text-xs text-cato-slate font-medium cursor-pointer">
               <input
                 type="checkbox"
