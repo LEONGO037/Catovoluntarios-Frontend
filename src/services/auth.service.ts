@@ -29,7 +29,7 @@ export interface PerfilUsuario {
   primerApellido: string;
   segundoApellido?: string;
   telefono?: string;
-  direccion?: string;
+  zonaResidencia?: string;
   carrera?: string;
   debeCambiarPassword?: boolean;
   proyectoAsignadoId?: number;
@@ -42,7 +42,7 @@ export interface UpdatePerfilPayload {
   segundoApellido?: string;
   email: string;
   telefono?: string;
-  direccion?: string;
+  zonaResidencia?: string;
 }
 
 export const authService = {

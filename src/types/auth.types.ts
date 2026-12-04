@@ -16,7 +16,7 @@ export interface User {
   rol: UserRole;
   carrera?: string;
   telefono?: string;
-  direccion?: string;
+  zonaResidencia?: string;
   debeCambiarPassword?: boolean;
   proyectoAsignadoId?: number;
   proyectoNombre?: string;

@@ -14,6 +14,7 @@ import {
 import { useAuth } from '../hooks/useAuth';
 import { authService } from '../../../services/auth.service';
 import { ROLE_CONFIGS } from '../../../constants/roles';
+import { ZONAS_LA_PAZ } from '../../../constants/zonas';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { PasswordRequirementsChecklist } from '../../../components/feedback/PasswordRequirementsChecklist';
@@ -31,7 +32,7 @@ export const PerfilPage: React.FC = () => {
   const [segundoApellido, setSegundoApellido] = useState(user?.segundoApellido ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
   const [telefono, setTelefono] = useState(user?.telefono ?? '');
-  const [direccion, setDireccion] = useState(user?.direccion ?? '');
+  const [zonaResidencia, setZonaResidencia] = useState(user?.zonaResidencia ?? '');
   const [ci, setCi] = useState(user?.ci ?? '');
   const [cargandoPerfil, setCargandoPerfil] = useState(true);
   const [guardandoPerfil, setGuardandoPerfil] = useState(false);
@@ -58,7 +59,7 @@ export const PerfilPage: React.FC = () => {
         setSegundoApellido(perfil.segundoApellido || '');
         setEmail(perfil.email || '');
         setTelefono(perfil.telefono || '');
-        setDireccion(perfil.direccion || '');
+        setZonaResidencia(perfil.zonaResidencia || '');
         setCi(perfil.ci || '');
       })
       .catch(() => {
@@ -93,7 +94,7 @@ export const PerfilPage: React.FC = () => {
         segundoApellido: segundoApellido.trim() || undefined,
         email: email.trim().toLowerCase(),
         telefono: telefono.trim() || undefined,
-        direccion: direccion.trim() || undefined,
+        zonaResidencia: zonaResidencia.trim() || undefined,
       });
       if (resp.user) {
         setUserDirectly(resp.user);
@@ -247,13 +248,29 @@ export const PerfilPage: React.FC = () => {
                 leftIcon={<Phone className="w-4 h-4 text-cato-muted" />}
               />
 
-              <Input
-                label="Dirección"
-                value={direccion}
-                onChange={(e) => setDireccion(e.target.value)}
-                placeholder="Zona, calle y número de domicilio"
-                leftIcon={<MapPin className="w-4 h-4 text-cato-muted" />}
-              />
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-cato-slate">
+                  Zona de residencia
+                </label>
+                <div className="relative">
+                  <MapPin className="w-4 h-4 text-cato-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <select
+                    value={zonaResidencia}
+                    onChange={(e) => setZonaResidencia(e.target.value)}
+                    className="cato-input pl-9 bg-white"
+                  >
+                    <option value="">Selecciona tu zona...</option>
+                    {ZONAS_LA_PAZ.map((z) => (
+                      <option key={z} value={z}>
+                        {z}
+                      </option>
+                    ))}
+                    {zonaResidencia && !ZONAS_LA_PAZ.includes(zonaResidencia) && (
+                      <option value={zonaResidencia}>{zonaResidencia}</option>
+                    )}
+                  </select>
+                </div>
+              </div>
 
               <div className="pt-2">
                 <Button
