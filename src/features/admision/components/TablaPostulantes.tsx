@@ -188,8 +188,13 @@ export const TablaPostulantes: React.FC<TablaPostulantesProps> = ({
                   {/* Formación y Zona */}
                   <td className="py-4 px-4 align-middle">
                     <div className="font-semibold text-slate-800 max-w-[200px] leading-snug">
-                      {p.carrera}
+                      {p.unidadTrabajo ? `${p.unidadTrabajo}` : p.carrera}
                     </div>
+                    {p.unidadTrabajo && (
+                      <div className="text-[10px] font-semibold text-cato-steel">
+                        {p.tipoRelacionUcb}
+                      </div>
+                    )}
                     <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5 max-w-[200px] truncate" title={p.zonaResidencia}>
                       <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
                       <span className="truncate">{p.zonaResidencia}</span>

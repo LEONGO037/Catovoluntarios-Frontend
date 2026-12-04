@@ -12,7 +12,7 @@ import { TablaPostulantes } from './TablaPostulantes';
 import { ExpedientePostulanteDrawer } from './ExpedientePostulanteDrawer';
 import { useActiveSemester } from '../../../components/layout/active-semester';
 import { useAuth } from '../../auth/hooks/useAuth';
-import { ShieldCheck, Eye } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 
 export const BandejaPostulantes: React.FC = () => {
   const activeSemester = useActiveSemester();
@@ -107,9 +107,9 @@ export const BandejaPostulantes: React.FC = () => {
         {/* Indicador de Permisos RBAC del Usuario Autenticado */}
         <div className="flex items-center gap-2">
           {userRol === 'CATOLIDER' ? (
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold shadow-2xs">
-              <Eye className="w-3.5 h-3.5 text-amber-600" />
-              Modo Consulta (Catolíder)
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-900 border border-rose-200 text-xs font-bold shadow-2xs">
+              <ShieldCheck className="w-3.5 h-3.5 text-rose-600" />
+              Catolíder (Preselección Habilitada)
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-bold shadow-2xs">

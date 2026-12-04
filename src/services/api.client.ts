@@ -1,8 +1,8 @@
 const API_BASE_URL =
   import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
-function getHeaders(body?: unknown, extraHeaders?: HeadersInit): HeadersInit {
-  const token = localStorage.getItem('catovoluntarios_token');
+function getHeaders(body?: unknown, extraHeaders?: HeadersInit, omitAuth = false): HeadersInit {
+  const token = omitAuth ? null : localStorage.getItem('catovoluntarios_token');
   const headers: Record<string, string> = {
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
@@ -30,9 +30,10 @@ function getHeaders(body?: unknown, extraHeaders?: HeadersInit): HeadersInit {
 
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+  const esPostulacionPublica = endpoint === '/postulaciones' && options.method === 'POST';
   const response = await fetch(url, {
     ...options,
-    headers: getHeaders(options.body, options.headers),
+    headers: getHeaders(options.body, options.headers, esPostulacionPublica),
   });
 
   if (response.status === 401 && !endpoint.includes('/auth/login')) {

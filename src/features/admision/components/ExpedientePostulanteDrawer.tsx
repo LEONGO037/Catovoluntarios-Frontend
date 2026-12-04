@@ -48,7 +48,6 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
   postulacion,
   abierto,
   onCerrar,
-  userRol,
   onActualizarEstado,
 }) => {
   const [tabActiva, setTabActiva] = useState<'datos' | 'perfil' | 'compromiso'>('datos');
@@ -74,7 +73,6 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
 
   if (!abierto || !postulacion) return null;
 
-  const esCatolider = userRol === 'CATOLIDER';
   const tieneSobrecarga = postulacion.numeroMaterias > 6;
   const edadReal =
     postulacion.edad ??
@@ -83,7 +81,6 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
   const esMenor = edadReal < 18;
 
   const handleGuardarCambios = async (estadoParaGuardar?: EstadoPostulacion) => {
-    if (esCatolider) return;
     const estadoFinal = estadoParaGuardar || nuevoEstado;
     setGuardando(true);
     setFeedbackMensaje(null);
@@ -140,7 +137,7 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
                 {postulacion.tipoDocumento === 'PASAPORTE' ? '' : postulacion.expedido}
               </span>
               <span>•</span>
-              <span>{postulacion.carrera}</span>
+              <span>{postulacion.unidadTrabajo || postulacion.carrera}</span>
               <span>•</span>
               <span>{postulacion.tipoRelacionUcb}</span>
             </p>
@@ -279,8 +276,12 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
                     <span className="font-semibold text-slate-900">{postulacion.tipoRelacionUcb}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">Carrera</span>
-                    <span className="font-semibold text-slate-900">{postulacion.carrera}</span>
+                    <span className="text-slate-400 block text-[10px] uppercase font-bold">
+                      {postulacion.unidadTrabajo ? 'Unidad donde trabaja' : 'Carrera'}
+                    </span>
+                    <span className="font-semibold text-slate-900">
+                      {postulacion.unidadTrabajo || postulacion.carrera}
+                    </span>
                   </div>
                   <div>
                     <span className="text-slate-400 block text-[10px] uppercase font-bold">Fecha de Nacimiento</span>
@@ -514,16 +515,8 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
           )}
         </div>
 
-        {/* Panel Inferior: Decisiones de Admisión en 1 Clic (Sin combobox genérico) */}
+        {/* Panel Inferior: Decisiones de Admisión en 1 Clic (Admin Pastoral y Catolíder) */}
         <div className="p-6 border-t border-cato-border bg-slate-50">
-          {esCatolider ? (
-            <div className="p-4 rounded-2xl bg-blue-50/90 border border-blue-200 text-blue-950 text-xs flex items-center gap-3">
-              <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0" />
-              <span>
-                <strong>Modo Coordinador (Solo Consulta):</strong> Acceso habilitado para preparar la entrevista personal de los aspirantes asignados. Las resoluciones formales corresponden a Pastoral Universitaria.
-              </span>
-            </div>
-          ) : (
             <div className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-cato-slate uppercase mb-2">
@@ -658,7 +651,6 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
                 </button>
               </div>
             </div>
-          )}
         </div>
       </div>
     </div>
