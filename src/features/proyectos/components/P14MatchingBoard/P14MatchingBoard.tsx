@@ -29,6 +29,7 @@ export const P14MatchingBoard: React.FC<P14MatchingBoardProps> = ({
   const activeSemester = useActiveSemester();
   const effectiveRole: UserRole = userRole ?? user?.rol ?? 'CATOLIDER';
   const isAdmin = effectiveRole === 'ADMIN_PASTORAL';
+  const puedeAcceder = isAdmin || effectiveRole === 'CATOLIDER';
 
   const { proyectos, error: proyectosError } = useProyectos(activeSemester);
   const proyectosActivos = useMemo(
@@ -97,13 +98,13 @@ export const P14MatchingBoard: React.FC<P14MatchingBoardProps> = ({
     }
   };
 
-  if (!isAdmin) {
+  if (!puedeAcceder) {
     return (
       <div className="space-y-4">
         <AlertBanner
           type="warning"
-          title="Acceso Restringido a Administrador Pastoral"
-          message="La pantalla de Asignación Inteligente y Ubicación de Voluntarios es de uso exclusivo de la Administración de Pastoral para garantizar el equilibrio demográfico institucional."
+          title="Acceso Restringido"
+          message="La pantalla de Asignación Inteligente y Ubicación de Voluntarios está habilitada únicamente para Administración Pastoral y Catolíderes."
         />
       </div>
     );
