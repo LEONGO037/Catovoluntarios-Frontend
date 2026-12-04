@@ -19,22 +19,36 @@ export const Step2FiltroAcademico: React.FC<Step2Props> = ({
   alertaSobrecargaAbierta,
   setAlertaSobrecargaAbierta,
 }) => {
-  const tieneSobrecarga = formData.numeroMaterias > 6;
+  const esEstudiante = formData.tipoRelacionUcb === 'Estudiante Regular';
+  const tieneSobrecarga = esEstudiante && formData.numeroMaterias > 6;
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-xl font-bold text-cato-navy flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-cato-steel" />
-          Paso 2: Carga Académica y Disponibilidad
+          Paso 2: {esEstudiante ? 'Carga Académica y Disponibilidad' : 'Disponibilidad y Actividades'}
         </h2>
         <p className="text-sm text-cato-muted mt-1">
-          El voluntariado es formativo y promovemos el equilibrio indispensable con tu rendimiento universitario.
+          {esEstudiante
+            ? 'El voluntariado es formativo y promovemos el equilibrio indispensable con tu rendimiento universitario.'
+            : 'Cuéntanos sobre otras actividades que realizas actualmente para coordinar mejor tu disponibilidad horaria.'}
         </p>
       </div>
 
-      {/* Control de Materias con Slider Fluido y Medidor Visual */}
-      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+      {!esEstudiante && (
+        <div className="p-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs flex items-center gap-3">
+          <CheckCircle2 className="w-5 h-5 text-blue-600 shrink-0" />
+          <span>
+            Al postular como <strong>{formData.tipoRelacionUcb}</strong>, no requieres declarar cantidad de materias ni carga académica universitaria.
+          </span>
+        </div>
+      )}
+
+      {/* Control de Materias y Exigencia (únicamente para Estudiante Regular) */}
+      {esEstudiante && (
+        <>
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <label className="text-sm font-bold text-cato-slate">
             ¿Cuántas materias tienes inscritas en el semestre actual? *
@@ -141,7 +155,9 @@ export const Step2FiltroAcademico: React.FC<Step2Props> = ({
             />
           </div>
         )}
-      </div>
+          </div>
+        </>
+      )}
 
       {/* Actividades Extracurriculares */}
       <div className="space-y-3">

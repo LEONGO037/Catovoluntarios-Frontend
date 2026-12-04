@@ -33,6 +33,7 @@ export const PostulacionWizard: React.FC<PostulacionWizardProps> = ({
     setZonaEspecifica,
     tieneSobrecarga,
     esMenorDeEdad,
+    esEstudiante,
     esRolNoEstudiantil,
     notificacion,
     mostrarNotificacion,
@@ -239,9 +240,9 @@ export const PostulacionWizard: React.FC<PostulacionWizardProps> = ({
                 key="btn-avanzar-paso"
                 type="button"
                 onClick={avanzarPaso}
-                disabled={pasoActual === 2 && tieneSobrecarga}
+                disabled={pasoActual === 2 && esEstudiante && tieneSobrecarga}
                 className={`text-xs px-6 py-2.5 font-bold rounded-lg transition-all inline-flex items-center gap-2 ${
-                  pasoActual === 2 && tieneSobrecarga
+                  pasoActual === 2 && esEstudiante && tieneSobrecarga
                     ? 'bg-slate-300 text-slate-500 cursor-not-allowed'
                     : 'btn-cta'
                 }`}

@@ -86,7 +86,7 @@ export const Step4Consentimiento: React.FC<Step4Props> = ({
           <div className="flex items-start gap-3">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
             <p>
-              <strong>Seguro Estudiantil:</strong> Presentaré la Póliza de Seguro de Accidentes Personales UCB vigente antes del ingreso al centro receptor.
+              <strong>Seguro contra Accidentes:</strong> Me comprometo a pagar por cuenta propia y presentar la Póliza de Seguro contra Accidentes vigente antes del ingreso al centro receptor.
             </p>
           </div>
         </div>
@@ -113,11 +113,21 @@ export const Step4Consentimiento: React.FC<Step4Props> = ({
           <span>Resumen de tu postulación:</span>
         </div>
         <p>
-          • Postulante: <strong>{formData.nombres} {formData.primerApellido} {formData.segundoApellido || ''}</strong> (C.I.: {formData.ci} {formData.expedido})
+          • Postulante: <strong>{formData.nombres} {formData.primerApellido} {formData.segundoApellido || ''}</strong> ({formData.tipoDocumento === 'PASAPORTE' ? 'Pasaporte' : 'C.I.'}: {formData.ci} {formData.tipoDocumento === 'PASAPORTE' ? '' : formData.expedido})
         </p>
-        <p>
-          • Carrera: <strong>{formData.carrera}</strong> | Carga declarada: <strong>{formData.numeroMaterias} materias</strong>
-        </p>
+        {(formData.tipoRelacionUcb === 'Estudiante Regular' || formData.tipoRelacionUcb === 'Titulado/Alumni') && (
+          <p>
+            • Carrera: <strong>{formData.carrera}</strong>
+            {formData.tipoRelacionUcb === 'Estudiante Regular' && (
+              <> | Carga declarada: <strong>{formData.numeroMaterias} materias</strong></>
+            )}
+          </p>
+        )}
+        {(formData.tipoRelacionUcb === 'Docente' || formData.tipoRelacionUcb === 'Administrativo') && (
+          <p>
+            • Unidad de trabajo: <strong>{formData.unidadTrabajo}</strong> ({formData.tipoRelacionUcb})
+          </p>
+        )}
         <p>
           • Celular: <strong>+591 {formData.celular}</strong> | Correo: <strong>{formData.correoElectronico}</strong>
         </p>
