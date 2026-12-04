@@ -23,6 +23,43 @@ import {
   PASSWORD_POLICY_ERROR_TEXT,
 } from '../../../utils/password-policy';
 
+function normalizarTexto(valor: string): string {
+  return valor
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function resolverZonaInicial(zonaGuardada: string): {
+  zona: string;
+  especifica: string;
+} {
+  const z = zonaGuardada.trim();
+  if (!z) return { zona: '', especifica: '' };
+  if (z.startsWith('Otro:')) {
+    return {
+      zona: 'Otro (Especificar)',
+      especifica: z.replace(/^Otro:\s*/i, ''),
+    };
+  }
+
+  const exacta = ZONAS_RESIDENCIA.find((op) => normalizarTexto(op) === normalizarTexto(z));
+  if (exacta) return { zona: exacta, especifica: '' };
+
+  const normZ = normalizarTexto(z);
+  const parcial = ZONAS_RESIDENCIA.find((op) => {
+    if (op === 'Otro (Especificar)') return false;
+    const normOp = normalizarTexto(op);
+    if (normOp.includes(normZ)) return true;
+    const tokens = normOp.split(/[/\-(),]+/).map((t) => t.trim()).filter((t) => t.length >= 4);
+    return tokens.some((token) => normZ.includes(token));
+  });
+
+  if (parcial) return { zona: parcial, especifica: '' };
+  return { zona: 'Otro (Especificar)', especifica: z };
+}
+
 export const PerfilPage: React.FC = () => {
   const { user, setUserDirectly } = useAuth();
 
@@ -60,17 +97,9 @@ export const PerfilPage: React.FC = () => {
         setSegundoApellido(perfil.segundoApellido || '');
         setEmail(perfil.email || '');
         setTelefono(perfil.telefono || '');
-        const z = perfil.zonaResidencia || '';
-        if (z.startsWith('Otro:')) {
-          setZonaResidencia('Otro (Especificar)');
-          setZonaEspecifica(z.replace(/^Otro:\s*/i, ''));
-        } else if (z && !ZONAS_RESIDENCIA.includes(z)) {
-          setZonaResidencia('Otro (Especificar)');
-          setZonaEspecifica(z);
-        } else {
-          setZonaResidencia(z);
-          setZonaEspecifica('');
-        }
+        const { zona, especifica } = resolverZonaInicial(perfil.zonaResidencia || '');
+        setZonaResidencia(zona);
+        setZonaEspecifica(especifica);
         setCi(perfil.ci || '');
       })
       .catch(() => {
