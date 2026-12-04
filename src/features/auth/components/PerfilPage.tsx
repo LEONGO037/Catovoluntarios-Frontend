@@ -14,7 +14,7 @@ import {
 import { useAuth } from '../hooks/useAuth';
 import { authService } from '../../../services/auth.service';
 import { ROLE_CONFIGS } from '../../../constants/roles';
-import { ZONAS_LA_PAZ } from '../../../constants/zonas';
+import { ZONAS_RESIDENCIA } from '../../admision/constants/zonas';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { PasswordRequirementsChecklist } from '../../../components/feedback/PasswordRequirementsChecklist';
@@ -33,6 +33,7 @@ export const PerfilPage: React.FC = () => {
   const [email, setEmail] = useState(user?.email ?? '');
   const [telefono, setTelefono] = useState(user?.telefono ?? '');
   const [zonaResidencia, setZonaResidencia] = useState(user?.zonaResidencia ?? '');
+  const [zonaEspecifica, setZonaEspecifica] = useState('');
   const [ci, setCi] = useState(user?.ci ?? '');
   const [cargandoPerfil, setCargandoPerfil] = useState(true);
   const [guardandoPerfil, setGuardandoPerfil] = useState(false);
@@ -59,7 +60,17 @@ export const PerfilPage: React.FC = () => {
         setSegundoApellido(perfil.segundoApellido || '');
         setEmail(perfil.email || '');
         setTelefono(perfil.telefono || '');
-        setZonaResidencia(perfil.zonaResidencia || '');
+        const z = perfil.zonaResidencia || '';
+        if (z.startsWith('Otro:')) {
+          setZonaResidencia('Otro (Especificar)');
+          setZonaEspecifica(z.replace(/^Otro:\s*/i, ''));
+        } else if (z && !ZONAS_RESIDENCIA.includes(z)) {
+          setZonaResidencia('Otro (Especificar)');
+          setZonaEspecifica(z);
+        } else {
+          setZonaResidencia(z);
+          setZonaEspecifica('');
+        }
         setCi(perfil.ci || '');
       })
       .catch(() => {
@@ -86,6 +97,18 @@ export const PerfilPage: React.FC = () => {
       return;
     }
 
+    const zonaFinal =
+      zonaResidencia === 'Otro (Especificar)'
+        ? zonaEspecifica.trim()
+          ? `Otro: ${zonaEspecifica.trim()}`
+          : undefined
+        : zonaResidencia.trim() || undefined;
+
+    if (zonaResidencia === 'Otro (Especificar)' && !zonaEspecifica.trim()) {
+      setErrorPerfil('Especifica tu zona, barrio o municipio.');
+      return;
+    }
+
     setGuardandoPerfil(true);
     try {
       const resp = await authService.actualizarMiPerfil({
@@ -94,7 +117,7 @@ export const PerfilPage: React.FC = () => {
         segundoApellido: segundoApellido.trim() || undefined,
         email: email.trim().toLowerCase(),
         telefono: telefono.trim() || undefined,
-        zonaResidencia: zonaResidencia.trim() || undefined,
+        zonaResidencia: zonaFinal,
       });
       if (resp.user) {
         setUserDirectly(resp.user);
@@ -250,26 +273,39 @@ export const PerfilPage: React.FC = () => {
 
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-cato-slate">
-                  Zona de residencia
+                  Zona de Residencia
                 </label>
                 <div className="relative">
                   <MapPin className="w-4 h-4 text-cato-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <select
                     value={zonaResidencia}
                     onChange={(e) => setZonaResidencia(e.target.value)}
-                    className="cato-input pl-9 bg-white"
+                    className="cato-input pl-9 bg-white text-xs font-medium"
                   >
                     <option value="">Selecciona tu zona...</option>
-                    {ZONAS_LA_PAZ.map((z) => (
+                    {ZONAS_RESIDENCIA.map((z) => (
                       <option key={z} value={z}>
                         {z}
                       </option>
                     ))}
-                    {zonaResidencia && !ZONAS_LA_PAZ.includes(zonaResidencia) && (
-                      <option value={zonaResidencia}>{zonaResidencia}</option>
-                    )}
                   </select>
                 </div>
+
+                {zonaResidencia === 'Otro (Especificar)' && (
+                  <div className="mt-2">
+                    <label className="block text-[11px] font-semibold text-slate-600 uppercase mb-1">
+                      Especifica tu zona, barrio o municipio:
+                    </label>
+                    <input
+                      type="text"
+                      value={zonaEspecifica}
+                      onChange={(e) => setZonaEspecifica(e.target.value)}
+                      placeholder="Ej. Mecapaca, Ciudad Satélite Plan 400, etc."
+                      className="cato-input text-xs"
+                      required
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="pt-2">
