@@ -73,7 +73,7 @@ export const CalendarioSemanal: FC<CalendarioSemanalProps> = ({
   const { dias } = disponibilidad;
   const ultimo = dias[dias.length - 1]?.fecha ?? disponibilidad.semanaInicio;
   const horas = dias[0]?.franjas.map((f) => f.hora) ?? [];
-  const capacidad = dias[0]?.franjas[0]?.capacidad ?? 0;
+  const capacidad = Math.max(0, ...dias.flatMap((d) => d.franjas.map((f) => f.capacidad)));
 
   return (
     <section className="cato-card space-y-4">
@@ -83,7 +83,7 @@ export const CalendarioSemanal: FC<CalendarioSemanalProps> = ({
           <p className="text-xs text-cato-muted">
             Del {formatearDia(disponibilidad.semanaInicio)} al {formatearDia(ultimo)} · bloques de{' '}
             {disponibilidad.duracionMinutos} min ({disponibilidad.horaInicio}–{disponibilidad.horaFin}) ·{' '}
-            {capacidad} entrevistador(es) por bloque
+            capacidad: hasta {capacidad} entrevista{capacidad === 1 ? '' : 's'} por bloque (el entrevistador se asigna al entrevistar)
           </p>
         </div>
         <div className="flex gap-2">

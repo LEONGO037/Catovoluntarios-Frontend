@@ -26,7 +26,7 @@ describe('CalendarioSemanal — ocupación de bloques de 30 min (componente)', (
     expect(bloque('13:30')).toHaveAttribute('data-estado', 'pasada');
     expect(bloque('12:30')).toHaveTextContent('1/2');
     expect(bloque('12:30')).toHaveTextContent('1 libre');
-    expect(screen.getByText(/2 entrevistador\(es\) por bloque/)).toBeInTheDocument();
+    expect(screen.getByText(/hasta 2 entrevistas por bloque/)).toBeInTheDocument();
   });
 
   it('muestra las iniciales de los entrevistadores ocupados solo en modo personal', () => {

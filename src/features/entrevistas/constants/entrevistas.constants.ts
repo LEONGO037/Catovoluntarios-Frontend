@@ -24,21 +24,37 @@ export const ESTADO_CITA: Record<EstadoCita, { etiqueta: string; clase: string }
   REPROGRAMADA: { etiqueta: 'Por reprogramar', clase: 'badge-semaforo-amber' },
 };
 
+/**
+ * Veredicto de la entrevista (P-08): Apto / Observado / No Apto. Los valores enviados a
+ * la API no cambian porque Ubicación (P-14) los lee tal cual.
+ */
 export const DICTAMEN_ENTREVISTA: Record<DictamenEntrevista, { etiqueta: string; clase: string }> = {
-  RECOMENDADO: { etiqueta: 'Recomendado', clase: 'badge-semaforo-green' },
-  RECOMENDADO_CON_OBSERVACION: { etiqueta: 'Recomendado con Observación', clase: 'badge-semaforo-amber' },
-  NO_RECOMENDADO: { etiqueta: 'No Recomendado', clase: 'badge-semaforo-red' },
+  RECOMENDADO: { etiqueta: 'Apto', clase: 'badge-semaforo-green' },
+  RECOMENDADO_CON_OBSERVACION: { etiqueta: 'Observado', clase: 'badge-semaforo-amber' },
+  NO_RECOMENDADO: { etiqueta: 'No Apto', clase: 'badge-semaforo-red' },
 };
 
 /**
- * Etiquetas del documento (Apto / Observado / No apto). Los valores enviados a la API
- * no cambian (APROBADO, OBSERVADO, NO_HABILITADO) porque Ubicación (P-14) los lee tal cual.
+ * Dictamen psicológico (P-09): Aprobado / Observado / Rechazado. Los valores enviados a
+ * la API no cambian (APROBADO, OBSERVADO, NO_HABILITADO) porque Ubicación (P-14) los lee tal cual.
  */
 export const DICTAMEN_PSICOLOGICO: Record<DictamenPsicologico, { etiqueta: string; clase: string }> = {
-  APROBADO: { etiqueta: 'Apto', clase: 'badge-semaforo-green' },
+  APROBADO: { etiqueta: 'Aprobado', clase: 'badge-semaforo-green' },
   OBSERVADO: { etiqueta: 'Observado', clase: 'badge-semaforo-amber' },
-  NO_HABILITADO: { etiqueta: 'No apto', clase: 'badge-semaforo-red' },
+  NO_HABILITADO: { etiqueta: 'Rechazado', clase: 'badge-semaforo-red' },
 };
+
+/** Orden en que se ofrecen las opciones de dictamen psicológico. */
+export const OPCIONES_DICTAMEN_PSICOLOGICO: DictamenPsicologico[] = ['APROBADO', 'OBSERVADO', 'NO_HABILITADO'];
+
+/** Formatos de informe psicológico aceptados (Word o PDF) y tamaño máximo. */
+export const EXTENSIONES_INFORME = ['pdf', 'doc', 'docx'] as const;
+export const ACCEPT_INFORME =
+  '.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+export const TAMANO_MAXIMO_INFORME = 10 * 1024 * 1024;
+
+/** Cantidad de días psicológicos por gestión. */
+export const NUMEROS_DIA_PSICOLOGICO = [1, 2] as const;
 
 /** Mismas 6 poblaciones del formulario de postulación (M02). Códigos = poblacion_sugerida_enum. */
 export const POBLACIONES: { codigo: PoblacionSugerida; etiqueta: string }[] = [

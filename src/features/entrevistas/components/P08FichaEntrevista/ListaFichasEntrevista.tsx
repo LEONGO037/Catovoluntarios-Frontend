@@ -1,62 +1,102 @@
 import type { FC } from 'react';
-import { Link } from 'react-router-dom';
-import { ClipboardList } from 'lucide-react';
-import { cn } from '../../../../utils/cn';
+import { Search } from 'lucide-react';
+import { AlertBanner } from '../../../../components/feedback/AlertBanner';
+import { DICTAMEN_ENTREVISTA } from '../../constants/entrevistas.constants';
+import { useEntrevistar } from '../../hooks/useEntrevistar';
 import { useListaFichas } from '../../hooks/useFichaEntrevista';
 import { formatearFechaHora } from '../../utils/fechas';
+import { AccionFicha } from '../AccionFicha';
 import { EstadoCarga } from '../EstadoCarga';
 
-/** P-08 (listado): entrevistas con asistencia confirmada y estado de su ficha. */
+/**
+ * P-08 (listado): citas de la gestión por entrevistar y entrevistadas. "Entrevistar"
+ * asigna al usuario actual como entrevistador y abre la ficha directamente.
+ */
 export const ListaFichasEntrevista: FC = () => {
-  const { datos, cargando, error, recargar } = useListaFichas();
+  const { datos, cargando, error, recargar, busqueda } = useListaFichas();
+  const entrevista = useEntrevistar();
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1>Ficha digital de entrevista</h1>
-        <p className="text-sm text-cato-muted mt-1">
-          Postulantes que asistieron a su entrevista. La ficha se habilita cuando la cita está marcada como «Asistió».
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1>Fichas de entrevista</h1>
+          <p className="text-sm text-cato-muted mt-1">
+            Pulsa «Entrevistar» para quedar como entrevistador y abrir la ficha del postulante.
+          </p>
+        </div>
+        <label className="relative w-full sm:w-72">
+          <span className="sr-only">Buscar por nombre o CI</span>
+          <Search className="w-4 h-4 text-cato-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <input
+            type="search"
+            value={busqueda.texto}
+            onChange={(e) => busqueda.setTexto(e.target.value)}
+            placeholder="Buscar por nombre o CI"
+            className="cato-input pl-9 w-full"
+          />
+        </label>
       </header>
 
-      <EstadoCarga cargando={cargando} error={error} onReintentar={recargar} />
+      {entrevista.error && (
+        <AlertBanner type="danger" onClose={entrevista.limpiarError}>
+          {entrevista.error}
+        </AlertBanner>
+      )}
 
-      {datos && !cargando && (
+      <EstadoCarga cargando={cargando && !datos} error={error} onReintentar={recargar} />
+
+      {datos && (
         <section className="cato-card p-0 overflow-hidden">
           {datos.length === 0 ? (
-            <p className="p-6 text-sm text-cato-muted">Todavía no hay entrevistas con asistencia registrada.</p>
+            <p className="p-6 text-sm text-cato-muted">
+              {busqueda.aplicada
+                ? `No hay entrevistas que coincidan con «${busqueda.aplicada}».`
+                : 'Todavía no hay entrevistas agendadas en esta gestión.'}
+            </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-cato-surface-header text-left text-xs font-semibold text-cato-slate uppercase">
                   <tr>
-                    <th className="px-4 py-3">Postulante</th>
-                    <th className="px-4 py-3">CI</th>
-                    <th className="px-4 py-3">Carrera</th>
-                    <th className="px-4 py-3">Fecha de entrevista</th>
-                    <th className="px-4 py-3">Catolíder</th>
-                    <th className="px-4 py-3">Ficha</th>
+                    <th className="px-4 py-3">Entrevistado</th>
+                    <th className="px-4 py-3">Fecha y hora</th>
+                    <th className="px-4 py-3">Entrevistador</th>
+                    <th className="px-4 py-3">Proyecto sugerido</th>
+                    <th className="px-4 py-3">Veredicto</th>
                     <th className="px-4 py-3" />
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-cato-border">
                   {datos.map((cita) => (
-                    <tr key={cita.id}>
-                      <td className="px-4 py-3 font-medium">{cita.postulante.nombreCompleto}</td>
-                      <td className="px-4 py-3">{cita.postulante.ci}</td>
-                      <td className="px-4 py-3">{cita.postulante.carrera}</td>
-                      <td className="px-4 py-3 capitalize">{formatearFechaHora(cita.fechaHora)}</td>
-                      <td className="px-4 py-3">{cita.catoliderNombre ?? '—'}</td>
+                    <tr key={cita.id} data-testid={`ficha-${cita.id}`}>
                       <td className="px-4 py-3">
-                        <span className={cn(cita.fichaRegistrada ? 'badge-semaforo-green' : 'badge-semaforo-amber')}>
-                          {cita.fichaRegistrada ? 'Registrada' : 'Pendiente'}
-                        </span>
+                        <p className="font-medium text-cato-text">{cita.postulante.nombreCompleto}</p>
+                        <p className="text-xs text-cato-muted">
+                          CI {cita.postulante.ci} · {cita.postulante.carrera}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3 capitalize">{formatearFechaHora(cita.fechaHora)}</td>
+                      <td className="px-4 py-3">
+                        {cita.catoliderNombre ?? <span className="badge-semaforo-amber">Pendiente</span>}
+                      </td>
+                      <td className="px-4 py-3">{cita.proyectoSugeridoNombre ?? '—'}</td>
+                      <td className="px-4 py-3">
+                        {cita.dictamen ? (
+                          <span className={DICTAMEN_ENTREVISTA[cita.dictamen].clase}>
+                            {DICTAMEN_ENTREVISTA[cita.dictamen].etiqueta}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-cato-muted">Sin veredicto</span>
+                        )}
+                        {cita.fichaFinalizada && <p className="text-[11px] text-cato-muted mt-1">Finalizada</p>}
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <Link to={`/ficha-entrevista/${cita.id}`} className="btn-outline text-xs px-3 py-1.5">
-                          <ClipboardList className="w-3.5 h-3.5" />
-                          {cita.fichaRegistrada ? 'Ver / editar' : 'Llenar ficha'}
-                        </Link>
+                        <AccionFicha
+                          cita={cita}
+                          procesandoId={entrevista.procesandoId}
+                          onEntrevistar={(id) => void entrevista.entrevistar(id)}
+                        />
                       </td>
                     </tr>
                   ))}

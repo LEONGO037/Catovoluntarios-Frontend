@@ -1,6 +1,5 @@
 import { useEffect, useState, type FC } from 'react';
-import { Link } from 'react-router-dom';
-import { CalendarPlus, Clock, ClipboardList, RotateCcw, UserRound } from 'lucide-react';
+import { CalendarPlus, Clock, RotateCcw, UserRound } from 'lucide-react';
 import { Modal } from '../../../../components/ui/Modal';
 import { Button } from '../../../../components/ui/Button';
 import { entrevistasApi } from '../../../../services/entrevistas.service';
@@ -10,6 +9,7 @@ import { useGestionM03 } from '../../hooks/useAgendaEntrevistas';
 import type { CitaVista, FranjaDisponible } from '../../types/entrevistas.types';
 import { formatearDia } from '../../utils/fechas';
 import { puedeReprogramarse } from '../../utils/transiciones-cita';
+import { AccionFicha } from '../AccionFicha';
 
 interface ModalDetalleHorarioProps {
   franja: FranjaDisponible;
@@ -18,6 +18,8 @@ interface ModalDetalleHorarioProps {
   onCerrar: () => void;
   onAgendarEnFranja: (franja: FranjaDisponible) => void;
   onReprogramar: (cita: CitaVista) => void;
+  entrevistandoId: number | null;
+  onEntrevistar: (entrevistaId: number) => void;
 }
 
 function fechaLaPazDesdeIso(iso: string): string {
@@ -32,6 +34,8 @@ export const ModalDetalleHorario: FC<ModalDetalleHorarioProps> = ({
   onCerrar,
   onAgendarEnFranja,
   onReprogramar,
+  entrevistandoId,
+  onEntrevistar,
 }) => {
   const semestre = useGestionM03();
   const fechaFranja = fechaLaPazDesdeIso(franja.inicio);
@@ -103,7 +107,7 @@ export const ModalDetalleHorario: FC<ModalDetalleHorarioProps> = ({
       }
     >
       <div className="space-y-3">
-        {error && <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3">{error}</p>}
+        {error && <p className="text-xs text-semaforo-red-text bg-semaforo-red-bg border border-semaforo-red-border rounded-lg p-3">{error}</p>}
 
         {cargando ? (
           <p className="text-sm text-cato-muted py-6 text-center">Cargando citas del horario…</p>
@@ -132,7 +136,7 @@ export const ModalDetalleHorario: FC<ModalDetalleHorarioProps> = ({
                     </p>
                     <p className="text-xs text-cato-slate flex items-center gap-1 pt-0.5">
                       <UserRound className="w-3.5 h-3.5 text-cato-steel shrink-0" />
-                      <span>Entrevistador: <strong>{cita.catoliderNombre ?? 'Sin asignar'}</strong></span>
+                      <span>Entrevistador: <strong>{cita.catoliderNombre ?? 'Pendiente'}</strong></span>
                     </p>
                   </div>
 
@@ -147,16 +151,12 @@ export const ModalDetalleHorario: FC<ModalDetalleHorarioProps> = ({
                         Reprogramar
                       </button>
                     )}
-                    {cita.estado === 'ASISTIO' && cita.puedeGestionar && (
-                      <Link
-                        to={`/ficha-entrevista/${cita.id}`}
-                        onClick={onCerrar}
-                        className="btn-primary text-xs px-2.5 py-1.5 inline-flex items-center gap-1"
-                      >
-                        <ClipboardList className="w-3.5 h-3.5" />
-                        {cita.fichaRegistrada ? 'Ver ficha' : 'Llenar ficha'}
-                      </Link>
-                    )}
+                    <AccionFicha
+                      cita={cita}
+                      procesandoId={entrevistandoId}
+                      onEntrevistar={onEntrevistar}
+                      onNavegar={onCerrar}
+                    />
                   </div>
                 </li>
               );

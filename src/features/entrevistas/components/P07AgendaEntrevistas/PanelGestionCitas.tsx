@@ -3,6 +3,7 @@ import { AlertBanner } from '../../../../components/feedback/AlertBanner';
 import { Button } from '../../../../components/ui/Button';
 import { entrevistasApi } from '../../../../services/entrevistas.service';
 import { useCitasDelDia, useDisponibilidad } from '../../hooks/useAgendaEntrevistas';
+import { useEntrevistar } from '../../hooks/useEntrevistar';
 import type { CitaVista, EstadoMarcadoRapido, FranjaDisponible } from '../../types/entrevistas.types';
 import { hoyEnLaPaz, sumarDias } from '../../utils/fechas';
 import { EstadoCarga } from '../EstadoCarga';
@@ -25,6 +26,7 @@ export const PanelGestionCitas: FC = () => {
   const [franjaParaAsignar, setFranjaParaAsignar] = useState<FranjaDisponible | null>(null);
   const [franjaInspeccion, setFranjaInspeccion] = useState<FranjaDisponible | null>(null);
   const [aviso, setAviso] = useState<{ tipo: 'success' | 'danger'; texto: string } | null>(null);
+  const entrevista = useEntrevistar();
 
   const refrescar = async () => {
     await Promise.all([citas.recargar(), disponibilidad.recargar()]);
@@ -44,16 +46,21 @@ export const PanelGestionCitas: FC = () => {
     }
   };
 
-  const horasDelDia =
-    disponibilidad.datos?.dias.find((d) => d.fecha === dia)?.franjas.map((f) => f.hora) ??
-    disponibilidad.datos?.dias[0]?.franjas.map((f) => f.hora) ??
-    [];
+  const franjasDelDia =
+    disponibilidad.datos?.dias.find((d) => d.fecha === dia)?.franjas ?? disponibilidad.datos?.dias[0]?.franjas ?? [];
+  const horasDelDia = franjasDelDia.map((f) => f.hora);
+  const capacidadPorHora = Object.fromEntries(franjasDelDia.map((f) => [f.hora, f.capacidad]));
 
   return (
     <div className="space-y-6">
       {aviso && (
         <AlertBanner type={aviso.tipo} onClose={() => setAviso(null)}>
           {aviso.texto}
+        </AlertBanner>
+      )}
+      {entrevista.error && (
+        <AlertBanner type="danger" onClose={entrevista.limpiarError}>
+          {entrevista.error}
         </AlertBanner>
       )}
 
@@ -102,8 +109,15 @@ export const PanelGestionCitas: FC = () => {
             procesandoId={procesandoId}
             onMarcar={marcar}
             onReprogramar={setAReprogramar}
+            entrevistandoId={entrevista.procesandoId}
+            onEntrevistar={(id) => void entrevista.entrevistar(id)}
           />
-          <MatrizCitasCatolider horas={horasDelDia} catolideres={citas.datos.catolideres} citas={citas.datos.citas} />
+          <MatrizCitasCatolider
+            horas={horasDelDia}
+            catolideres={citas.datos.catolideres}
+            citas={citas.datos.citas}
+            capacidadPorHora={capacidadPorHora}
+          />
         </>
       )}
 
@@ -122,19 +136,20 @@ export const PanelGestionCitas: FC = () => {
             setFranjaInspeccion(null);
             setAReprogramar(cita);
           }}
+          entrevistandoId={entrevista.procesandoId}
+          onEntrevistar={(id) => void entrevista.entrevistar(id)}
         />
       )}
 
       {modalAsignarAbierto && (
         <ModalAsignarEntrevista
-          catolideres={disponibilidad.datos?.catolideres ?? citas.datos?.catolideres ?? []}
           franjaInicial={franjaParaAsignar}
           onCerrar={() => {
             setModalAsignarAbierto(false);
             setFranjaParaAsignar(null);
           }}
           onAsignada={async () => {
-            setAviso({ tipo: 'success', texto: '¡Entrevista agendada y asignada exitosamente!' });
+            setAviso({ tipo: 'success', texto: '¡Entrevista agendada! El entrevistador se asigna al pulsar «Entrevistar».' });
             setModalAsignarAbierto(false);
             setFranjaParaAsignar(null);
             await refrescar();

@@ -5,6 +5,7 @@ import type {
   DetalleEntrevista,
   DisponibilidadSemanal,
   EstadoMarcadoRapido,
+  FinalizarFichaPayload,
   MiEntrevista,
   PostulanteAsignable,
   ProyectoReceptorOpcion,
@@ -13,7 +14,7 @@ import type {
 
 /** Arma `?a=1&b=2` omitiendo los valores vacíos. `semestre` es la gestión del Sidebar. */
 function consulta(params: Record<string, string | undefined>): string {
-  const definidos = Object.entries(params).filter((p): p is [string, string] => Boolean(p[1]));
+  const definidos = Object.entries(params).filter((p): p is [string, string] => Boolean(p[1]?.trim()));
   return definidos.length > 0 ? `?${new URLSearchParams(definidos)}` : '';
 }
 
@@ -27,13 +28,13 @@ export const entrevistasApi = {
     return apiClient.get(`/entrevistas/postulantes-asignables${consulta({ semestre })}`);
   },
 
-  /** Postulante: solo `fechaHora`. Personal: además `postulacionId` y, opcionalmente, `catoliderId`. */
-  agendar(
-    fechaHora: string,
-    opciones: { postulacionId?: number; catoliderId?: number; semestre?: string } = {},
-  ): Promise<CitaVista> {
-    const { postulacionId, catoliderId, semestre } = opciones;
-    return apiClient.post(`/entrevistas/agendar${consulta({ semestre })}`, { fechaHora, postulacionId, catoliderId });
+  /**
+   * Agenda una cita: solo fecha, hora y postulante. El entrevistador se asigna
+   * después, cuando alguien pulsa "Entrevistar". El Postulante solo envía `fechaHora`.
+   */
+  agendar(fechaHora: string, opciones: { postulacionId?: number; semestre?: string } = {}): Promise<CitaVista> {
+    const { postulacionId, semestre } = opciones;
+    return apiClient.post(`/entrevistas/agendar${consulta({ semestre })}`, { fechaHora, postulacionId });
   },
 
   miEntrevista(): Promise<MiEntrevista> {
@@ -52,20 +53,32 @@ export const entrevistasApi = {
     return apiClient.patch(`/entrevistas/${id}/reprogramar`, { fechaHora });
   },
 
-  listarFichas(semestre?: string): Promise<CitaVista[]> {
-    return apiClient.get(`/entrevistas/fichas${consulta({ semestre })}`);
+  /** Citas por entrevistar y entrevistadas de la gestión. También lo usa Ubicación (P-14). */
+  listarFichas(semestre?: string, buscar?: string): Promise<CitaVista[]> {
+    return apiClient.get(`/entrevistas/fichas${consulta({ semestre, buscar })}`);
   },
 
   detalle(id: number): Promise<DetalleEntrevista> {
     return apiClient.get(`/entrevistas/${id}`);
   },
 
+  /** Botón "Entrevistar": asigna al usuario actual como entrevistador. */
+  entrevistar(id: number): Promise<DetalleEntrevista> {
+    return apiClient.post(`/entrevistas/${id}/entrevistar`);
+  },
+
+  /** "Guardar borrador" de la ficha. */
   registrarFicha(id: number, datos: RegistrarFichaPayload): Promise<DetalleEntrevista> {
     return apiClient.post(`/entrevistas/${id}/ficha`, datos);
   },
 
-  /** ⚠ TEMPORAL: reemplazar por GET /api/proyectos de M05 (Kael Lopez) al integrar. */
-  proyectosReceptores(): Promise<ProyectoReceptorOpcion[]> {
-    return apiClient.get('/simulados-m03/proyectos-receptores');
+  /** "Finalizar Entrevista": la ficha queda bloqueada. */
+  finalizarFicha(id: number, datos: FinalizarFichaPayload): Promise<DetalleEntrevista> {
+    return apiClient.post(`/entrevistas/${id}/finalizar`, datos);
+  },
+
+  /** Proyectos Receptores activos de la gestión (selector "Proyecto Sugerido"). */
+  proyectosReceptores(semestre?: string): Promise<ProyectoReceptorOpcion[]> {
+    return apiClient.get(`/entrevistas/proyectos-receptores${consulta({ semestre })}`);
   },
 };

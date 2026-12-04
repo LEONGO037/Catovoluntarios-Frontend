@@ -7,8 +7,9 @@ import {
   useDisponibilidad,
   usePostulantesAsignables,
 } from '../../../src/features/entrevistas/hooks/useAgendaEntrevistas';
-import { usePostulantesEvaluables } from '../../../src/features/entrevistas/hooks/useEvaluacionPsicologica';
-import { useListaFichas } from '../../../src/features/entrevistas/hooks/useFichaEntrevista';
+import { useDiasPsicologia } from '../../../src/features/entrevistas/hooks/useDiasPsicologia';
+import { useListaFichas, useProyectosReceptores } from '../../../src/features/entrevistas/hooks/useFichaEntrevista';
+import { usePostulantesPsicologia } from '../../../src/features/entrevistas/hooks/useInformesPsicologicos';
 import { entrevistasApi } from '../../../src/services/entrevistas.service';
 import { psicologiaApi } from '../../../src/services/psicologia.service';
 
@@ -18,10 +19,11 @@ vi.mock('../../../src/services/entrevistas.service', () => ({
     citasDelDia: vi.fn(),
     postulantesAsignables: vi.fn(),
     listarFichas: vi.fn(),
+    proyectosReceptores: vi.fn(),
   },
 }));
 vi.mock('../../../src/services/psicologia.service', () => ({
-  psicologiaApi: { listarPostulantes: vi.fn() },
+  psicologiaApi: { listarPostulantes: vi.fn(), listarDias: vi.fn() },
 }));
 
 const conGestion = (gestion: string) =>
@@ -35,7 +37,9 @@ describe('Hooks de M03 — gestión seleccionada en el Sidebar (unitarias)', () 
     vi.mocked(entrevistasApi.citasDelDia).mockResolvedValue({} as never);
     vi.mocked(entrevistasApi.postulantesAsignables).mockResolvedValue([]);
     vi.mocked(entrevistasApi.listarFichas).mockResolvedValue([]);
+    vi.mocked(entrevistasApi.proyectosReceptores).mockResolvedValue([]);
     vi.mocked(psicologiaApi.listarPostulantes).mockResolvedValue([]);
+    vi.mocked(psicologiaApi.listarDias).mockResolvedValue({ gestion: '1/2027', dias: [] });
   });
 
   it('las consultas del personal envían la gestión del contexto', async () => {
@@ -44,13 +48,17 @@ describe('Hooks de M03 — gestión seleccionada en el Sidebar (unitarias)', () 
     renderHook(() => useDisponibilidad('2026-11-23'), { wrapper });
     renderHook(() => usePostulantesAsignables(), { wrapper });
     renderHook(() => useListaFichas(), { wrapper });
-    renderHook(() => usePostulantesEvaluables(), { wrapper });
+    renderHook(() => usePostulantesPsicologia(), { wrapper });
+    renderHook(() => useDiasPsicologia(), { wrapper });
+    renderHook(() => useProyectosReceptores(), { wrapper });
 
-    await waitFor(() => expect(psicologiaApi.listarPostulantes).toHaveBeenCalledWith('1/2027'));
+    await waitFor(() => expect(psicologiaApi.listarPostulantes).toHaveBeenCalledWith('1/2027', ''));
+    expect(psicologiaApi.listarDias).toHaveBeenCalledWith('1/2027');
+    expect(entrevistasApi.proyectosReceptores).toHaveBeenCalledWith('1/2027');
     expect(entrevistasApi.citasDelDia).toHaveBeenCalledWith('2026-11-23', '1/2027');
     expect(entrevistasApi.disponibilidad).toHaveBeenCalledWith('2026-11-23', '1/2027');
     expect(entrevistasApi.postulantesAsignables).toHaveBeenCalledWith('1/2027');
-    expect(entrevistasApi.listarFichas).toHaveBeenCalledWith('1/2027');
+    expect(entrevistasApi.listarFichas).toHaveBeenCalledWith('1/2027', '');
   });
 
   it('la vista del Postulante no envía la gestión', async () => {

@@ -1,11 +1,11 @@
 import type { FC } from 'react';
-import { Link } from 'react-router-dom';
-import { Check, ClipboardList, RotateCcw, X } from 'lucide-react';
+import { Check, RotateCcw, X } from 'lucide-react';
 import { cn } from '../../../../utils/cn';
 import { ESTADO_CITA } from '../../constants/entrevistas.constants';
 import type { CitaVista, EstadoMarcadoRapido } from '../../types/entrevistas.types';
 import { formatearDia } from '../../utils/fechas';
 import { esTransicionValida, puedeReprogramarse } from '../../utils/transiciones-cita';
+import { AccionFicha } from '../AccionFicha';
 
 interface ListaDiariaCitasProps {
   fecha: string;
@@ -13,6 +13,9 @@ interface ListaDiariaCitasProps {
   procesandoId: number | null;
   onMarcar: (cita: CitaVista, estado: EstadoMarcadoRapido) => void;
   onReprogramar: (cita: CitaVista) => void;
+  /** Botón "Entrevistar": asigna al usuario y abre la ficha. */
+  entrevistandoId: number | null;
+  onEntrevistar: (entrevistaId: number) => void;
 }
 
 const BOTON = 'inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white transition-opacity disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90';
@@ -24,6 +27,8 @@ export const ListaDiariaCitas: FC<ListaDiariaCitasProps> = ({
   procesandoId,
   onMarcar,
   onReprogramar,
+  entrevistandoId,
+  onEntrevistar,
 }) => (
   <section className="cato-card space-y-4">
     <header>
@@ -46,7 +51,7 @@ export const ListaDiariaCitas: FC<ListaDiariaCitasProps> = ({
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-cato-text truncate">{cita.postulante.nombreCompleto}</p>
                 <p className="text-xs text-cato-muted">
-                  CI {cita.postulante.ci} · {cita.postulante.carrera} · Entrevista: {cita.catoliderNombre ?? 'Sin asignar'}
+                  CI {cita.postulante.ci} · {cita.postulante.carrera} · Entrevistador: {cita.catoliderNombre ?? 'Pendiente'}
                 </p>
               </div>
               <span className={cn('self-start lg:self-center', estado.clase)}>{estado.etiqueta}</span>
@@ -75,12 +80,7 @@ export const ListaDiariaCitas: FC<ListaDiariaCitasProps> = ({
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Reprogramar
                 </button>
-                {cita.estado === 'ASISTIO' && cita.puedeGestionar && (
-                  <Link to={`/ficha-entrevista/${cita.id}`} className="btn-outline text-xs px-2.5 py-1.5">
-                    <ClipboardList className="w-3.5 h-3.5" />
-                    {cita.fichaRegistrada ? 'Ver ficha' : 'Llenar ficha'}
-                  </Link>
-                )}
+                <AccionFicha cita={cita} procesandoId={entrevistandoId} onEntrevistar={onEntrevistar} />
               </div>
             </li>
           );
@@ -88,8 +88,8 @@ export const ListaDiariaCitas: FC<ListaDiariaCitasProps> = ({
       </ul>
     )}
     <p className="text-xs text-cato-muted">
-      Solo el Catolíder asignado o Administración Pastoral pueden marcar una cita. Una vez registrada la ficha, el
-      estado ya no cambia.
+      Administración Pastoral y los Catolíderes pueden agendar, reprogramar y marcar citas. Quien pulsa
+      «Entrevistar» queda como entrevistador. Una vez registrada la ficha, el estado ya no cambia.
     </p>
   </section>
 );

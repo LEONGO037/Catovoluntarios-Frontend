@@ -1,90 +1,98 @@
 import { apiClient } from './api.client';
 import type {
-  EvaluacionPayload,
-  EvaluacionVista,
-  FichaPsicologica,
-  PostulanteEvaluable,
+  DiaPsicologia,
+  DiasPsicologia,
+  DictamenPsicologico,
+  GuardarDiaPayload,
+  PostulantePsicologia,
+  ResultadoDictamen,
 } from '../features/entrevistas/types/entrevistas.types';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
-const CLAVE_TOKEN = 'catovoluntarios_token';
-
-function cabeceraAutorizacion(): Record<string, string> {
-  const token = localStorage.getItem(CLAVE_TOKEN);
-  return token ? { Authorization: `Bearer ${token}` } : {};
+function consulta(params: Record<string, string | undefined>): string {
+  const definidos = Object.entries(params).filter((p): p is [string, string] => Boolean(p[1]?.trim()));
+  return definidos.length > 0 ? `?${new URLSearchParams(definidos)}` : '';
 }
 
-async function errorDeRespuesta(respuesta: Response): Promise<Error> {
-  const cuerpo: { message?: string | string[] } = await respuesta.json().catch(() => ({}));
-  const mensaje = Array.isArray(cuerpo.message) ? cuerpo.message.join('. ') : cuerpo.message;
-  return new Error(mensaje || `Error ${respuesta.status}: ${respuesta.statusText}`);
+/** Nombre del archivo desde Content-Disposition (prefiere el nombre UTF-8). */
+function nombreDeDisposicion(disposicion: string, porDefecto: string): string {
+  const utf8 = /filename\*=UTF-8''([^;]+)/i.exec(disposicion)?.[1];
+  if (utf8) return decodeURIComponent(utf8);
+  return /filename="([^"]+)"/i.exec(disposicion)?.[1] ?? porDefecto;
 }
 
 /**
- * api.client.ts (M01) solo envía JSON; el informe PDF viaja como multipart/form-data,
- * así que esta función usa fetch directamente con el mismo token.
+ * Descarga un archivo protegido con el token de sesión y lo guarda en el equipo.
+ * api.client solo interpreta JSON, por eso aquí se usa fetch con la misma URL base.
  */
-async function enviarMultipart<T>(metodo: 'POST' | 'PATCH', ruta: string, datos: FormData): Promise<T> {
-  const respuesta = await fetch(`${API_BASE_URL}${ruta}`, {
-    method: metodo,
-    headers: cabeceraAutorizacion(),
-    body: datos,
+async function descargarArchivo(ruta: string, nombrePorDefecto: string): Promise<void> {
+  const token = localStorage.getItem('catovoluntarios_token');
+  const respuesta = await fetch(`${apiClient.baseUrl}${ruta}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
-  if (!respuesta.ok) throw await errorDeRespuesta(respuesta);
-  return (await respuesta.json()) as T;
-}
-
-function aFormData(datos: Partial<EvaluacionPayload>, informe: File | null, postulacionId?: number): FormData {
-  const formulario = new FormData();
-  if (postulacionId !== undefined) formulario.append('postulacionId', String(postulacionId));
-  Object.entries(datos).forEach(([clave, valor]) => {
-    if (valor === undefined || valor === null || valor === '') return;
-    if (Array.isArray(valor)) {
-      valor.forEach((v) => formulario.append(clave, String(v)));
-    } else {
-      formulario.append(clave, String(valor));
+  if (!respuesta.ok) {
+    let mensaje = `No se pudo descargar el archivo (${respuesta.status})`;
+    try {
+      const cuerpo = (await respuesta.json()) as { message?: string | string[] };
+      if (cuerpo.message) mensaje = Array.isArray(cuerpo.message) ? cuerpo.message.join(', ') : cuerpo.message;
+    } catch {
+      // cuerpo no JSON
     }
-  });
-  if (informe) formulario.append('informe', informe);
-  return formulario;
+    throw new Error(mensaje);
+  }
+  const nombre = nombreDeDisposicion(respuesta.headers.get('Content-Disposition') ?? '', nombrePorDefecto);
+  const url = URL.createObjectURL(await respuesta.blob());
+  const enlace = document.createElement('a');
+  enlace.href = url;
+  enlace.download = nombre;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-/** M03 — P-09 (solo Administración Pastoral). */
+/** M03 — P-09: días psicológicos e informes con dictamen (Administración Pastoral y Catolíderes). */
 export const psicologiaApi = {
-  /** `semestre`: gestión seleccionada en el Sidebar. */
-  listarPostulantes(semestre?: string): Promise<PostulanteEvaluable[]> {
-    const consulta = semestre ? `?${new URLSearchParams({ semestre })}` : '';
-    return apiClient.get(`/psicologia/postulantes${consulta}`);
+  // ---------- Días psicológicos ----------
+  listarDias(semestre?: string): Promise<DiasPsicologia> {
+    return apiClient.get(`/psicologia/dias${consulta({ semestre })}`);
   },
 
-  obtenerFicha(postulacionId: number): Promise<FichaPsicologica> {
-    return apiClient.get(`/psicologia/evaluacion/${postulacionId}`);
+  /** Crea o edita el día 1 o 2. Solo Administración Pastoral. */
+  guardarDia(numero: number, datos: GuardarDiaPayload, semestre?: string): Promise<DiaPsicologia> {
+    return apiClient.put(`/psicologia/dias/${numero}${consulta({ semestre })}`, datos);
   },
 
-  crear(postulacionId: number, datos: EvaluacionPayload, informe: File): Promise<EvaluacionVista> {
-    return enviarMultipart('POST', '/psicologia/evaluacion', aFormData(datos, informe, postulacionId));
+  /** Cita a un postulante Apto en un día (si ya estaba en el otro, lo mueve). */
+  citar(diaId: number, postulacionId: number): Promise<DiaPsicologia> {
+    return apiClient.post(`/psicologia/dias/${diaId}/citas`, { postulacionId });
   },
 
-  actualizar(id: number, datos: Partial<EvaluacionPayload>, informe: File | null): Promise<EvaluacionVista> {
-    return enviarMultipart('PATCH', `/psicologia/evaluacion/${id}`, aFormData(datos, informe));
+  quitarCita(postulacionId: number): Promise<void> {
+    return apiClient.delete(`/psicologia/citas/${postulacionId}`);
   },
 
-  /** Descarga el PDF protegido y lo abre en una pestaña nueva. */
-  async abrirInforme(id: number): Promise<void> {
-    const ventana = window.open('', '_blank');
-    const respuesta = await fetch(`${API_BASE_URL}/psicologia/evaluacion/${id}/informe`, {
-      headers: cabeceraAutorizacion(),
-    });
-    if (!respuesta.ok) {
-      ventana?.close();
-      throw await errorDeRespuesta(respuesta);
-    }
-    const url = URL.createObjectURL(await respuesta.blob());
-    if (ventana) {
-      ventana.location.href = url;
-    } else {
-      window.location.assign(url);
-    }
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  descargarCitadosPdf(diaId: number, numero: number): Promise<void> {
+    return descargarArchivo(`/psicologia/dias/${diaId}/citados.pdf`, `citados-psicologia-dia${numero}.pdf`);
+  },
+
+  // ---------- Informes y dictamen ----------
+  listarPostulantes(semestre?: string, buscar?: string): Promise<PostulantePsicologia[]> {
+    return apiClient.get(`/psicologia/postulantes${consulta({ semestre, buscar })}`);
+  },
+
+  /** Sube o reemplaza el informe (Word o PDF) y guarda el dictamen. */
+  guardarInforme(
+    postulacionId: number,
+    dictamen: DictamenPsicologico,
+    informe: File | null,
+  ): Promise<ResultadoDictamen> {
+    const formulario = new FormData();
+    formulario.append('dictamen', dictamen);
+    if (informe) formulario.append('informe', informe);
+    return apiClient.put(`/psicologia/evaluacion/${postulacionId}`, formulario);
+  },
+
+  descargarInforme(evaluacionId: number, nombre: string): Promise<void> {
+    return descargarArchivo(`/psicologia/evaluacion/${evaluacionId}/informe`, nombre);
   },
 };

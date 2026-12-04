@@ -1,20 +1,27 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ActiveSemesterContext } from '../../../src/components/layout/active-semester';
 import { P08FichaEntrevista } from '../../../src/features/entrevistas/components/P08FichaEntrevista/P08FichaEntrevista';
-import type { DetalleEntrevista } from '../../../src/features/entrevistas/types/entrevistas.types';
+import type { CitaVista, DetalleEntrevista } from '../../../src/features/entrevistas/types/entrevistas.types';
 import { entrevistasApi } from '../../../src/services/entrevistas.service';
 import { crearCita } from '../dobles/fixtures';
 
 vi.mock('../../../src/services/entrevistas.service', () => ({
-  entrevistasApi: { detalle: vi.fn(), proyectosReceptores: vi.fn(), registrarFicha: vi.fn() },
+  entrevistasApi: {
+    detalle: vi.fn(),
+    proyectosReceptores: vi.fn(),
+    registrarFicha: vi.fn(),
+    finalizarFicha: vi.fn(),
+    entrevistar: vi.fn(),
+  },
 }));
 
 const api = vi.mocked(entrevistasApi);
 
-function detalle(estado: DetalleEntrevista['cita']['estado']): DetalleEntrevista {
+function detalle(cita: Partial<CitaVista> = {}, finalizadaEn: string | null = null): DetalleEntrevista {
   return {
-    cita: crearCita({ estado }),
+    cita: crearCita({ estado: 'ASISTIO', puedeEditarFicha: true, ...cita }),
     ficha: {
       observacionesMotivacion: null,
       manejoTransporte: null,
@@ -27,62 +34,101 @@ function detalle(estado: DetalleEntrevista['cita']['estado']): DetalleEntrevista
       proyectoReceptorSugeridoId: null,
       proyectoReceptorSugeridoNombre: null,
       dictamen: null,
+      finalizadaEn,
     },
   };
 }
 
 function renderizar() {
   render(
-    <MemoryRouter initialEntries={['/ficha-entrevista/7']}>
-      <Routes>
-        <Route path="/ficha-entrevista/:entrevistaId" element={<P08FichaEntrevista />} />
-      </Routes>
-    </MemoryRouter>,
+    <ActiveSemesterContext.Provider value="2/2026">
+      <MemoryRouter initialEntries={['/ficha-entrevista/7']}>
+        <Routes>
+          <Route path="/ficha-entrevista/:entrevistaId" element={<P08FichaEntrevista />} />
+        </Routes>
+      </MemoryRouter>
+    </ActiveSemesterContext.Provider>,
   );
 }
 
-describe('P08FichaEntrevista — ficha digital (componente)', () => {
+describe('P08FichaEntrevista — borrador y Finalizar Entrevista (componente)', () => {
   beforeEach(() => {
     api.proyectosReceptores.mockResolvedValue([{ id: 5, nombreProyecto: 'Proyecto Receptor A' }]);
-    api.registrarFicha.mockResolvedValue(detalle('ASISTIO'));
+    api.registrarFicha.mockResolvedValue(detalle());
+    api.finalizarFicha.mockResolvedValue(detalle({ fichaFinalizada: true, puedeEditarFicha: false }));
   });
 
-  it('exige escala, Proyecto Receptor y dictamen antes de guardar', async () => {
-    api.detalle.mockResolvedValue(detalle('ASISTIO'));
+  it('carga los proyectos receptores reales de la gestión', async () => {
+    api.detalle.mockResolvedValue(detalle());
     renderizar();
-    fireEvent.click(await screen.findByRole('button', { name: /Guardar ficha/ }));
+    expect(await screen.findByRole('option', { name: 'Proyecto Receptor A' })).toBeInTheDocument();
+    expect(api.proyectosReceptores).toHaveBeenCalledWith('2/2026');
+  });
+
+  it('guarda el borrador aunque falten campos obligatorios', async () => {
+    api.detalle.mockResolvedValue(detalle());
+    renderizar();
+    fireEvent.click(await screen.findByRole('button', { name: /Guardar borrador/ }));
+    await waitFor(() => expect(api.registrarFicha).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText(/Borrador guardado/)).toBeInTheDocument();
+  });
+
+  it('Finalizar exige escala, Proyecto Sugerido y veredicto', async () => {
+    api.detalle.mockResolvedValue(detalle());
+    renderizar();
+    fireEvent.click(await screen.findByRole('button', { name: /Finalizar Entrevista/ }));
 
     expect(await screen.findByText('Selecciona un valor del 1 al 10')).toBeInTheDocument();
     expect(screen.getByText('Selecciona el Proyecto Receptor sugerido')).toBeInTheDocument();
-    expect(screen.getByText('Selecciona el dictamen preliminar')).toBeInTheDocument();
-    expect(api.registrarFicha).not.toHaveBeenCalled();
+    expect(screen.getByText('Selecciona el veredicto de la entrevista')).toBeInTheDocument();
+    expect(api.finalizarFicha).not.toHaveBeenCalled();
   });
 
-  it('envía la ficha completa con los datos elegidos', async () => {
-    api.detalle.mockResolvedValue(detalle('ASISTIO'));
+  it('el veredicto se muestra como Apto / Observado / No Apto y Finalizar pide confirmación', async () => {
+    api.detalle.mockResolvedValue(detalle());
     renderizar();
     fireEvent.click(await screen.findByRole('radio', { name: '8' }));
-    fireEvent.change(screen.getByLabelText(/Proyecto Receptor sugerido/), { target: { value: '5' } });
-    fireEvent.click(screen.getByRole('radio', { name: 'Recomendado' }));
-    fireEvent.click(screen.getByRole('button', { name: /Guardar ficha/ }));
+    fireEvent.change(screen.getByLabelText(/Proyecto Sugerido/), { target: { value: '5' } });
+    expect(screen.getByRole('radio', { name: 'Observado' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'No Apto' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Apto' }));
+    fireEvent.click(screen.getByRole('button', { name: /Finalizar Entrevista/ }));
 
-    await waitFor(() => expect(api.registrarFicha).toHaveBeenCalledTimes(1));
-    expect(api.registrarFicha).toHaveBeenCalledWith(
+    expect(await screen.findByText('¿Finalizar la entrevista?')).toBeInTheDocument();
+    expect(api.finalizarFicha).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /Sí, finalizar/ }));
+
+    await waitFor(() => expect(api.finalizarFicha).toHaveBeenCalledTimes(1));
+    expect(api.finalizarFicha).toHaveBeenCalledWith(
       7,
-      expect.objectContaining({
-        aperturaReligiosaEscala: 8,
-        proyectoReceptorSugeridoId: 5,
-        dictamen: 'RECOMENDADO',
-        horariosDisponibles: [],
-      }),
+      expect.objectContaining({ aperturaReligiosaEscala: 8, proyectoReceptorSugeridoId: 5, dictamen: 'RECOMENDADO' }),
     );
-    expect(await screen.findByText('Ficha de entrevista guardada.')).toBeInTheDocument();
   });
 
-  it('si la cita no está en Asistió el formulario queda deshabilitado', async () => {
-    api.detalle.mockResolvedValue(detalle('PROGRAMADA'));
+  it('una ficha finalizada es de solo lectura', async () => {
+    api.detalle.mockResolvedValue(
+      detalle({ fichaFinalizada: true, puedeEditarFicha: false }, '2026-11-23T17:00:00.000Z'),
+    );
     renderizar();
-    expect(await screen.findByText(/La ficha se habilita cuando la cita está marcada como «Asistió»/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Guardar ficha/ })).toBeDisabled();
+    expect(await screen.findByText('Entrevista finalizada')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Finalizar Entrevista/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Guardar borrador/ })).not.toBeInTheDocument();
+  });
+
+  it('si la cita no tiene entrevistador ofrece «Entrevistar» y el formulario queda deshabilitado', async () => {
+    api.detalle.mockResolvedValue(
+      detalle({ estado: 'PROGRAMADA', catoliderId: null, catoliderNombre: null, puedeEntrevistar: true, puedeEditarFicha: false }),
+    );
+    api.entrevistar.mockResolvedValue(detalle());
+    renderizar();
+    fireEvent.click(await screen.findByRole('button', { name: /Entrevistar/ }));
+    await waitFor(() => expect(api.entrevistar).toHaveBeenCalledWith(7));
+  });
+
+  it('otro Catolíder ve la ficha pero no puede editarla', async () => {
+    api.detalle.mockResolvedValue(detalle({ catoliderNombre: 'Bruno Mamani', puedeEditarFicha: false }));
+    renderizar();
+    expect(await screen.findByText(/la está realizando Bruno Mamani/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Guardar borrador/ })).not.toBeInTheDocument();
   });
 });

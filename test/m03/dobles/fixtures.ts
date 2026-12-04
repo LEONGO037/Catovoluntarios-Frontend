@@ -87,7 +87,13 @@ export function crearCita(parcial: Partial<CitaVista> = {}): CitaVista {
       gestion: '2/2026',
     },
     fichaRegistrada: false,
+    fichaFinalizada: false,
+    dictamen: null,
+    proyectoSugeridoId: null,
+    proyectoSugeridoNombre: null,
     puedeGestionar: true,
+    puedeEntrevistar: false,
+    puedeEditarFicha: true,
     ...parcial,
   };
 }

@@ -5,10 +5,18 @@ import { ListaDiariaCitas } from '../../../src/features/entrevistas/components/P
 import type { CitaVista } from '../../../src/features/entrevistas/types/entrevistas.types';
 import { crearCita } from '../dobles/fixtures';
 
-function renderizar(cita: CitaVista, onMarcar = vi.fn(), onReprogramar = vi.fn()) {
+function renderizar(cita: CitaVista, onMarcar = vi.fn(), onReprogramar = vi.fn(), onEntrevistar = vi.fn()) {
   render(
     <MemoryRouter>
-      <ListaDiariaCitas fecha="2026-11-23" citas={[cita]} procesandoId={null} onMarcar={onMarcar} onReprogramar={onReprogramar} />
+      <ListaDiariaCitas
+        fecha="2026-11-23"
+        citas={[cita]}
+        procesandoId={null}
+        onMarcar={onMarcar}
+        onReprogramar={onReprogramar}
+        entrevistandoId={null}
+        onEntrevistar={onEntrevistar}
+      />
     </MemoryRouter>,
   );
   const fila = within(screen.getByTestId(`cita-${cita.id}`));
@@ -18,6 +26,7 @@ function renderizar(cita: CitaVista, onMarcar = vi.fn(), onReprogramar = vi.fn()
     reprogramar: fila.getByRole('button', { name: /Reprogramar/ }),
     onMarcar,
     onReprogramar,
+    onEntrevistar,
   };
 }
 
@@ -46,17 +55,33 @@ describe('ListaDiariaCitas — marcado rápido (componente)', () => {
   });
 
   it('con la ficha registrada todo queda bloqueado', () => {
-    const { asistio, noAsistio, reprogramar } = renderizar(crearCita({ estado: 'ASISTIO', fichaRegistrada: true }));
+    const { asistio, noAsistio, reprogramar } = renderizar(
+      crearCita({ estado: 'ASISTIO', fichaRegistrada: true, fichaFinalizada: true, puedeEditarFicha: false }),
+    );
     expect(asistio).toBeDisabled();
     expect(noAsistio).toBeDisabled();
     expect(reprogramar).toBeDisabled();
     expect(screen.getByRole('link', { name: /Ver ficha/ })).toHaveAttribute('href', '/ficha-entrevista/7');
   });
 
-  it('un Catolíder no asignado no puede marcar la cita', () => {
+  it('sin permiso de gestión no se puede marcar la cita', () => {
     const { asistio, noAsistio, reprogramar } = renderizar(crearCita({ puedeGestionar: false }));
     expect(asistio).toBeDisabled();
     expect(noAsistio).toBeDisabled();
     expect(reprogramar).toBeDisabled();
+  });
+
+  it('una cita sin entrevistador muestra «Pendiente» y el botón Entrevistar', () => {
+    const { onEntrevistar } = renderizar(
+      crearCita({ catoliderId: null, catoliderNombre: null, puedeEntrevistar: true, puedeEditarFicha: false }),
+    );
+    expect(screen.getByText(/Entrevistador: Pendiente/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Entrevistar/ }));
+    expect(onEntrevistar).toHaveBeenCalledWith(7);
+  });
+
+  it('el entrevistador asignado continúa su ficha en borrador', () => {
+    renderizar(crearCita({ estado: 'ASISTIO', puedeEntrevistar: true, puedeEditarFicha: true }));
+    expect(screen.getByRole('link', { name: /Continuar ficha/ })).toHaveAttribute('href', '/ficha-entrevista/7');
   });
 });

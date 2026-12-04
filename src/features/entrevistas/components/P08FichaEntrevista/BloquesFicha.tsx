@@ -27,7 +27,7 @@ export const EncabezadoFicha: FC<{ cita: CitaVista }> = ({ cita }) => (
         ['Postulante', cita.postulante.nombreCompleto],
         ['CI', cita.postulante.ci],
         ['Carrera', cita.postulante.carrera],
-        ['Catolíder entrevistador', cita.catoliderNombre ?? '—'],
+        ['Entrevistador', cita.catoliderNombre ?? 'Pendiente'],
         ['Fecha y hora', formatearFechaHora(cita.fechaHora)],
       ].map(([etiqueta, valor]) => (
         <div key={etiqueta}>
@@ -73,7 +73,7 @@ interface EscalaAperturaProps {
 export const EscalaApertura: FC<EscalaAperturaProps> = ({ valor, onCambiar, error }) => (
   <div className="space-y-2">
     <p className="text-xs font-semibold text-cato-slate uppercase tracking-wider">
-      Escala de apertura religiosa <span className="text-rose-500">*</span>
+      Escala de apertura religiosa <span className="text-semaforo-red-text">*</span>
     </p>
     <div role="radiogroup" className="flex flex-wrap gap-2">
       {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
@@ -96,7 +96,7 @@ export const EscalaApertura: FC<EscalaAperturaProps> = ({ valor, onCambiar, erro
       <span>1 · Baja apertura</span>
       <span>10 · Alta afinidad</span>
     </div>
-    {error && <p className="text-xs text-rose-600">{error}</p>}
+    {error && <p className="text-xs text-semaforo-red-text">{error}</p>}
   </div>
 );
 
@@ -141,16 +141,17 @@ export const HorariosPostulante: FC<HorariosPostulanteProps> = ({ control, regis
   );
 };
 
-interface DictamenPreliminarProps {
+interface VeredictoEntrevistaProps {
   valor: DictamenEntrevista | '';
   onCambiar: (valor: DictamenEntrevista) => void;
   error?: string;
 }
 
-export const DictamenPreliminar: FC<DictamenPreliminarProps> = ({ valor, onCambiar, error }) => (
+/** Veredicto de la entrevista: Apto / Observado / No Apto (valores de dictamen_entrevista_enum). */
+export const VeredictoEntrevista: FC<VeredictoEntrevistaProps> = ({ valor, onCambiar, error }) => (
   <div className="space-y-2">
     <p className="text-xs font-semibold text-cato-slate uppercase tracking-wider">
-      Dictamen preliminar del Catolíder <span className="text-rose-500">*</span>
+      Veredicto de la entrevista <span className="text-semaforo-red-text">*</span>
     </p>
     <div role="radiogroup" className="grid sm:grid-cols-3 gap-3">
       {(Object.keys(DICTAMEN_ENTREVISTA) as DictamenEntrevista[]).map((clave) => (
@@ -169,6 +170,6 @@ export const DictamenPreliminar: FC<DictamenPreliminarProps> = ({ valor, onCambi
         </button>
       ))}
     </div>
-    {error && <p className="text-xs text-rose-600">{error}</p>}
+    {error && <p className="text-xs text-semaforo-red-text">{error}</p>}
   </div>
 );

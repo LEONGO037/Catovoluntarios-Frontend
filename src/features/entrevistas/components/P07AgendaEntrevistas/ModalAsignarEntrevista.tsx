@@ -1,18 +1,17 @@
 import { useState, type FC } from 'react';
-import { Calendar, User, UserCheck } from 'lucide-react';
+import { Calendar, User, Users } from 'lucide-react';
 import { AlertBanner } from '../../../../components/feedback/AlertBanner';
 import { Button } from '../../../../components/ui/Button';
 import { Modal } from '../../../../components/ui/Modal';
 import { entrevistasApi } from '../../../../services/entrevistas.service';
 import { ESTADO_CITA } from '../../constants/entrevistas.constants';
 import { useDisponibilidad, useGestionM03, usePostulantesAsignables } from '../../hooks/useAgendaEntrevistas';
-import type { CatoliderActivo, FranjaDisponible, PostulanteAsignable } from '../../types/entrevistas.types';
+import type { FranjaDisponible, PostulanteAsignable } from '../../types/entrevistas.types';
 import { formatearFechaHora, hoyEnLaPaz, sumarDias } from '../../utils/fechas';
 import { EstadoCarga } from '../EstadoCarga';
 import { CalendarioSemanal } from './CalendarioSemanal';
 
 interface ModalAsignarEntrevistaProps {
-  catolideres: CatoliderActivo[];
   franjaInicial?: FranjaDisponible | null;
   onCerrar: () => void;
   onAsignada: () => void;
@@ -26,28 +25,17 @@ function etiquetaPostulante(p: PostulanteAsignable): string {
   return `${p.codigoPostulacion} - ${p.nombreCompleto} (${p.carrera || 'Carrera N/A'})${previa}`;
 }
 
-/** Catolíderes de la gestión que no tienen cita en el bloque elegido. */
-export function catoliderLibres(catolideres: CatoliderActivo[], franja: FranjaDisponible | null): CatoliderActivo[] {
-  if (!franja) return catolideres;
-  const ocupados = new Set(franja.entrevistadoresOcupados.map((o) => o.catoliderId));
-  return catolideres.filter((c) => !ocupados.has(c.userId));
-}
-
 /**
- * P-07 (personal): asigna un turno a un postulante. Solo lista a quien no tiene cita
- * vigente, o a quien quedó en «No asistió» / «Por reprogramar» (se reutiliza su fila).
+ * P-07 (Administración Pastoral y Catolíderes): agenda un turno a un postulante.
+ * Solo se define fecha, hora y postulante: el entrevistador se asigna cuando alguien
+ * pulsa "Entrevistar". Lista a quien no tiene cita vigente, o a quien quedó en
+ * «No asistió» / «Por reprogramar» (se reutiliza su fila).
  */
-export const ModalAsignarEntrevista: FC<ModalAsignarEntrevistaProps> = ({
-  catolideres,
-  franjaInicial,
-  onCerrar,
-  onAsignada,
-}) => {
+export const ModalAsignarEntrevista: FC<ModalAsignarEntrevistaProps> = ({ franjaInicial, onCerrar, onAsignada }) => {
   const semestre = useGestionM03();
   const [semana, setSemana] = useState(() => (franjaInicial ? franjaInicial.inicio.slice(0, 10) : hoyEnLaPaz()));
   const [franja, setFranja] = useState<FranjaDisponible | null>(franjaInicial ?? null);
   const [postulacionId, setPostulacionId] = useState<number | null>(null);
-  const [catoliderId, setCatoliderId] = useState<number | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -55,26 +43,13 @@ export const ModalAsignarEntrevista: FC<ModalAsignarEntrevistaProps> = ({
   const asignables = usePostulantesAsignables();
   const postulantes = asignables.datos ?? [];
   const seleccionado = postulantes.find((p) => p.postulacionId === postulacionId) ?? null;
-  const libres = catoliderLibres(catolideres, franja);
-
-  const elegirFranja = (nueva: FranjaDisponible) => {
-    setFranja(nueva);
-    // Si el entrevistador elegido está ocupado en el nuevo bloque, vuelve a automático.
-    if (catoliderId !== null && !catoliderLibres(catolideres, nueva).some((c) => c.userId === catoliderId)) {
-      setCatoliderId(null);
-    }
-  };
 
   const confirmar = async () => {
     if (!franja || postulacionId === null) return;
     setEnviando(true);
     setError(null);
     try {
-      await entrevistasApi.agendar(franja.inicio, {
-        postulacionId,
-        catoliderId: catoliderId ?? undefined,
-        semestre,
-      });
+      await entrevistasApi.agendar(franja.inicio, { postulacionId, semestre });
       onAsignada();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo agendar la entrevista');
@@ -90,7 +65,7 @@ export const ModalAsignarEntrevista: FC<ModalAsignarEntrevistaProps> = ({
       onClose={onCerrar}
       maxWidth="4xl"
       title="Agendar entrevista a postulante"
-      subtitle="Elige al postulante, el bloque de 30 min y, si quieres, el Catolíder entrevistador"
+      subtitle="Elige al postulante y el bloque horario. El entrevistador se asigna al pulsar «Entrevistar»."
       footer={
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="outline" onClick={onCerrar} disabled={enviando}>
@@ -112,7 +87,10 @@ export const ModalAsignarEntrevista: FC<ModalAsignarEntrevistaProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-cato-canvas p-4 rounded-xl border border-cato-border">
           <div>
-            <label htmlFor="postulante-asignable" className="mb-1 flex items-center gap-1.5 text-xs font-bold text-cato-navy uppercase tracking-wider">
+            <label
+              htmlFor="postulante-asignable"
+              className="mb-1 flex items-center gap-1.5 text-xs font-bold text-cato-navy uppercase tracking-wider"
+            >
               <User className="w-3.5 h-3.5 text-cato-gold" /> Postulante (entrevistado)
             </label>
             {asignables.cargando ? (
@@ -120,9 +98,7 @@ export const ModalAsignarEntrevista: FC<ModalAsignarEntrevistaProps> = ({
             ) : asignables.error ? (
               <p className="text-xs text-semaforo-red-text">{asignables.error}</p>
             ) : postulantes.length === 0 ? (
-              <AlertBanner type="info">
-                No hay postulantes aptos sin turno en la gestión {semestre}.
-              </AlertBanner>
+              <AlertBanner type="info">No hay postulantes aptos sin turno en la gestión {semestre}.</AlertBanner>
             ) : (
               <select
                 id="postulante-asignable"
@@ -148,27 +124,18 @@ export const ModalAsignarEntrevista: FC<ModalAsignarEntrevistaProps> = ({
           </div>
 
           <div>
-            <label htmlFor="catolider-entrevistador" className="mb-1 flex items-center gap-1.5 text-xs font-bold text-cato-navy uppercase tracking-wider">
-              <UserCheck className="w-3.5 h-3.5 text-cato-gold" /> Catolíder entrevistador
-            </label>
-            <select
-              id="catolider-entrevistador"
-              value={catoliderId ?? ''}
-              onChange={(e) => setCatoliderId(e.target.value ? Number(e.target.value) : null)}
-              className={SELECT}
-            >
-              <option value="">Asignación automática (recomendado)</option>
-              {libres.map((c) => (
-                <option key={c.userId} value={c.userId}>
-                  {c.nombreCompleto}
-                </option>
-              ))}
-            </select>
+            <span className="mb-1 flex items-center gap-1.5 text-xs font-bold text-cato-navy uppercase tracking-wider">
+              <Users className="w-3.5 h-3.5 text-cato-gold" /> Capacidad del bloque
+            </span>
+            {franja ? (
+              <p className="text-sm font-semibold text-cato-text" data-testid="cupos-bloque">
+                Cupos libres: {franja.libres} de {franja.capacidad}
+              </p>
+            ) : (
+              <p className="text-xs text-cato-muted">Elige un bloque en el calendario para ver sus cupos.</p>
+            )}
             <p className="text-[11px] text-cato-muted mt-1">
-              {franja
-                ? `${libres.length} entrevistador(es) libre(s) en el bloque elegido.`
-                : 'Elige un bloque para ver quién está libre.'}{' '}
-              En automático se equilibra la carga del día.
+              Cada bloque admite tantas entrevistas como entrevistadores activos haya en la gestión (máximo 4).
             </p>
           </div>
         </div>
@@ -196,7 +163,7 @@ export const ModalAsignarEntrevista: FC<ModalAsignarEntrevistaProps> = ({
               onCambiarSemana={(d) => setSemana(sumarDias(disponibilidad.datos?.semanaInicio ?? semana, d))}
               mostrarEntrevistadores
               franjaSeleccionada={franja?.inicio ?? null}
-              onSeleccionarFranja={elegirFranja}
+              onSeleccionarFranja={setFranja}
             />
           )}
         </div>

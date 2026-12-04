@@ -81,8 +81,20 @@ export interface CitaVista {
   catoliderId: number | null;
   catoliderNombre: string | null;
   postulante: PostulanteCita;
+  /** La ficha tiene veredicto registrado. */
   fichaRegistrada: boolean;
+  /** "Finalizar Entrevista" ya se pulsó: la ficha es de solo lectura. */
+  fichaFinalizada: boolean;
+  /** Veredicto: RECOMENDADO = Apto, RECOMENDADO_CON_OBSERVACION = Observado, NO_RECOMENDADO = No Apto. */
+  dictamen: DictamenEntrevista | null;
+  proyectoSugeridoId: number | null;
+  proyectoSugeridoNombre: string | null;
+  /** Agendar, reprogramar y marcar estado (Administración Pastoral y cualquier Catolíder). */
   puedeGestionar: boolean;
+  /** Botón "Entrevistar": la cita está libre o ya es del usuario. */
+  puedeEntrevistar: boolean;
+  /** Llenar la ficha: Administración Pastoral o el entrevistador asignado, sin finalizar. */
+  puedeEditarFicha: boolean;
 }
 
 export interface CatoliderActivo {
@@ -125,6 +137,8 @@ export interface FichaEntrevista {
   proyectoReceptorSugeridoId: number | null;
   proyectoReceptorSugeridoNombre: string | null;
   dictamen: DictamenEntrevista | null;
+  /** ISO 8601 o null (borrador). */
+  finalizadaEn: string | null;
 }
 
 export interface DetalleEntrevista {
@@ -132,6 +146,7 @@ export interface DetalleEntrevista {
   ficha: FichaEntrevista;
 }
 
+/** "Guardar borrador": todo opcional. */
 export interface RegistrarFichaPayload {
   observacionesMotivacion?: string;
   manejoTransporte?: string;
@@ -139,8 +154,15 @@ export interface RegistrarFichaPayload {
   horariosDisponibles: HorarioDisponible[];
   observacionesCompromiso?: string;
   observacionesTrabajoEquipo?: string;
-  aperturaReligiosaEscala: number;
+  aperturaReligiosaEscala?: number;
   observacionesRecomendaciones?: string;
+  proyectoReceptorSugeridoId?: number;
+  dictamen?: DictamenEntrevista;
+}
+
+/** "Finalizar Entrevista": exige apertura, proyecto sugerido y veredicto. */
+export interface FinalizarFichaPayload extends RegistrarFichaPayload {
+  aperturaReligiosaEscala: number;
   proyectoReceptorSugeridoId: number;
   dictamen: DictamenEntrevista;
 }
@@ -150,48 +172,57 @@ export interface ProyectoReceptorOpcion {
   nombreProyecto: string;
 }
 
-// ---------- P-09 ----------
-export interface SubdimensionesEsre {
-  socializacion?: number;
-  eficacia?: number;
-  proactividad?: number;
-  gestionPersonal?: number;
+// ---------- P-09: días psicológicos ----------
+export interface CitadoPsicologia extends PostulanteCita {
+  contacto: string | null;
 }
 
-export interface PostulanteEvaluable extends PostulanteCita {
-  fechaEntrevista: string;
-  dictamenEntrevista: DictamenEntrevista | null;
-  evaluacion: { id: number; dictamen: DictamenPsicologico } | null;
+export interface DiaPsicologia {
+  id: number;
+  numero: number;
+  gestion: string;
+  fecha: string; // YYYY-MM-DD
+  horaInicio: string; // HH:mm
+  horaFin: string; // HH:mm
+  citados: CitadoPsicologia[];
 }
 
+export interface DiasPsicologia {
+  gestion: string;
+  dias: DiaPsicologia[];
+}
+
+export interface GuardarDiaPayload {
+  fecha: string;
+  horaInicio: string;
+  horaFin: string;
+}
+
+// ---------- P-09: informes y dictamen ----------
 export interface EvaluacionVista {
   id: number;
   postulacionId: number;
-  puntajeGlobalEsre: number | null;
-  subdimensionesEsre: SubdimensionesEsre | null;
+  /** APROBADO = Aprobado, OBSERVADO = Observado, NO_HABILITADO = Rechazado. */
   dictamen: DictamenPsicologico;
-  poblacionesSugeridas: PoblacionSugerida[];
-  observacionesConfidenciales: string | null;
+  informeNombre: string;
+  informeMime: string;
+  dictaminadoEn: string | null;
   registradoPorId: number | null;
   registradoPorNombre: string | null;
-  nombreInforme: string;
+  altaNotificada: boolean;
 }
 
-export interface FichaPsicologica {
-  postulante: PostulanteCita;
-  fechaEntrevista: string | null;
-  dictamenEntrevista: DictamenEntrevista | null;
-  nombreInformeEsperado: string;
+/** Postulante con veredicto de entrevista Apto (etapa psicológica). */
+export interface PostulantePsicologia extends PostulanteCita {
+  entrevistaId: number;
+  fechaEntrevista: string;
+  diaPsicologia: { id: number; numero: number; fecha: string } | null;
   evaluacion: EvaluacionVista | null;
 }
 
-export interface EvaluacionPayload {
-  puntajeGlobalEsre: number;
-  socializacion?: number;
-  eficacia?: number;
-  proactividad?: number;
-  gestionPersonal?: number;
-  dictamen: DictamenPsicologico;
-  poblacionesSugeridas: PoblacionSugerida[];
-  observacionesConfidenciales?: string;
+export type EstadoAlta = 'NO_APLICA' | 'NOTIFICADA' | 'YA_NOTIFICADA' | 'PENDIENTE_NOTIFICACION';
+
+export interface ResultadoDictamen {
+  evaluacion: EvaluacionVista;
+  alta: EstadoAlta;
 }
