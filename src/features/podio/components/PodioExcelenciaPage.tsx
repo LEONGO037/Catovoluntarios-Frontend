@@ -19,6 +19,7 @@ import {
 import { useAuth } from '../../auth/hooks/useAuth';
 import { useActiveSemester } from '../../../components/layout/active-semester';
 import { Button } from '../../../components/ui/Button';
+import { cierre } from '../../semaforos/services/cierre-semestral.service';
 import { semaforosService } from '../../semaforos/services/semaforos.service';
 import type { VoluntarioRanking } from '../../semaforos/types/semaforo.types';
 
@@ -32,14 +33,17 @@ interface VoluntarioPodioView {
   puntaje: number;
   semaforo: string;
   premios: string[];
+  historial: VoluntarioRanking['historial'];
 }
 
 export const PodioExcelenciaPage: React.FC = () => {
   const { user } = useAuth();
   const semestreActivo = useActiveSemester();
-  const canAward = user?.rol === 'ADMIN_PASTORAL' || user?.rol === 'CATOLIDER';
+  const canAward = user?.rol === 'ADMIN_PASTORAL';
   const isVoluntario = user?.rol === 'VOLUNTARIO';
 
+  const [ganadores, setGanadores] = useState<VoluntarioPodioView[]>([]);
+  const [formula, setFormula] = useState('');
   const [ranking, setRanking] = useState<VoluntarioPodioView[]>([]);
   const [cargando, setCargando] = useState<boolean>(true);
   const [busqueda, setBusqueda] = useState('');
@@ -56,7 +60,7 @@ export const PodioExcelenciaPage: React.FC = () => {
     try {
       const dataRanking = await semaforosService.obtenerRankingDestacados(semestreActivo);
 
-      const listaFormateada: VoluntarioPodioView[] = dataRanking.rankingCompleto.map((item: VoluntarioRanking) => {
+      const formatear = (item: VoluntarioRanking): VoluntarioPodioView => {
         return {
           id: item.idUsuario,
           posicion: item.posicion,
@@ -67,10 +71,13 @@ export const PodioExcelenciaPage: React.FC = () => {
           puntaje: item.score,
           semaforo: item.semaforosMorados > 0 ? 'MORADO' : 'VERDE',
           premios: item.premios || [],
+          historial: item.historial,
         };
-      });
+      };
 
-      setRanking(listaFormateada);
+      setGanadores(dataRanking.podio.map(formatear));
+      setRanking((canAward ? dataRanking.rankingCompleto : dataRanking.podio).map(formatear));
+      setFormula(dataRanking.formula);
     } catch (err) {
       console.error('Error al cargar ranking de excelencia:', err);
       setToast({
@@ -80,17 +87,13 @@ export const PodioExcelenciaPage: React.FC = () => {
     } finally {
       setCargando(false);
     }
-  }, [semestreActivo]);
+  }, [semestreActivo, canAward]);
 
   useEffect(() => {
     void cargarRanking();
   }, [cargarRanking]);
 
-  const miRegistro = ranking.find(
-    (v) =>
-      v.id === user?.id ||
-      v.nombre.toLowerCase().includes((user?.nombres || '').toLowerCase()),
-  );
+  const miRegistro = ganadores.find((v) => v.id === user?.id);
 
   const filtered = ranking.filter(
     (v) =>
@@ -99,15 +102,15 @@ export const PodioExcelenciaPage: React.FC = () => {
       v.carrera.toLowerCase().includes(busqueda.toLowerCase()),
   );
 
-  const top3 = ranking.slice(0, 3);
+  const top3 = ganadores.slice(0, 3);
 
   const handleOtorgarPremio = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedVol || !nuevoPremio.trim()) return;
+    if (!canAward || !selectedVol || !nuevoPremio.trim()) return;
 
     setGuardandoPremio(true);
     try {
-      await semaforosService.crearPremio({
+      await cierre.premiar({
         idUsuario: selectedVol.id,
         semestre: semestreActivo,
         nombrePremio: nuevoPremio.trim(),
@@ -225,14 +228,14 @@ export const PodioExcelenciaPage: React.FC = () => {
       {cargando ? (
         <div className="bg-white rounded-2xl border border-cato-border p-12 text-center shadow-card">
           <Loader2 className="w-8 h-8 text-cato-gold animate-spin mx-auto mb-3" />
-          <p className="text-sm font-semibold text-cato-navy">Calculando ranking ponderado con base de datos...</p>
+          <p className="text-sm font-semibold text-cato-navy">Cargando el podio…</p>
         </div>
       ) : ranking.length === 0 ? (
         <div className="bg-white rounded-2xl border border-cato-border p-12 text-center shadow-card">
           <Trophy className="w-12 h-12 text-slate-300 mx-auto mb-3" />
           <h3 className="text-base font-bold text-cato-navy">No se registran asistencias para el semestre {semestreActivo}</h3>
           <p className="text-xs text-cato-muted mt-1 max-w-md mx-auto">
-            El ranking se alimentará automáticamente a medida que los Catolíderes registren horas y semáforos cualitativos.
+            {canAward ? 'Los candidatos aparecen cuando reciben un semáforo morado durante la gestión.' : 'Pastoral todavía no confirmó reconocimientos para esta gestión.'}
           </p>
         </div>
       ) : (
@@ -247,7 +250,7 @@ export const PodioExcelenciaPage: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
-                    Plata · {top3[1].puntaje} pts
+                    Plata · {top3[1].puntaje.toFixed(2)} / 10
                   </span>
                   <h3 className="font-black text-base text-cato-navy mt-1">{top3[1].nombre}</h3>
                   <p className="text-xs text-cato-muted">{top3[1].proyecto}</p>
@@ -276,7 +279,7 @@ export const PodioExcelenciaPage: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">
-                    1° Lugar Oro · {top3[0].puntaje} pts
+                    1° Lugar Oro · {top3[0].puntaje.toFixed(2)} / 10
                   </span>
                   <h3 className="font-black text-lg text-cato-navy mt-1">{top3[0].nombre}</h3>
                   <p className="text-xs text-cato-muted">{top3[0].proyecto}</p>
@@ -305,7 +308,7 @@ export const PodioExcelenciaPage: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-orange-600">
-                    Bronce · {top3[2].puntaje} pts
+                    Bronce · {top3[2].puntaje.toFixed(2)} / 10
                   </span>
                   <h3 className="font-black text-base text-cato-navy mt-1">{top3[2].nombre}</h3>
                   <p className="text-xs text-cato-muted">{top3[2].proyecto}</p>
@@ -332,7 +335,8 @@ export const PodioExcelenciaPage: React.FC = () => {
             <div className="p-4 border-b border-cato-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <Medal className="w-5 h-5 text-cato-gold" />
-                <h2 className="font-bold text-base text-cato-navy">Ranking de Excelencia {semestreActivo}</h2>
+                <h2 className="font-bold text-base text-cato-navy">{canAward ? 'Candidatos por semáforo morado' : 'Reconocimientos confirmados'} · {semestreActivo}</h2>
+                {canAward && <p className="text-xs text-cato-muted">{formula}</p>}
               </div>
               <div className="relative w-full sm:w-64">
                 <Search className="w-4 h-4 text-cato-muted absolute left-3 top-1/2 -translate-y-1/2" />
@@ -354,7 +358,7 @@ export const PodioExcelenciaPage: React.FC = () => {
                     <th className="py-3 px-4">Catovoluntario</th>
                     <th className="py-3 px-4">Proyecto Receptor</th>
                     <th className="py-3 px-4">Horas</th>
-                    <th className="py-3 px-4">Puntaje</th>
+                    <th className="py-3 px-4">Promedio del semáforo</th>
                     <th className="py-3 px-4">Reconocimientos</th>
                     {canAward && <th className="py-3 px-4 text-right">Premiación</th>}
                   </tr>
@@ -403,8 +407,13 @@ export const PodioExcelenciaPage: React.FC = () => {
                         <td className="py-3 px-4">
                           <span className="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
                             <Star className="w-3 h-3 fill-emerald-600 text-emerald-600" />
-                            {v.puntaje}
+                            {v.puntaje.toFixed(2)} / 10
                           </span>
+                        {canAward && !!v.historial.length && <details className="mt-1 text-xs text-cato-muted">
+                            <summary className="cursor-pointer">Justificaciones mensuales</summary>
+                            <ul className="mt-1 space-y-1">{v.historial.map((reporte, i) =>
+                              <li key={i}><strong>{reporte.mes} · {reporte.color}</strong> · {reporte.justificacion}</li>)}</ul>
+                          </details>}
                         </td>
                         <td className="py-3 px-4">
                           <div className="flex flex-wrap gap-1">

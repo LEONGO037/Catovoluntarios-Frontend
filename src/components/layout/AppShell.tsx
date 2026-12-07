@@ -76,7 +76,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   useEffect(() => {
     if (!puedeVerNotificaciones) return;
     let vigente = true;
-    notificacionesService.listar(selectedSemestre)
+    const consultar = () => notificacionesService.listar(selectedSemestre)
       .then((datos) => {
         if (!vigente) return;
         setNotificaciones(datos);
@@ -89,7 +89,9 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       .finally(() => {
         if (vigente) setCargandoNotificaciones(false);
       });
-    return () => { vigente = false; };
+    void consultar();
+    const reloj = window.setInterval(() => { void consultar(); }, 15000);
+    return () => { vigente = false; window.clearInterval(reloj); };
   }, [puedeVerNotificaciones, selectedSemestre, showNotificationsModal, user?.id]);
 
   const elegirSemestre = (semestre: string) => {

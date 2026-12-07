@@ -1,5 +1,8 @@
 /* oxlint-disable react/set-state-in-effect */
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { BandejaSolicitudesCertificados } from '../BandejaSolicitudesCertificados';
+import { cierre } from '../../services/cierre-semestral.service';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   FileBadge,
   Building2,
@@ -7,8 +10,6 @@ import {
   Copy,
   Printer,
   Download,
-  Star,
-  Send,
   AlertCircle,
   FileText,
   ExternalLink,
@@ -22,29 +23,29 @@ import {
 import { useActiveSemester } from '../../../../components/layout/active-semester';
 import { Button } from '../../../../components/ui/Button';
 import { semaforosService } from '../../services/semaforos.service';
-import { proyectosService } from '../../../proyectos/services/proyectos.service';
 import type {
-  FeedbackInstitucion,
   PlantillaCertificado,
   CertificadoFundacionItem,
-  VoluntarioBaseMadre,
+  CertificadoLote,
 } from '../../types/semaforo.types';
 
 export const P21FeedbackCertificados: React.FC = () => {
   const semestreActivo = useActiveSemester();
 
   // Pestañas principales
-  const [activeTab, setActiveTab] = useState<'oficial' | 'fundacion' | 'feedback'>('oficial');
+  const [params, setParams] = useSearchParams();
+  const activeTab = params.get('tab') ?? 'oficial';
+  const setActiveTab = (tab: string) => setParams({ tab });
 
   // Filtros de selección
-  const [semestre, setSemestre] = useState<string>(semestreActivo);
-  const [proyectos, setProyectos] = useState<{ id: number; nombre: string }[]>([]);
+  const semestre = semestreActivo;
   const [proyectoFiltro, setProyectoFiltro] = useState<string>('TODOS');
   const [busquedaVoluntario, setBusquedaVoluntario] = useState<string>('');
 
   // Voluntarios disponibles
-  const [voluntarios, setVoluntarios] = useState<VoluntarioBaseMadre[]>([]);
-  const [voluntarioSeleccionadoId, setVoluntarioSeleccionadoId] = useState<number | null>(null);
+  const [voluntarios, setVoluntarios] = useState<CertificadoLote[]>([]);
+  const [seleccion, setSeleccion] = useState('');
+  const clave = (item: CertificadoLote) => item.idUsuario + ':' + item.proyectoId;
 
   // Certificado Oficial Seleccionado
   const [certificadoOficial, setCertificadoOficial] = useState<PlantillaCertificado | null>(null);
@@ -54,119 +55,50 @@ export const P21FeedbackCertificados: React.FC = () => {
   // Certificados de Fundación
   const [certsFundacion, setCertsFundacion] = useState<CertificadoFundacionItem[]>([]);
 
-  // Feedback Semestral Institucional
-  const [feedback, setFeedback] = useState<FeedbackInstitucion>({
-    proyectoId: 1,
-    nombreProyecto: 'Proyecto Receptor',
-    semestre: semestreActivo,
-    voluntariosRecibidos: 0,
-    voluntariosCulminados: 0,
-    bajasAbandonos: 0,
-    calificacionGrupo: 5,
-    calificacionCatolider: 5,
-    solicitaContinuidadConvenio: true,
-    cuposSolicitadosProximoSemestre: 20,
-    bloque4ObservacionesSugerenciasLibres: '',
-    nombreResponsableLlenado: '',
-    cargoResponsable: '',
-  });
-  const [guardandoFeedback, setGuardandoFeedback] = useState<boolean>(false);
-
   const [notificacion, setNotificacion] = useState<{
     tipo: 'success' | 'warning' | 'error';
     mensaje: string;
   } | null>(null);
 
-  // 1. Cargar proyectos y voluntarios al montar o cambiar semestre
   const cargarDatosIniciales = useCallback(async () => {
     try {
-      // Cargar lista de proyectos
-      const proys = await proyectosService.fetchProyectos();
-      const proysMapeados = proys.map((p: any) => ({
-        id: Number(p.id),
-        nombre: p.nombre_proyecto || 'Proyecto',
-      }));
-      setProyectos(proysMapeados);
-
-      // Cargar voluntarios desde Base Madre
-      const resBaseMadre = await semaforosService.obtenerBaseMadre({ semestre });
-      if (resBaseMadre?.voluntarios) {
-        setVoluntarios(resBaseMadre.voluntarios);
-        if (resBaseMadre.voluntarios.length > 0 && !voluntarioSeleccionadoId) {
-          setVoluntarioSeleccionadoId(resBaseMadre.voluntarios[0].id);
-        }
-      }
-
-      // Cargar certificados de fundación
-      const fundCerts = await semaforosService.listarTodosCertificadosFundacion(semestre);
-      setCertsFundacion(fundCerts);
-    } catch (e) {
-      console.error('Error al cargar datos en centro de certificados:', e);
+      const [asignados, fundaciones] = await Promise.all([
+        semaforosService.obtenerCertificadosLote(undefined, semestre),
+        semaforosService.listarTodosCertificadosFundacion(semestre),
+      ]);
+      setVoluntarios(asignados);
+      setCertsFundacion(fundaciones);
+    } catch (error) {
+      setNotificacion({ tipo: 'error', mensaje: error instanceof Error ? error.message : 'No se pudo cargar la gestión.' });
     }
-  }, [semestre, voluntarioSeleccionadoId]);
+  }, [semestre]);
 
+  useEffect(() => { void cargarDatosIniciales(); }, [cargarDatosIniciales]);
+
+  const proyectos = [...new Map(voluntarios.map((v) => [v.proyectoId, v.proyectoReceptor])).entries()]
+    .map(([id, nombre]) => ({ id, nombre }));
+  const busqueda = busquedaVoluntario.trim().toLowerCase();
+  const voluntariosFiltrados = voluntarios.filter((v) =>
+    (proyectoFiltro === 'TODOS' || String(v.proyectoId) === proyectoFiltro) &&
+    [v.nombreCompleto, v.ci, v.carrera].some((texto) => texto.toLowerCase().includes(busqueda)),
+  );
+  const seleccionado = voluntariosFiltrados.find((v) => clave(v) === seleccion) ?? voluntariosFiltrados[0];
+  const idSeleccionado = seleccionado?.idUsuario;
+  const proyectoSeleccionado = seleccionado?.proyectoId;
   useEffect(() => {
-    void cargarDatosIniciales();
-  }, [cargarDatosIniciales]);
-
-  // Actualizar semestre si cambia el contexto global
-  useEffect(() => {
-    setSemestre(semestreActivo);
-  }, [semestreActivo]);
-
-  // 2. Cargar detalle del certificado oficial cuando cambia el voluntario seleccionado
-  const cargarDetalleCertificado = useCallback(async (userId: number) => {
-    setCargandoCertificado(true);
-    try {
-      const data = await semaforosService.generarPlantillaCertificado(userId, semestre);
-      setCertificadoOficial(data);
-    } catch (err) {
-      console.error('Error cargando certificado oficial:', err);
-    } finally {
+    let vigente = true;
+    setCertificadoOficial(null);
+    if (!idSeleccionado) {
       setCargandoCertificado(false);
+      return;
     }
-  }, [semestre]);
-
-  useEffect(() => {
-    if (voluntarioSeleccionadoId) {
-      void cargarDetalleCertificado(voluntarioSeleccionadoId);
-    }
-  }, [voluntarioSeleccionadoId, cargarDetalleCertificado]);
-
-  // 3. Cargar Feedback institucional si se cambia a la pestaña de feedback
-  const cargarFeedbackProyecto = useCallback(async (proyId: number) => {
-    try {
-      const data = await semaforosService.obtenerFeedbackProyecto(proyId, semestre);
-      setFeedback(data);
-    } catch (err) {
-      console.error('Error cargando feedback:', err);
-    }
-  }, [semestre]);
-
-  useEffect(() => {
-    if (activeTab === 'feedback') {
-      const pId = proyectoFiltro !== 'TODOS' ? Number(proyectoFiltro) : 1;
-      void cargarFeedbackProyecto(pId);
-    }
-  }, [activeTab, proyectoFiltro, cargarFeedbackProyecto]);
-
-  // Filtrado de voluntarios según proyecto y término de búsqueda
-  const voluntariosFiltrados = useMemo(() => {
-    return voluntarios.filter((v) => {
-      const coincideBusqueda =
-        v.nombreCompleto.toLowerCase().includes(busquedaVoluntario.toLowerCase()) ||
-        v.ci.toLowerCase().includes(busquedaVoluntario.toLowerCase()) ||
-        v.carrera.toLowerCase().includes(busquedaVoluntario.toLowerCase());
-
-      const coincideProyecto =
-        proyectoFiltro === 'TODOS' ||
-        v.proyectoReciente.toLowerCase().includes(
-          (proyectos.find((p) => String(p.id) === proyectoFiltro)?.nombre || '').toLowerCase(),
-        );
-
-      return coincideBusqueda && coincideProyecto;
-    });
-  }, [voluntarios, busquedaVoluntario, proyectoFiltro, proyectos]);
+    setCargandoCertificado(true);
+    semaforosService.generarPlantillaCertificado(idSeleccionado, semestre, proyectoSeleccionado).then(
+      (data) => { if (vigente) setCertificadoOficial(data); },
+      (error: Error) => { if (vigente) setNotificacion({ tipo: 'error', mensaje: error.message }); },
+    ).finally(() => { if (vigente) setCargandoCertificado(false); });
+    return () => { vigente = false; };
+  }, [idSeleccionado, semestre, proyectoSeleccionado]);
 
   // Copiar plantilla textual al portapapeles
   const handleCopiarPlantilla = async () => {
@@ -185,50 +117,14 @@ export const P21FeedbackCertificados: React.FC = () => {
     window.print();
   };
 
-  // Descargar archivo plano con la plantilla
-  const handleDescargarTxt = () => {
+  async function handleDescargarWord() {
     if (!certificadoOficial) return;
-    const blob = new Blob([certificadoOficial.textoPreformateadoCopiar], {
-      type: 'text/plain;charset=utf-8',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Certificado_UCB_${certificadoOficial.nombreCompleto.replace(/\s+/g, '_')}_${semestre.replace('/', '-')}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  // Guardar evaluación / feedback de institución receptora
-  const handleGuardarFeedback = async () => {
-    if (
-      !feedback.bloque4ObservacionesSugerenciasLibres ||
-      feedback.bloque4ObservacionesSugerenciasLibres.trim() === ''
-    ) {
-      setNotificacion({
-        tipo: 'warning',
-        mensaje: 'El Bloque 4 libre de observaciones y sugerencias es obligatorio según directriz de Pastoral.',
-      });
-      return;
-    }
-
-    setGuardandoFeedback(true);
     try {
-      await semaforosService.guardarFeedbackProyecto(feedback);
-      setNotificacion({
-        tipo: 'success',
-        mensaje: 'Evaluación y feedback semestral de la institución guardados exitosamente.',
-      });
-      setTimeout(() => setNotificacion(null), 5000);
-    } catch (e: any) {
-      setNotificacion({
-        tipo: 'error',
-        mensaje: e.message || 'Error al guardar el feedback del proyecto.',
-      });
-    } finally {
-      setGuardandoFeedback(false);
+      await cierre.descargarWord(certificadoOficial.usuarioId, semestre, proyectoSeleccionado);
+    } catch (error) {
+      setNotificacion({ tipo: 'error', mensaje: error instanceof Error ? error.message : 'No se pudo descargar el Word.' });
     }
-  };
+  }
 
   return (
     <div className="space-y-6">
@@ -248,7 +144,7 @@ export const P21FeedbackCertificados: React.FC = () => {
             Centro de Certificados y Cierre Semestral
           </h1>
           <p className="text-sm text-cato-muted mt-0.5">
-            Genera e imprime los diplomas oficiales universitarios en PDF, fiscaliza los certificados emitidos por fundaciones y supervisa las evaluaciones de los proyectos.
+            Genera e imprime los diplomas oficiales universitarios en PDF, fiscaliza los certificados emitidos por fundaciones y entrega los certificados firmados.
           </p>
         </div>
 
@@ -263,22 +159,6 @@ export const P21FeedbackCertificados: React.FC = () => {
 
       {/* 2. Barra de Filtros y Selección Rápida */}
       <div className="bg-white rounded-2xl border border-cato-border p-4 shadow-card grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {/* Selector de Gestión */}
-        <div>
-          <label className="block text-[11px] font-bold uppercase text-cato-muted mb-1">
-            Gestión / Semestre
-          </label>
-          <select
-            value={semestre}
-            onChange={(e) => setSemestre(e.target.value)}
-            className="w-full text-xs font-semibold border border-cato-border rounded-xl px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-cato-navy/20"
-          >
-            <option value="2/2026">Gestión 2/2026</option>
-            <option value="1/2026">Gestión 1/2026</option>
-            <option value="2/2025">Gestión 2/2025</option>
-          </select>
-        </div>
-
         {/* Selector de Proyecto */}
         <div>
           <label className="block text-[11px] font-bold uppercase text-cato-muted mb-1">
@@ -349,15 +229,15 @@ export const P21FeedbackCertificados: React.FC = () => {
         </button>
 
         <button
-          onClick={() => setActiveTab('feedback')}
+          onClick={() => setActiveTab('solicitudes')}
           className={`pb-3 px-4 text-sm font-bold flex items-center gap-2 border-b-2 transition-all ${
-            activeTab === 'feedback'
+            activeTab === 'solicitudes'
               ? 'border-cato-gold text-cato-navy'
               : 'border-transparent text-cato-muted hover:text-cato-navy'
           }`}
         >
           <FileText className="w-4 h-4 text-emerald-600" />
-          <span>Feedback y Cierre Institucional</span>
+          <span>Solicitudes</span>
         </button>
       </div>
 
@@ -404,12 +284,12 @@ export const P21FeedbackCertificados: React.FC = () => {
                 </div>
               ) : (
                 voluntariosFiltrados.map((v) => {
-                  const isSelected = voluntarioSeleccionadoId === v.id;
+                  const isSelected = Boolean(seleccionado && clave(seleccionado) === clave(v));
                   return (
                     <button
-                      key={v.id}
+                      key={clave(v)}
                       type="button"
-                      onClick={() => setVoluntarioSeleccionadoId(v.id)}
+                      onClick={() => setSeleccion(clave(v))}
                       className={`w-full text-left p-3 rounded-xl border transition-all flex items-start justify-between gap-2 ${
                         isSelected
                           ? 'bg-amber-50/80 border-cato-gold shadow-xs'
@@ -424,15 +304,15 @@ export const P21FeedbackCertificados: React.FC = () => {
                           CI: <strong>{v.ci}</strong> · {v.carrera}
                         </p>
                         <p className="text-[10px] text-cato-slate truncate max-w-[200px]">
-                          {v.proyectoReciente}
+                          {v.proyectoReceptor}
                         </p>
                       </div>
 
                       <div className="text-right shrink-0">
                         <span className="text-[11px] font-black text-cato-navy bg-white border border-cato-border px-2 py-0.5 rounded-md inline-block">
-                          {v.horasTotalesHistoricas} hrs
+                          {v.horasCumplidas} hrs
                         </span>
-                        {v.nivelCalculado === 'SUPER_PRO' && (
+                        {v.horasCumplidas >= 60 && (
                           <span className="block text-[9px] font-extrabold text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded mt-1">
                             SUPER PRO
                           </span>
@@ -469,10 +349,10 @@ export const P21FeedbackCertificados: React.FC = () => {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={handleDescargarTxt}
+                  onClick={handleDescargarWord}
                   leftIcon={<Download className="w-4 h-4" />}
                 >
-                  Descargar TXT
+                  Descargar Word (.docx)
                 </Button>
 
                 <Button
@@ -531,7 +411,7 @@ export const P21FeedbackCertificados: React.FC = () => {
                   </p>
                   <div className="w-20 h-0.5 bg-cato-gold mx-auto my-2" />
                   <h2 className="text-xl sm:text-2xl font-serif font-black text-cato-navy tracking-tight pt-1">
-                    CERTIFICADO DE CULMINACIÓN DE VOLUNTARIADO SOCIAL
+                    CERTIFICADO DE CULMINACIÓN DE VOLUNTARIADO
                   </h2>
                 </div>
 
@@ -548,7 +428,7 @@ export const P21FeedbackCertificados: React.FC = () => {
 
                   <p className="pt-2 text-xs text-slate-700 leading-normal text-justify sm:text-center">
                     Por haber culminado con madurez humana, compromiso ético y vocación solidaria el
-                    programa de voluntariado universitario <strong className="text-cato-navy">"Catovoluntarios"</strong>{' '}
+                    Programa de Voluntariado <strong className="text-cato-navy">"Catovoluntarios"</strong>{' '}
                     durante el Semestre <strong className="text-cato-navy">{semestre}</strong>, prestando sus servicios
                     en el Proyecto Receptor:
                   </p>
@@ -585,7 +465,7 @@ export const P21FeedbackCertificados: React.FC = () => {
 
                   <div className="space-y-1">
                     <div className="w-36 h-0.5 bg-slate-400 mx-auto" />
-                    <p className="text-[11px] font-black text-cato-navy">Coordinación General</p>
+                    <p className="text-[11px] font-black text-cato-navy">Director de Pastoral de Sede La Paz UCB</p>
                     <p className="text-[10px] text-cato-muted">Programa Catovoluntarios</p>
                     <p className="text-[9px] text-slate-400">Regional La Paz, {certificadoOficial.fechaEmision}</p>
                   </div>
@@ -682,201 +562,7 @@ export const P21FeedbackCertificados: React.FC = () => {
       )}
 
       {/* ==================================================================== */}
-      {/* PESTAÑA 3: FEEDBACK Y CIERRE INSTITUCIONAL (Bloques 1 al 4) */}
-      {/* ==================================================================== */}
-      {activeTab === 'feedback' && (
-        <div className="bg-white rounded-2xl border border-cato-border shadow-card p-6 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-cato-border pb-4">
-            <div>
-              <h3 className="font-extrabold text-base text-cato-navy flex items-center gap-2">
-                <FileText className="w-5 h-5 text-emerald-600" />
-                Evaluación y Feedback Semestral de Proyectos Receptores
-              </h3>
-              <p className="text-xs text-cato-muted mt-0.5">
-                Cuestionario institucional estructurado por bloques para medir el impacto y la continuidad del convenio pastoral.
-              </p>
-            </div>
-
-            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>Bloque 4 Libre Obligatorio</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Bloque Cuantitativo */}
-            <div className="space-y-4 bg-slate-50/70 border border-cato-border rounded-xl p-4">
-              <h4 className="font-bold text-xs uppercase tracking-wider text-cato-navy">
-                Métricas Cuantitativas del Centro
-              </h4>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-bold text-cato-muted mb-1">
-                    Voluntarios Recibidos
-                  </label>
-                  <input
-                    type="number"
-                    value={feedback.voluntariosRecibidos}
-                    onChange={(e) =>
-                      setFeedback({ ...feedback, voluntariosRecibidos: Number(e.target.value) })
-                    }
-                    className="w-full text-xs font-bold border border-cato-border rounded-lg px-3 py-1.5 bg-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold text-cato-muted mb-1">
-                    Voluntarios Culminados
-                  </label>
-                  <input
-                    type="number"
-                    value={feedback.voluntariosCulminados}
-                    onChange={(e) =>
-                      setFeedback({ ...feedback, voluntariosCulminados: Number(e.target.value) })
-                    }
-                    className="w-full text-xs font-bold border border-cato-border rounded-lg px-3 py-1.5 bg-white"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-cato-muted mb-1">
-                  Calificación al Desempeño del Grupo (1 a 5)
-                </label>
-                <div className="flex gap-2">
-                  {[1, 2, 3, 4, 5].map((estrella) => (
-                    <button
-                      key={estrella}
-                      type="button"
-                      onClick={() => setFeedback({ ...feedback, calificacionGrupo: estrella })}
-                      className={`p-2 rounded-lg border flex items-center justify-center transition-all ${
-                        feedback.calificacionGrupo >= estrella
-                          ? 'bg-amber-100 border-amber-300 text-amber-600'
-                          : 'bg-white border-slate-200 text-slate-300'
-                      }`}
-                    >
-                      <Star className="w-5 h-5 fill-current" />
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-cato-muted mb-1">
-                  Calificación al Acompañamiento del Catolíder (1 a 5)
-                </label>
-                <div className="flex gap-2">
-                  {[1, 2, 3, 4, 5].map((estrella) => (
-                    <button
-                      key={estrella}
-                      type="button"
-                      onClick={() => setFeedback({ ...feedback, calificacionCatolider: estrella })}
-                      className={`p-2 rounded-lg border flex items-center justify-center transition-all ${
-                        feedback.calificacionCatolider >= estrella
-                          ? 'bg-amber-100 border-amber-300 text-amber-600'
-                          : 'bg-white border-slate-200 text-slate-300'
-                      }`}
-                    >
-                      <Star className="w-5 h-5 fill-current" />
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 pt-2">
-                <input
-                  type="checkbox"
-                  id="continuidad"
-                  checked={feedback.solicitaContinuidadConvenio}
-                  onChange={(e) =>
-                    setFeedback({ ...feedback, solicitaContinuidadConvenio: e.target.checked })
-                  }
-                  className="rounded text-cato-navy focus:ring-cato-navy"
-                />
-                <label htmlFor="continuidad" className="text-xs font-bold text-cato-navy cursor-pointer">
-                  La institución solicita renovar el convenio para el próximo semestre
-                </label>
-              </div>
-            </div>
-
-            {/* Bloque 4 Libre Obligatorio */}
-            <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-extrabold text-cato-navy mb-1 flex items-center gap-1.5">
-                  <Star className="w-3.5 h-3.5 text-cato-gold fill-cato-gold" />
-                  Bloque 4: Observaciones, Sugerencias e Impacto Social (Obligatorio)
-                </label>
-                <p className="text-[11px] text-cato-muted mb-2">
-                  Este espacio de redacción libre sustituye formalmente los informes físicos extensos exigidos anteriormente.
-                </p>
-                <textarea
-                  rows={6}
-                  value={feedback.bloque4ObservacionesSugerenciasLibres}
-                  onChange={(e) =>
-                    setFeedback({
-                      ...feedback,
-                      bloque4ObservacionesSugerenciasLibres: e.target.value,
-                    })
-                  }
-                  placeholder="Describe la vivencia con los voluntarios, anécdotas, sugerencias para la Pastoral y necesidades identificadas en la población beneficiaria..."
-                  className="w-full text-xs p-3 border border-cato-border rounded-xl focus:outline-none focus:ring-2 focus:ring-cato-navy/20 bg-slate-50"
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-bold text-cato-muted mb-1">
-                    Responsable de la Institución
-                  </label>
-                  <input
-                    type="text"
-                    value={feedback.nombreResponsableLlenado}
-                    onChange={(e) =>
-                      setFeedback({ ...feedback, nombreResponsableLlenado: e.target.value })
-                    }
-                    placeholder="Nombre completo"
-                    className="w-full text-xs border border-cato-border rounded-lg px-3 py-1.5"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold text-cato-muted mb-1">
-                    Cargo
-                  </label>
-                  <input
-                    type="text"
-                    value={feedback.cargoResponsable || ''}
-                    onChange={(e) =>
-                      setFeedback({ ...feedback, cargoResponsable: e.target.value })
-                    }
-                    placeholder="Ej: Directora General"
-                    className="w-full text-xs border border-cato-border rounded-lg px-3 py-1.5"
-                  />
-                </div>
-              </div>
-
-              <div className="text-right pt-2">
-                <Button
-                  variant="cta"
-                  onClick={handleGuardarFeedback}
-                  disabled={guardandoFeedback}
-                  leftIcon={
-                    guardandoFeedback ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Send className="w-4 h-4" />
-                    )
-                  }
-                >
-                  {guardandoFeedback ? 'Guardando en BD...' : 'Guardar Feedback del Proyecto'}
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {activeTab === 'solicitudes' && <BandejaSolicitudesCertificados key={semestre} semestre={semestre} />}
     </div>
   );
 };

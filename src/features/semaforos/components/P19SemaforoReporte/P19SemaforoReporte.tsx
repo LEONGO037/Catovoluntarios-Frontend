@@ -3,7 +3,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   Activity,
   Save,
-  Send,
   Users,
   AlertTriangle,
   CheckCircle2,
@@ -14,6 +13,7 @@ import {
 import { useActiveSemester } from '../../../../components/layout/active-semester';
 import { useAuth } from '../../../auth/hooks/useAuth';
 import { semaforosService } from '../../services/semaforos.service';
+import { cierre } from '../../services/cierre-semestral.service';
 import { dashboardService } from '../../../../services/dashboard.service';
 import type {
   VoluntarioSemaforo,
@@ -26,7 +26,12 @@ export const P19SemaforoReporte: React.FC = () => {
   const anioActivo = parseInt(semestreActivo.split('/')[1] || '2026', 10);
   const [proyectoId, setProyectoId] = useState<number>(user?.proyectoAsignadoId || 4);
   const [listaProyectos, setListaProyectos] = useState<{ id: number; nombre: string }[]>([]);
-  const [mesSeleccionado, setMesSeleccionado] = useState<string>('Septiembre');
+  const meses = semestreActivo.startsWith('1/')
+    ? ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio']
+    : ['Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const [mesElegido, setMesSeleccionado] = useState('');
+  const mesSeleccionado = meses.includes(mesElegido) ? mesElegido : meses[0];
+  const [guardando, setGuardando] = useState(false);
   const [voluntarios, setVoluntarios] = useState<VoluntarioSemaforo[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [notificacion, setNotificacion] = useState<{
@@ -58,19 +63,22 @@ export const P19SemaforoReporte: React.FC = () => {
   // Cargar datos
   const cargarDatos = useCallback(async () => {
     setIsLoading(true);
+    setVoluntarios([]);
     try {
       const data = await semaforosService.obtenerReportesProyecto(
         proyectoId,
         mesSeleccionado,
         anioActivo,
+        semestreActivo,
       );
       setVoluntarios(data.voluntarios);
+      setEnviado(data.voluntarios.length > 0 && data.voluntarios.every((v) => v.reportado));
     } catch (error) {
       console.error('Error cargando reportes:', error);
     } finally {
       setIsLoading(false);
     }
-  }, [proyectoId, mesSeleccionado, anioActivo]);
+  }, [proyectoId, mesSeleccionado, anioActivo, semestreActivo]);
 
   useEffect(() => {
     void cargarDatos();
@@ -115,74 +123,30 @@ export const P19SemaforoReporte: React.FC = () => {
     );
   };
 
-  // Guardar borrador
-  const handleGuardarBorrador = async () => {
-    try {
-      for (const v of voluntarios) {
-        if (v.observacionesDesempeno.trim()) {
-          await semaforosService.guardarReporteSemaforo({
-            idAsignacion: v.idAsignacion,
-            mes: mesSeleccionado,
-            anio: anioActivo,
-            colorSemaforo: v.colorSemaforo,
-            observacionesDesempeno: v.observacionesDesempeno,
-            notificarAbandono: v.notificarAbandono,
-          });
-        }
-      }
-      setNotificacion({
-        tipo: 'success',
-        mensaje: 'Borrador guardado correctamente en la base de datos.',
-      });
-      setTimeout(() => setNotificacion(null), 4000);
-    } catch (e: any) {
-      setNotificacion({
-        tipo: 'error',
-        mensaje: e.message || 'Error al guardar el borrador.',
-      });
-    }
-  };
-
-  // Enviar reporte final a Pastoral
-  const handleEnviarReporte = async () => {
-    // Validar que todas las filas tengan justificación
-    const sinJustificacion = voluntarios.filter(
-      (v) => !v.observacionesDesempeno || v.observacionesDesempeno.trim() === '',
-    );
-
-    if (sinJustificacion.length > 0) {
-      setNotificacion({
-        tipo: 'warning',
-        mensaje: `Pastoral exige justificación obligatoria para cada voluntario. Faltan ${sinJustificacion.length} observaciones por redactar.`,
-      });
+  async function guardarPlanilla() {
+    const pendientes = voluntarios.filter((v) => !v.observacionesDesempeno.trim()).length;
+    if (pendientes) {
+      setNotificacion({ tipo: 'warning', mensaje: 'Quedan ' + pendientes + ' voluntarios sin justificación.' });
       return;
     }
-
+    setGuardando(true);
     try {
-      for (const v of voluntarios) {
-        await semaforosService.guardarReporteSemaforo({
-          idAsignacion: v.idAsignacion,
-          mes: mesSeleccionado,
-          anio: anioActivo,
-          colorSemaforo: v.colorSemaforo,
-          observacionesDesempeno: v.observacionesDesempeno,
-          notificarAbandono: v.notificarAbandono,
-        });
-      }
+      await cierre.guardarPlanilla(proyectoId, semestreActivo, voluntarios.map((v) => ({
+        idAsignacion: v.idAsignacion,
+        mes: mesSeleccionado,
+        anio: anioActivo,
+        colorSemaforo: v.colorSemaforo,
+        observacionesDesempeno: v.observacionesDesempeno.trim(),
+        notificarAbandono: v.notificarAbandono,
+      })));
       setEnviado(true);
-      setNotificacion({
-        tipo: 'success',
-        mensaje:
-          '¡Reporte mensual consolidado y transmitido con éxito a Pastoral Universitaria UCB!',
-      });
-      setTimeout(() => setNotificacion(null), 5000);
-    } catch (e: any) {
-      setNotificacion({
-        tipo: 'error',
-        mensaje: e.message || 'Ocurrió un error al enviar el reporte.',
-      });
+      setNotificacion({ tipo: 'success', mensaje: 'Planilla mensual guardada.' });
+    } catch (error) {
+      setNotificacion({ tipo: 'error', mensaje: error instanceof Error ? error.message : 'No se pudo guardar la planilla.' });
+    } finally {
+      setGuardando(false);
     }
-  };
+  }
 
   // Métricas calculadas
   const total = voluntarios.length;
@@ -212,20 +176,13 @@ export const P19SemaforoReporte: React.FC = () => {
 
         <div className="flex items-center gap-2.5">
           <button
-            onClick={handleGuardarBorrador}
-            className="btn-secondary text-xs flex items-center gap-1.5"
-            type="button"
-          >
-            <Save className="w-4 h-4 text-slate-500" />
-            Guardar Borrador
-          </button>
-          <button
-            onClick={handleEnviarReporte}
+            onClick={() => void guardarPlanilla()}
+            disabled={isLoading || guardando || !voluntarios.length}
             className="btn-cta text-xs flex items-center gap-1.5 shadow-sm"
             type="button"
           >
-            <Send className="w-4 h-4" />
-            Enviar Reporte a Pastoral UCB
+            <Save className="w-4 h-4" />
+            {guardando ? 'Guardando…' : 'Guardar'}
           </button>
         </div>
       </div>
@@ -280,10 +237,7 @@ export const P19SemaforoReporte: React.FC = () => {
             onChange={(e) => setMesSeleccionado(e.target.value)}
             className="w-full text-xs font-medium border border-cato-border rounded-lg p-2 bg-white focus:border-cato-navy"
           >
-            <option value="Septiembre">Mes 1 — Septiembre 2026 (En curso)</option>
-            <option value="Octubre">Mes 2 — Octubre 2026</option>
-            <option value="Noviembre">Mes 3 — Noviembre 2026</option>
-            <option value="Diciembre">Mes 4 — Diciembre 2026 (Cierre)</option>
+            {meses.map((mes) => <option key={mes}>{mes}</option>)}
           </select>
         </div>
 
@@ -314,7 +268,7 @@ export const P19SemaforoReporte: React.FC = () => {
                   enviado ? 'bg-emerald-500' : 'bg-amber-500'
                 }`}
               ></span>
-              {enviado ? 'Enviado a Pastoral' : 'Borrador en Edición'}
+              {enviado ? 'Guardado' : 'En edición'}
             </span>
             <span className="text-[10px] text-slate-500 font-mono">
               Límite: 30/{mesSeleccionado.slice(0, 3)}
@@ -595,7 +549,7 @@ export const P19SemaforoReporte: React.FC = () => {
         <div className="p-4 bg-slate-50 border-t border-cato-border flex flex-col sm:flex-row items-center justify-between text-xs text-cato-muted gap-2">
           <div>
             Mostrando <strong>{voluntarios.length} voluntarios</strong> registrados para el periodo{' '}
-            <strong>{mesSeleccionado} 2026</strong>.
+            <strong>{mesSeleccionado} {anioActivo}</strong>.
           </div>
           <div className="flex items-center gap-2">
             <span className="font-semibold text-cato-navy">

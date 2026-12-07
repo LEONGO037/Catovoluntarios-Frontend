@@ -8,6 +8,7 @@ import type {
   ColorSemaforo,
   VoluntarioBaseMadre,
   CertificadoFundacionItem,
+  CertificadoLote,
 } from '../types/semaforo.types';
 
 export interface GuardarReporteDTO {
@@ -33,9 +34,10 @@ class SemaforosService {
     proyectoId: number = 1,
     mes: string = 'Septiembre',
     anio: number = 2026,
+    semestre?: string,
   ): Promise<ReporteProyectoResponse> {
     return await apiClient.get<ReporteProyectoResponse>(
-      `/semaforos/proyecto/${proyectoId}?mes=${encodeURIComponent(mes)}&anio=${anio}`,
+      `/semaforos/proyecto/${proyectoId}?mes=${encodeURIComponent(mes)}&anio=${anio}` + (semestre ? '&semestre=' + encodeURIComponent(semestre) : ''),
     );
   }
 
@@ -88,21 +90,22 @@ class SemaforosService {
   async generarPlantillaCertificado(
     usuarioId: number = 1,
     semestre: string = '2/2026',
+    proyectoId?: number,
   ): Promise<PlantillaCertificado> {
     return await apiClient.get<PlantillaCertificado>(
-      `/certificados/plantilla-datos/${usuarioId}?semestre=${encodeURIComponent(semestre)}`,
+      `/certificados/plantilla-datos/${usuarioId}?semestre=${encodeURIComponent(semestre)}` + (proyectoId ? '&proyectoId=' + proyectoId : ''),
     );
   }
 
   async obtenerCertificadosLote(
     proyectoId?: number,
     semestre: string = '2/2026',
-  ): Promise<any[]> {
+  ): Promise<CertificadoLote[]> {
     const qs = new URLSearchParams();
     if (proyectoId) qs.append('proyectoId', String(proyectoId));
     if (semestre) qs.append('semestre', semestre);
     const query = qs.toString() ? `?${qs.toString()}` : '';
-    return await apiClient.get<any[]>(`/certificados/lote${query}`);
+    return await apiClient.get<CertificadoLote[]>(`/certificados/lote${query}`);
   }
 
   // ==========================================
