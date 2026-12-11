@@ -134,7 +134,7 @@ export const PostulacionWizard: React.FC<PostulacionWizardProps> = ({
           <span className="inline-block text-xs font-bold text-cato-gold bg-cato-navy px-3 py-1 rounded-full uppercase tracking-wider">
             Pastoral Universitaria UCB
           </span>
-          <h1 className="text-2xl font-extrabold text-cato-navy">
+          <h1 className="page-title">
             Se cerraron las postulaciones por este periodo
           </h1>
           <p className="text-sm text-cato-slate max-w-lg mx-auto leading-relaxed">
@@ -199,7 +199,7 @@ export const PostulacionWizard: React.FC<PostulacionWizardProps> = ({
         <span className="text-xs font-bold text-cato-gold bg-cato-navy px-3 py-1 rounded-full uppercase tracking-wider">
           Convocatoria Gestión {gestionConvocatoria}
         </span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-cato-navy mt-2 tracking-tight">
+        <h1 className="page-title mt-2">
           Formulario Oficial de Postulación
         </h1>
         <p className="text-xs sm:text-sm text-cato-muted mt-1">

@@ -15,13 +15,13 @@ const PASOS = [
 export const WizardStepper: React.FC<WizardStepperProps> = ({ pasoActual }) => {
   return (
     <div className="w-full py-4 mb-6">
-      <div className="grid grid-cols-4 gap-2 relative">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-2 gap-y-4 relative">
         {PASOS.map((paso) => {
           const completado = pasoActual > paso.numero;
           const activo = pasoActual === paso.numero;
 
           return (
-            <div key={paso.numero} className="flex flex-col items-center text-center">
+            <div aria-current={activo ? "step" : undefined} key={paso.numero} className="flex flex-col items-center text-center">
               <div
                 className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-200 ${
                   completado
@@ -40,7 +40,7 @@ export const WizardStepper: React.FC<WizardStepperProps> = ({ pasoActual }) => {
               >
                 {paso.titulo}
               </span>
-              <span className="hidden md:block text-[10px] text-slate-400 mt-0.5">
+              <span className="hidden md:block text-xs text-slate-400 mt-0.5">
                 {paso.subtitulo}
               </span>
             </div>

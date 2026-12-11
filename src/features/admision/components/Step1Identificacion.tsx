@@ -64,7 +64,7 @@ export const Step1Identificacion: React.FC<Step1Props> = ({
             </select>
           </div>
           {esRolNoEstudiantil && (
-            <p className="text-[11px] text-blue-700 mt-1 flex items-center gap-1 font-medium">
+            <p className="text-xs text-blue-700 mt-1 flex items-center gap-1 font-medium">
               <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 inline" />
               Al postular como familiar o externo, no requieres especificar carrera ni unidad de trabajo.
             </p>
@@ -197,7 +197,7 @@ export const Step1Identificacion: React.FC<Step1Props> = ({
             required
           />
           {formData.edad < 18 && (
-            <p className="text-[11px] text-amber-800 mt-1">
+            <p className="text-xs text-amber-800 mt-1">
               Nota: Al ser menor de 18 años, se solicitará la confirmación de autorización de tus padres.
             </p>
           )}
@@ -237,7 +237,7 @@ export const Step1Identificacion: React.FC<Step1Props> = ({
             />
           </div>
           {tocadoCelular && !celularValido && formData.celular && (
-            <p className="text-[11px] text-red-600 mt-1">
+            <p className="text-xs text-red-600 mt-1">
               Ingresa un número de celular válido (entre 7 y 15 dígitos).
             </p>
           )}
@@ -263,7 +263,7 @@ export const Step1Identificacion: React.FC<Step1Props> = ({
             required
           />
           {tocadoEmail && !emailValido && formData.correoElectronico && (
-            <p className="text-[11px] text-red-600 mt-1 font-medium">
+            <p className="text-xs text-red-600 mt-1 font-medium">
               Por favor, ingresa una dirección con formato de correo completo (ej. usuario@dominio.com).
             </p>
           )}
@@ -335,7 +335,7 @@ export const Step1Identificacion: React.FC<Step1Props> = ({
           {(formData.zonaResidencia === 'Otro (Especificar)' ||
             formData.zonaResidencia.startsWith('Otro:')) && (
             <div className="mt-2 animate-in fade-in duration-150">
-              <label className="block text-[11px] font-semibold text-slate-600 uppercase mb-1">
+              <label className="block text-xs font-semibold text-slate-600 uppercase mb-1">
                 Especifica tu zona, barrio o municipio: *
               </label>
               <input

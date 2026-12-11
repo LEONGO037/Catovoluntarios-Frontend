@@ -68,7 +68,7 @@ export const ModalExitoPostulacion: React.FC<ModalExitoProps> = ({
               )}
             </button>
           </div>
-          <p className="text-[11px] text-slate-400 mt-2">
+          <p className="text-xs text-slate-400 mt-2">
             Conserva este código para el seguimiento de tu postulación y entrevista presencial.
           </p>
         </div>
