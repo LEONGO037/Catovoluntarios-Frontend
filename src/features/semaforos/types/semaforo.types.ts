@@ -96,6 +96,7 @@ export interface VoluntarioRanking {
   score: number;
   merito: string;
   aprobadoRetiro: boolean;
+  historial: { mes: string; anio: number; color: string; justificacion: string }[];
   premios?: string[];
 }
 
@@ -170,4 +171,14 @@ export interface CertificadoFundacionItem {
     id: number;
     nombreProyecto: string;
   };
+}
+
+export interface CertificadoLote {
+  idUsuario: number;
+  proyectoId: number;
+  nombreCompleto: string;
+  ci: string;
+  carrera: string;
+  proyectoReceptor: string;
+  horasCumplidas: number;
 }

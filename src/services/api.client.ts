@@ -28,7 +28,7 @@ function getHeaders(body?: unknown, extraHeaders?: HeadersInit, omitAuth = false
   return headers;
 }
 
-async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+async function requestResponse(endpoint: string, options: RequestInit = {}): Promise<Response> {
   const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
   const esPostulacionPublica = endpoint === '/postulaciones' && options.method === 'POST';
   const response = await fetch(url, {
@@ -56,6 +56,11 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     throw new Error(errorMsg);
   }
 
+  return response;
+}
+
+async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const response = await requestResponse(endpoint, options);
   const text = await response.text();
   return (text ? JSON.parse(text) : {}) as T;
 }
@@ -68,6 +73,7 @@ export interface ApiClientFn {
   put<T>(endpoint: string, body?: unknown, options?: RequestInit): Promise<T>;
   delete<T>(endpoint: string, options?: RequestInit): Promise<T>;
   upload<T>(endpoint: string, formData: FormData, options?: RequestInit): Promise<T>;
+  getBlob(endpoint: string): Promise<Blob>;
   baseUrl: string;
 }
 
@@ -78,6 +84,9 @@ export const apiClient: ApiClientFn = Object.assign(
   },
   {
     baseUrl: API_BASE_URL,
+    async getBlob(endpoint: string) {
+      return (await requestResponse(endpoint)).blob();
+    },
     get<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
       return request<T>(endpoint, { ...options, method: 'GET' });
     },

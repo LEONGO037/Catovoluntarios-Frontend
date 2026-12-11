@@ -7,7 +7,8 @@ import { CambiarPasswordInicialPage } from './features/auth/components/CambiarPa
 import { PerfilPage } from './features/auth/components/PerfilPage';
 import { DashboardPastoral } from './features/dashboard/components/DashboardPastoral';
 import { AppShell } from './components/layout/AppShell';
-import { TeammateModulePlaceholder } from './components/layout/TeammateModulePlaceholder';
+import { MisCertificadosPage } from './features/semaforos/components/MisCertificadosPage';
+import { AdminInformesProyectosPage, ReceptorInformePage } from './features/semaforos/components/InformesProyectoPage';
 
 // M03: Entrevistas y Psicología — Marvin Larry Mollo Ramirez
 import { RutaPorRol } from './features/entrevistas/components/RutaPorRol';
@@ -276,19 +277,9 @@ export function App() {
             path="/mis-certificados"
             element={
               <RutaPorRol roles={['VOLUNTARIO', 'CATOLIDER']}>
-                <TeammateModulePlaceholder
-                  screenId="M07 · Mis Certificados"
-                  title="Mis Certificados"
-                  responsible="Leandro Baldur Colque Palacios"
-                  description="Vista filtrable por gestión donde cada Catovoluntario y Catolíder consulta sus certificados oficiales UCB y de centro receptor, con solicitud directa a Pastoral."
-                  sprint="Reunión 3 — Ola 2 (M07)"
-                  requirements={[
-                    'Solicitar certificado oficial de Pastoral por gestión activa (POST /semaforos/mis-certificados/solicitar)',
-                    'Listar y descargar certificados oficiales UCB y de Fundación (GET /semaforos/mis-certificados)',
-                    'Disparar notificación a ADMIN_PASTORAL vía NotificacionesService.solicitudCertificadoCreada',
-                    'Reemplazar este placeholder en App.tsx por MisCertificadosPage',
-                  ]}
-                />
+                <AppShell>
+                  <MisCertificadosPage />
+                </AppShell>
               </RutaPorRol>
             }
           />
@@ -350,19 +341,9 @@ export function App() {
             path="/informes-proyectos"
             element={
               <RutaPorRol roles={['ADMIN_PASTORAL']}>
-                <TeammateModulePlaceholder
-                  screenId="M07 · Respuestas Proyectos"
-                  title="Respuestas de Proyectos Receptores"
-                  responsible="Leandro Baldur Colque Palacios"
-                  description="Pantalla dedicada para Administración Pastoral donde se visualizan todas las respuestas de los informes semestrales enviados por los Supervisores Externos."
-                  sprint="Reunión 3 — Ola 2 (M07)"
-                  requirements={[
-                    'Listar proyectos con estado de envío (Enviado / Pendiente) vía GET /semaforos/feedback-proyectos',
-                    'Mostrar indicador de continuidad del convenio (Sí / No), cupos y calificaciones',
-                    'Filtrar por gestión y estado de continuidad',
-                    'Reemplazar este placeholder en App.tsx por AdminInformesProyectosPage',
-                  ]}
-                />
+                <AppShell>
+                  <AdminInformesProyectosPage />
+                </AppShell>
               </RutaPorRol>
             }
           />
@@ -404,19 +385,9 @@ export function App() {
             path="/receptor-informe"
             element={
               <RutaPorRol roles={['ENCARGADO_RECEPTOR']}>
-                <TeammateModulePlaceholder
-                  screenId="M07 · Informe Receptor"
-                  title="Informe del Proyecto Receptor"
-                  responsible="Leandro Baldur Colque Palacios"
-                  description="Formulario semestral para el Encargado de Proyecto Receptor donde evalúa al grupo, al Catolíder e indica la continuidad del voluntariado."
-                  sprint="Reunión 3 — Ola 2 (M07)"
-                  requirements={[
-                    'Evaluar desempeño del grupo y del Catolíder del proyecto asignado',
-                    'Responder continuidad del voluntariado el próximo semestre (Sí / No) y cupos',
-                    'Disparar notificación a ADMIN_PASTORAL vía NotificacionesService.informeProyectoEnviado',
-                    'Reemplazar este placeholder en App.tsx por ReceptorInformePage',
-                  ]}
-                />
+                <AppShell>
+                  <ReceptorInformePage />
+                </AppShell>
               </RutaPorRol>
             }
           />
