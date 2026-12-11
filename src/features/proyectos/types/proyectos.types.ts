@@ -77,6 +77,15 @@ export type ActualizarInstitucionDto = Partial<CrearInstitucionDto> & {
   activo?: boolean;
 };
 
+export interface EncargadoExternoPayload {
+  nombres: string;
+  primerApellido: string;
+  segundoApellido?: string;
+  cargo: string;
+  telefono: string;
+  correo: string;
+}
+
 export interface CrearProyectoReceptorDto {
   institucion_id?: string;
   institucion?: CrearInstitucionDto;
@@ -97,6 +106,7 @@ export interface CrearProyectoReceptorDto {
   modalidadAsistencia?: ModalidadAsistencia;
   catolider_titular_id: string;
   catolider_aprendiz_id?: string | null;
+  encargadoExterno?: EncargadoExternoPayload;
 }
 
 export type ActualizarProyectoReceptorDto = Partial<CrearProyectoReceptorDto> & {

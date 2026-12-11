@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Building2, Clock, Layers, Plus, Trash2 } from 'lucide-react';
+import { Building2, Clock, Layers, Plus, Trash2, UserPlus } from 'lucide-react';
 import type {
   Institucion,
   ProyectoReceptor,
@@ -187,6 +187,12 @@ const ProjectFormContent: React.FC<ProjectFormContentProps> = ({
   const [modalidadAsistencia, setModalidadAsistencia] = useState<ModalidadAsistencia>(
     projectToEdit?.modalidadAsistencia ?? 'DIGITAL'
   );
+  const [extNombres, setExtNombres] = useState('');
+  const [extPrimerApellido, setExtPrimerApellido] = useState('');
+  const [extSegundoApellido, setExtSegundoApellido] = useState('');
+  const [extCargo, setExtCargo] = useState('');
+  const [extTelefono, setExtTelefono] = useState('');
+  const [extCorreo, setExtCorreo] = useState('');
   const [horariosDisponibles, setHorariosDisponibles] = useState<HorarioProyecto[]>(
     projectToEdit?.horariosDisponibles?.length
       ? projectToEdit.horariosDisponibles
@@ -330,6 +336,26 @@ const ProjectFormContent: React.FC<ProjectFormContentProps> = ({
       return;
     }
 
+    const registrarEncargado = !isEditing && modalidadAsistencia === 'DIGITAL';
+    if (registrarEncargado) {
+      if (!extNombres.trim() || !extPrimerApellido.trim()) {
+        setErrorMsg('Ingrese el nombre y primer apellido de la persona externa encargada.');
+        return;
+      }
+      if (!extCargo.trim()) {
+        setErrorMsg('Ingrese el cargo de la persona externa encargada.');
+        return;
+      }
+      if (!extTelefono.trim()) {
+        setErrorMsg('Ingrese el teléfono de la persona externa encargada.');
+        return;
+      }
+      if (!extCorreo.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(extCorreo.trim())) {
+        setErrorMsg('Ingrese un correo electrónico válido para la persona externa encargada.');
+        return;
+      }
+    }
+
     const institucionPayload = {
       nombre_institucion: instName,
       direccion_exacta: direccion.trim(),
@@ -370,6 +396,18 @@ const ProjectFormContent: React.FC<ProjectFormContentProps> = ({
       modalidadAsistencia,
       catolider_titular_id: titularId,
       catolider_aprendiz_id: aprendizId || null,
+      ...(registrarEncargado
+        ? {
+            encargadoExterno: {
+              nombres: extNombres.trim(),
+              primerApellido: extPrimerApellido.trim(),
+              ...(extSegundoApellido.trim() ? { segundoApellido: extSegundoApellido.trim() } : {}),
+              cargo: extCargo.trim(),
+              telefono: extTelefono.trim(),
+              correo: extCorreo.trim().toLowerCase(),
+            },
+          }
+        : {}),
     };
 
     setIsSaving(true);
@@ -650,6 +688,70 @@ const ProjectFormContent: React.FC<ProjectFormContentProps> = ({
               );
             })}
           </div>
+
+          {!isEditing && modalidadAsistencia === 'DIGITAL' && (
+            <div className="mt-4 p-4 rounded-xl border border-purple-200 bg-purple-50/60 space-y-3">
+              <div className="flex items-start gap-2 border-b border-purple-200/80 pb-2">
+                <UserPlus className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
+                <div>
+                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-purple-900">
+                    Registro de Persona Externa (Encargado del Proyecto)
+                  </h4>
+                  <p className="text-[11px] text-purple-800/85 mt-0.5">
+                    Al registrar el proyecto en modalidad virtual/digital, se creará automáticamente una cuenta de acceso para la persona externa y se le enviará un correo con sus credenciales temporales.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <Input
+                  label="Nombres *"
+                  value={extNombres}
+                  onChange={(e) => setExtNombres(e.target.value)}
+                  placeholder="Ej: María Elena"
+                  required
+                />
+                <Input
+                  label="Primer Apellido *"
+                  value={extPrimerApellido}
+                  onChange={(e) => setExtPrimerApellido(e.target.value)}
+                  placeholder="Ej: Morales"
+                  required
+                />
+                <Input
+                  label="Segundo Apellido"
+                  value={extSegundoApellido}
+                  onChange={(e) => setExtSegundoApellido(e.target.value)}
+                  placeholder="Opcional"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <Input
+                  label="Cargo *"
+                  value={extCargo}
+                  onChange={(e) => setExtCargo(e.target.value)}
+                  placeholder="Ej: Directora del Centro"
+                  required
+                />
+                <Input
+                  label="Teléfono *"
+                  value={extTelefono}
+                  onChange={(e) => setExtTelefono(e.target.value)}
+                  placeholder="Ej: 71523489"
+                  required
+                />
+                <Input
+                  label="Correo Electrónico *"
+                  type="email"
+                  value={extCorreo}
+                  onChange={(e) => setExtCorreo(e.target.value)}
+                  placeholder="encargado@institucion.org"
+                  required
+                />
+              </div>
+            </div>
+          )}
         </div>
 
         <div>
@@ -754,6 +856,70 @@ const ProjectFormContent: React.FC<ProjectFormContentProps> = ({
               );
             })}
           </div>
+
+          {!isEditing && modalidadAsistencia === 'DIGITAL' && (
+            <div className="mt-4 p-4 rounded-xl border border-purple-200 bg-purple-50/60 space-y-3">
+              <div className="flex items-start gap-2 border-b border-purple-200/80 pb-2">
+                <UserPlus className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
+                <div>
+                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-purple-900">
+                    Registro de Persona Externa (Encargado del Proyecto)
+                  </h4>
+                  <p className="text-[11px] text-purple-800/85 mt-0.5">
+                    Al registrar el proyecto en modalidad virtual/digital, se creará automáticamente una cuenta de acceso para la persona externa y se le enviará un correo con sus credenciales temporales.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <Input
+                  label="Nombres *"
+                  value={extNombres}
+                  onChange={(e) => setExtNombres(e.target.value)}
+                  placeholder="Ej: María Elena"
+                  required
+                />
+                <Input
+                  label="Primer Apellido *"
+                  value={extPrimerApellido}
+                  onChange={(e) => setExtPrimerApellido(e.target.value)}
+                  placeholder="Ej: Morales"
+                  required
+                />
+                <Input
+                  label="Segundo Apellido"
+                  value={extSegundoApellido}
+                  onChange={(e) => setExtSegundoApellido(e.target.value)}
+                  placeholder="Opcional"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <Input
+                  label="Cargo *"
+                  value={extCargo}
+                  onChange={(e) => setExtCargo(e.target.value)}
+                  placeholder="Ej: Directora del Centro"
+                  required
+                />
+                <Input
+                  label="Teléfono *"
+                  value={extTelefono}
+                  onChange={(e) => setExtTelefono(e.target.value)}
+                  placeholder="Ej: 71523489"
+                  required
+                />
+                <Input
+                  label="Correo Electrónico *"
+                  type="email"
+                  value={extCorreo}
+                  onChange={(e) => setExtCorreo(e.target.value)}
+                  placeholder="encargado@institucion.org"
+                  required
+                />
+              </div>
+            </div>
+          )}
         </div>
 
         <div>

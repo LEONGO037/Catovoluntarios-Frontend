@@ -1001,6 +1001,7 @@ class ProyectosService {
       modalidadAsistencia: data.modalidadAsistencia ?? 'DIGITAL',
       catolider_titular_id: toNullableNumber(data.catolider_titular_id),
       catolider_aprendiz_id: toNullableNumber(data.catolider_aprendiz_id),
+      ...(data.encargadoExterno ? { encargadoExterno: data.encargadoExterno } : {}),
     };
 
     if (institucionId) {
