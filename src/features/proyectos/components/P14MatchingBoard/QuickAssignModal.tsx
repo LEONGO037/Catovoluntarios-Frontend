@@ -139,7 +139,7 @@ const QuickAssignContent: React.FC<QuickAssignContentProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-cato-navy">{p.nombre_proyecto}</span>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                       isFull
                         ? 'bg-red-100 text-red-800'
                         : 'bg-emerald-100 text-emerald-800'
@@ -148,12 +148,12 @@ const QuickAssignContent: React.FC<QuickAssignContentProps> = ({
                     {count} / {p.cupo_maximo_voluntarios} cupos
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-cato-muted mt-1">
+                <div className="flex items-center justify-between text-xs text-cato-muted mt-1">
                   <span>{p.macrodistrito_zona}</span>
                   <span>Pasaje: {formatCurrency(p.monto_pasaje_fijo)}</span>
                 </div>
                 {matchesPop && (
-                  <div className="mt-1 text-[10px] font-bold text-emerald-700">
+                  <div className="mt-1 text-xs font-bold text-emerald-700">
                     Coincide con la población de interés del postulante
                   </div>
                 )}

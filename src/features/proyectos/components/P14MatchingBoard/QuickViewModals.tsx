@@ -105,7 +105,7 @@ const EntrevistaContent: React.FC<{
           <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
           <div>
             <p className="font-bold">Observado en Psicología</p>
-            <p className="text-[11px] text-amber-800 mt-0.5">
+            <p className="text-xs text-amber-800 mt-0.5">
               {resumen?.observacionPsicologia ||
                 'Este postulante cuenta con observación psicológica vigente. Revisar recomendaciones antes de asignar sede.'}
             </p>
@@ -126,7 +126,7 @@ const EntrevistaContent: React.FC<{
         <div className="space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3 rounded-lg bg-cato-canvas border border-cato-border">
-              <div className="text-[10px] font-bold uppercase text-cato-muted flex items-center gap-1">
+              <div className="text-xs font-bold uppercase text-cato-muted flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5 text-cato-gold-dark" />
                 Proyecto Receptor Sugerido
               </div>
@@ -134,7 +134,7 @@ const EntrevistaContent: React.FC<{
             </div>
 
             <div className="p-3 rounded-lg bg-cato-canvas border border-cato-border">
-              <div className="text-[10px] font-bold uppercase text-cato-muted flex items-center gap-1">
+              <div className="text-xs font-bold uppercase text-cato-muted flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                 Dictamen de Entrevista
               </div>
@@ -142,7 +142,7 @@ const EntrevistaContent: React.FC<{
                 {dictamen.replace(/_/g, ' ')}
               </p>
               {detalle?.cita?.catoliderNombre && (
-                <p className="text-[11px] text-cato-muted mt-0.5">
+                <p className="text-xs text-cato-muted mt-0.5">
                   Entrevistador: {detalle.cita.catoliderNombre}
                 </p>
               )}
@@ -151,7 +151,7 @@ const EntrevistaContent: React.FC<{
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="p-3 rounded-lg bg-white border border-cato-border">
-              <span className="text-[10px] font-bold uppercase text-cato-muted">
+              <span className="text-xs font-bold uppercase text-cato-muted">
                 Población de interés
               </span>
               <p className="font-semibold text-cato-text mt-1">
@@ -161,7 +161,7 @@ const EntrevistaContent: React.FC<{
               </p>
             </div>
             <div className="p-3 rounded-lg bg-white border border-cato-border">
-              <span className="text-[10px] font-bold uppercase text-cato-muted">
+              <span className="text-xs font-bold uppercase text-cato-muted">
                 Tiempo semanal
               </span>
               <p className="font-semibold text-cato-text mt-1">
@@ -169,7 +169,7 @@ const EntrevistaContent: React.FC<{
               </p>
             </div>
             <div className="p-3 rounded-lg bg-white border border-cato-border">
-              <span className="text-[10px] font-bold uppercase text-cato-muted">
+              <span className="text-xs font-bold uppercase text-cato-muted">
                 Manejo de transporte
               </span>
               <p className="font-semibold text-cato-text mt-1">
@@ -180,7 +180,7 @@ const EntrevistaContent: React.FC<{
 
           {horarios.length > 0 && (
             <div className="p-3 rounded-lg bg-cato-canvas border border-cato-border">
-              <div className="text-[11px] font-bold text-cato-slate flex items-center gap-1.5 mb-2">
+              <div className="text-xs font-bold text-cato-slate flex items-center gap-1.5 mb-2">
                 <Clock className="w-3.5 h-3.5 text-cato-steel" />
                 Horarios Disponibles Registrados
               </div>
@@ -188,7 +188,7 @@ const EntrevistaContent: React.FC<{
                 {horarios.map((h, idx) => (
                   <span
                     key={`${h.dia}-${idx}`}
-                    className="px-2.5 py-1 rounded-md bg-white border border-cato-border font-semibold text-cato-navy text-[11px]"
+                    className="px-2.5 py-1 rounded-md bg-white border border-cato-border font-semibold text-cato-navy text-xs"
                   >
                     {formatHorarioProyecto(h)}
                   </span>
@@ -200,7 +200,7 @@ const EntrevistaContent: React.FC<{
           <div className="space-y-2.5">
             {(ficha?.observacionesMotivacion || resumen?.observacionesGenerales) && (
               <div className="p-3 rounded-lg bg-white border border-cato-border">
-                <div className="text-[11px] font-bold text-cato-slate mb-1">
+                <div className="text-xs font-bold text-cato-slate mb-1">
                   Motivación y Observaciones
                 </div>
                 <p className="text-cato-text leading-relaxed">
@@ -211,7 +211,7 @@ const EntrevistaContent: React.FC<{
 
             {ficha?.observacionesCompromiso && (
               <div className="p-3 rounded-lg bg-white border border-cato-border">
-                <div className="text-[11px] font-bold text-cato-slate mb-1">
+                <div className="text-xs font-bold text-cato-slate mb-1">
                   Compromiso
                 </div>
                 <p className="text-cato-text leading-relaxed">{ficha.observacionesCompromiso}</p>
@@ -220,7 +220,7 @@ const EntrevistaContent: React.FC<{
 
             {ficha?.observacionesTrabajoEquipo && (
               <div className="p-3 rounded-lg bg-white border border-cato-border">
-                <div className="text-[11px] font-bold text-cato-slate mb-1">
+                <div className="text-xs font-bold text-cato-slate mb-1">
                   Trabajo en Equipo
                 </div>
                 <p className="text-cato-text leading-relaxed">{ficha.observacionesTrabajoEquipo}</p>
@@ -229,7 +229,7 @@ const EntrevistaContent: React.FC<{
 
             {ficha?.observacionesRecomendaciones && (
               <div className="p-3 rounded-lg bg-blue-50/70 border border-blue-200">
-                <div className="text-[11px] font-bold text-cato-navy mb-1">
+                <div className="text-xs font-bold text-cato-navy mb-1">
                   Recomendaciones del Entrevistador
                 </div>
                 <p className="text-cato-text leading-relaxed">
@@ -371,20 +371,20 @@ const PostulacionContent: React.FC<{
         <div className="space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="p-3 rounded-lg bg-cato-canvas border border-cato-border">
-              <div className="text-[10px] font-bold uppercase text-cato-muted flex items-center gap-1">
+              <div className="text-xs font-bold uppercase text-cato-muted flex items-center gap-1">
                 <GraduationCap className="w-3.5 h-3.5 text-cato-steel" />
                 Carrera / Relación UCB
               </div>
               <p className="font-bold text-cato-navy mt-1">
                 {postulacion?.carrera || resumen?.carrera || volunteer.carrera}
               </p>
-              <p className="text-[11px] text-cato-muted mt-0.5">
+              <p className="text-xs text-cato-muted mt-0.5">
                 {postulacion?.tipoRelacionUcb || 'Voluntario registrado'}
               </p>
             </div>
 
             <div className="p-3 rounded-lg bg-cato-canvas border border-cato-border">
-              <div className="text-[10px] font-bold uppercase text-cato-muted flex items-center gap-1">
+              <div className="text-xs font-bold uppercase text-cato-muted flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5 text-cato-steel" />
                 Zona de Residencia
               </div>
@@ -392,28 +392,28 @@ const PostulacionContent: React.FC<{
                 {postulacion?.zonaResidencia || resumen?.macrodistritoZona || 'No registrada'}
               </p>
               {postulacion?.codigoPostulacion && (
-                <p className="text-[11px] text-cato-muted mt-0.5 font-mono">
+                <p className="text-xs text-cato-muted mt-0.5 font-mono">
                   Código: {postulacion.codigoPostulacion}
                 </p>
               )}
             </div>
 
             <div className="p-3 rounded-lg bg-cato-canvas border border-cato-border">
-              <div className="text-[10px] font-bold uppercase text-cato-muted flex items-center gap-1">
+              <div className="text-xs font-bold uppercase text-cato-muted flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-cato-steel" />
                 Carga Académica
               </div>
               <p className="font-bold text-cato-navy mt-1">
                 {postulacion?.numeroMaterias ?? resumen?.numeroMaterias ?? 'N/D'} materias
               </p>
-              <p className="text-[11px] text-cato-muted mt-0.5">
+              <p className="text-xs text-cato-muted mt-0.5">
                 Edad: {volunteer.edad} años ({volunteer.condicion})
               </p>
             </div>
           </div>
 
           <div className="p-3 rounded-lg bg-white border border-cato-border">
-            <div className="text-[11px] font-bold text-cato-slate flex items-center gap-1.5 mb-2">
+            <div className="text-xs font-bold text-cato-slate flex items-center gap-1.5 mb-2">
               <HeartHandshake className="w-3.5 h-3.5 text-cato-navy" />
               Poblaciones de Interés
             </div>
@@ -421,7 +421,7 @@ const PostulacionContent: React.FC<{
               {poblaciones.map((pob, idx) => (
                 <span
                   key={`${pob}-${idx}`}
-                  className="px-2.5 py-1 rounded-full bg-blue-50 text-cato-navy font-semibold border border-blue-200 text-[11px]"
+                  className="px-2.5 py-1 rounded-full bg-blue-50 text-cato-navy font-semibold border border-blue-200 text-xs"
                 >
                   {pob}
                 </span>
@@ -431,7 +431,7 @@ const PostulacionContent: React.FC<{
 
           {(postulacion?.detalleExperiencia || resumen?.experienciaPrevia) && (
             <div className="p-3 rounded-lg bg-white border border-cato-border">
-              <div className="text-[11px] font-bold text-cato-slate mb-1">
+              <div className="text-xs font-bold text-cato-slate mb-1">
                 Experiencia Previa en Voluntariado
               </div>
               <p className="text-cato-text leading-relaxed">
@@ -442,7 +442,7 @@ const PostulacionContent: React.FC<{
 
           {(postulacion?.habilidadesDestacadas?.length || resumen?.habilidades?.length) && (
             <div className="p-3 rounded-lg bg-white border border-cato-border">
-              <div className="text-[11px] font-bold text-cato-slate mb-1.5">
+              <div className="text-xs font-bold text-cato-slate mb-1.5">
                 Habilidades Destacadas
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -460,7 +460,7 @@ const PostulacionContent: React.FC<{
 
           {postulacion?.tresPalabrasPersonalidad?.length ? (
             <div className="p-3 rounded-lg bg-white border border-cato-border">
-              <div className="text-[11px] font-bold text-cato-slate mb-1">
+              <div className="text-xs font-bold text-cato-slate mb-1">
                 Rasgos de Personalidad
               </div>
               <p className="text-cato-text font-medium">
@@ -471,7 +471,7 @@ const PostulacionContent: React.FC<{
 
           {postulacion?.alergiasCondicionesMedicas && (
             <div className="p-3 rounded-lg bg-amber-50 border border-amber-200">
-              <div className="text-[11px] font-bold text-amber-900 mb-1">
+              <div className="text-xs font-bold text-amber-900 mb-1">
                 Alergias o Condiciones Médicas
               </div>
               <p className="text-amber-800">{postulacion.alergiasCondicionesMedicas}</p>
@@ -480,7 +480,7 @@ const PostulacionContent: React.FC<{
 
           {volunteer.edad < 18 && (
             <div className="p-3 rounded-lg bg-blue-50 border border-blue-200">
-              <div className="text-[11px] font-bold text-cato-navy mb-0.5">
+              <div className="text-xs font-bold text-cato-navy mb-0.5">
                 Postulante Menor de 18 Años
               </div>
               <p className="text-cato-slate">
@@ -494,7 +494,7 @@ const PostulacionContent: React.FC<{
 
           {postulacion?.observacionesPostulacion && (
             <div className="p-3 rounded-lg bg-cato-canvas border border-cato-border">
-              <div className="text-[11px] font-bold text-cato-slate mb-1">
+              <div className="text-xs font-bold text-cato-slate mb-1">
                 Observaciones de Postulación
               </div>
               <p className="text-cato-text">{postulacion.observacionesPostulacion}</p>

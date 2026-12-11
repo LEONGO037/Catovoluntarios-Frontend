@@ -51,13 +51,13 @@ export const UnassignedVolunteers: React.FC<UnassignedVolunteersProps> = ({
               Postulantes Admitidos por Ubicar
             </h3>
           </div>
-          <p className="text-[11px] text-cato-muted mt-0.5">
+          <p className="text-xs text-cato-muted mt-0.5">
             Padrón habilitado con seguro validado
           </p>
         </div>
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 text-xs font-bold border border-blue-200">
           <span>{volunteers.length}</span>
-          <span className="text-[10px] text-blue-600 font-normal">/ {totalSinUbicar}</span>
+          <span className="text-xs text-blue-600 font-normal">/ {totalSinUbicar}</span>
         </div>
       </div>
 
@@ -84,7 +84,7 @@ export const UnassignedVolunteers: React.FC<UnassignedVolunteersProps> = ({
             onChange={(e) =>
               onFiltrosChange({ ...filtros, carrera: e.target.value })
             }
-            className="h-7 px-2 rounded border border-cato-input bg-white text-[11px] text-cato-text focus:outline-none"
+            className="h-7 px-2 rounded border border-cato-input bg-white text-xs text-cato-text focus:outline-none"
           >
             <option value="Todas">Todas las Carreras</option>
             {CARRERAS_UCB.map((c) => (
@@ -102,7 +102,7 @@ export const UnassignedVolunteers: React.FC<UnassignedVolunteersProps> = ({
                 condicion: e.target.value as FiltrosUbicacion['condicion'],
               })
             }
-            className="h-7 px-2 rounded border border-cato-input bg-white text-[11px] text-cato-text focus:outline-none"
+            className="h-7 px-2 rounded border border-cato-input bg-white text-xs text-cato-text focus:outline-none"
           >
             <option value="Todos">Condición: Todos</option>
             <option value="Nuevo">Nuevos</option>
@@ -117,7 +117,7 @@ export const UnassignedVolunteers: React.FC<UnassignedVolunteersProps> = ({
                 rangoEdad: e.target.value as FiltrosUbicacion['rangoEdad'],
               })
             }
-            className="h-7 px-2 rounded border border-cato-input bg-white text-[11px] text-cato-text focus:outline-none"
+            className="h-7 px-2 rounded border border-cato-input bg-white text-xs text-cato-text focus:outline-none"
           >
             <option value="Todos">Edad: Todas</option>
             <option value="Menores de 18">Menores de 18 (&lt; 18)</option>
@@ -134,7 +134,7 @@ export const UnassignedVolunteers: React.FC<UnassignedVolunteersProps> = ({
                 poblacionInteres: e.target.value,
               })
             }
-            className="h-7 px-2 rounded border border-cato-input bg-white text-[11px] text-cato-text focus:outline-none"
+            className="h-7 px-2 rounded border border-cato-input bg-white text-xs text-cato-text focus:outline-none"
           >
             <option value="Todas">Población de interés</option>
             {POBLACIONES_OBJETIVO.map((p) => (
@@ -145,7 +145,7 @@ export const UnassignedVolunteers: React.FC<UnassignedVolunteersProps> = ({
           </select>
         </div>
 
-        <label className="flex items-center gap-2 px-2 py-1 rounded bg-white border border-cato-border text-[11px] font-medium text-cato-slate cursor-pointer">
+        <label className="flex items-center gap-2 px-2 py-1 rounded bg-white border border-cato-border text-xs font-medium text-cato-slate cursor-pointer">
           <input
             type="checkbox"
             checked={filtros.menorDe18}
@@ -170,7 +170,7 @@ export const UnassignedVolunteers: React.FC<UnassignedVolunteersProps> = ({
           <button
             type="button"
             onClick={handleResetFilters}
-            className="w-full flex items-center justify-center gap-1 text-[11px] text-cato-slate hover:text-cato-navy py-0.5"
+            className="w-full flex items-center justify-center gap-1 text-xs text-cato-slate hover:text-cato-navy py-0.5"
           >
             <RefreshCw className="w-3 h-3" />
             <span>Restablecer filtros</span>
@@ -186,7 +186,7 @@ export const UnassignedVolunteers: React.FC<UnassignedVolunteersProps> = ({
             <p className="font-semibold text-cato-slate">
               No hay postulantes que coincidan
             </p>
-            <p className="mt-0.5 text-[11px]">
+            <p className="mt-0.5 text-xs">
               Ajuste los criterios de búsqueda o filtros demográficos.
             </p>
           </div>

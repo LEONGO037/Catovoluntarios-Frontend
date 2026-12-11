@@ -267,14 +267,14 @@ export const P14MatchingBoard: React.FC<P14MatchingBoardProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-cato-navy border border-blue-200">
+            <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-cato-navy border border-blue-200">
               Gestión {activeSemester}
             </span>
           </div>
-          <h2 className="text-xl font-extrabold text-cato-navy tracking-tight flex items-center gap-2">
+          <h1 className="page-title flex items-center gap-2">
             <Users2 className="w-6 h-6 text-cato-navy" />
             Asignación Inteligente y Ubicación de Voluntarios
-          </h2>
+          </h1>
           <p className="text-xs text-cato-muted mt-0.5">
             Emparejamiento de admitidos con Proyectos Receptores en tiempo real y balance demográfico por sede (RF-12).
           </p>
@@ -347,7 +347,7 @@ export const P14MatchingBoard: React.FC<P14MatchingBoardProps> = ({
                   />
                   <span>{p.nombre_proyecto}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                    className={`text-xs px-1.5 py-0.2 rounded-full font-bold ${
                       count >= p.cupo_maximo_voluntarios
                         ? 'bg-red-100 text-red-800'
                         : 'bg-cato-canvas text-cato-slate'
@@ -372,7 +372,7 @@ export const P14MatchingBoard: React.FC<P14MatchingBoardProps> = ({
                   <span>
                     Nómina de Voluntarios Asignados al Centro ({assignedVolunteers.length})
                   </span>
-                  <span className="text-[11px] text-cato-muted font-normal">
+                  <span className="text-xs text-cato-muted font-normal">
                     Contacto telefónico directo vía enlace oficial de WhatsApp
                   </span>
                 </div>

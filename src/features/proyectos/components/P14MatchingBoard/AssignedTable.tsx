@@ -47,7 +47,7 @@ export const AssignedTable: React.FC<AssignedTableProps> = ({
     <div className="overflow-x-auto rounded-xl border border-cato-border bg-white shadow-card">
       <table className="w-full text-left border-collapse text-xs">
         <thead>
-          <tr className="bg-cato-surface-header border-b border-cato-border text-cato-slate font-bold uppercase tracking-wider text-[11px]">
+          <tr className="bg-cato-surface-header border-b border-cato-border text-cato-slate font-bold uppercase tracking-wider text-xs">
             <th className="px-3.5 py-3">Voluntario</th>
             <th className="px-3.5 py-3">Celular (WhatsApp)</th>
             <th className="px-3.5 py-3">Carrera</th>
@@ -72,7 +72,7 @@ export const AssignedTable: React.FC<AssignedTableProps> = ({
                     <span>{vol.nombre_completo}</span>
                     {vol.observadoPsicologia && (
                       <span
-                        className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold border border-amber-300"
+                        className="inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold border border-amber-300"
                         title="Observado en Psicología"
                       >
                         <AlertTriangle className="w-3 h-3 text-amber-700" />
@@ -80,7 +80,7 @@ export const AssignedTable: React.FC<AssignedTableProps> = ({
                       </span>
                     )}
                   </div>
-                  <div className="text-[10px] text-cato-muted font-normal font-mono">
+                  <div className="text-xs text-cato-muted font-normal font-mono">
                     CI: {vol.ci}
                   </div>
                 </td>
@@ -108,7 +108,7 @@ export const AssignedTable: React.FC<AssignedTableProps> = ({
                 {/* Condición */}
                 <td className="px-3.5 py-3 text-center">
                   <span
-                    className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full ${
                       vol.condicion === 'Nuevo'
                         ? 'bg-blue-100 text-blue-800'
                         : 'bg-amber-100 text-amber-800'
@@ -140,7 +140,7 @@ export const AssignedTable: React.FC<AssignedTableProps> = ({
                         variant="outline"
                         size="sm"
                         onClick={() => onViewPostulacion(vol)}
-                        className="text-[11px] h-7 px-2"
+                        className="text-xs h-7 px-2"
                         title="Consultar postulación y entrevista"
                       >
                         <FileText className="w-3.5 h-3.5" />
@@ -156,7 +156,7 @@ export const AssignedTable: React.FC<AssignedTableProps> = ({
                         variant="outline"
                         size="sm"
                         onClick={() => onUnassign(vol.id)}
-                        className="text-[11px] h-7 px-2 text-slate-700 hover:bg-slate-100"
+                        className="text-xs h-7 px-2 text-slate-700 hover:bg-slate-100"
                         title="Desasignar del proyecto"
                       >
                         <UserMinus className="w-3.5 h-3.5" />
@@ -169,7 +169,7 @@ export const AssignedTable: React.FC<AssignedTableProps> = ({
                         variant="outline"
                         size="sm"
                         onClick={() => onAbandon(vol)}
-                        className="text-[11px] h-7 px-2 text-red-600 hover:bg-red-50 hover:border-red-300"
+                        className="text-xs h-7 px-2 text-red-600 hover:bg-red-50 hover:border-red-300"
                         title="Dar de baja por abandono (Solo Admin)"
                       >
                         <UserX className="w-3.5 h-3.5" />

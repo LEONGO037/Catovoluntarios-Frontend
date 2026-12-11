@@ -50,7 +50,7 @@ export const VolunteerCard: React.FC<VolunteerCardProps> = ({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <span
-              className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+              className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                 volunteer.condicion === 'Nuevo'
                   ? 'bg-blue-100 text-blue-800'
                   : 'bg-amber-100 text-amber-800'
@@ -59,19 +59,19 @@ export const VolunteerCard: React.FC<VolunteerCardProps> = ({
               {volunteer.condicion}
             </span>
             <span
-              className={`text-[11px] font-medium ${
+              className={`text-xs font-medium ${
                 volunteer.edad < 18 ? 'text-cato-navy font-bold' : 'text-cato-muted'
               }`}
             >
               {volunteer.edad} años{volunteer.edad < 18 ? ' (<18)' : ''}
             </span>
             {volunteer.puntaje_esre !== undefined && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 font-semibold border border-purple-200">
+              <span className="text-xs px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 font-semibold border border-purple-200">
                 E-SRE: {volunteer.puntaje_esre} pts
               </span>
             )}
             {volunteer.observadoPsicologia && (
-              <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold border border-amber-300">
+              <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold border border-amber-300">
                 <AlertTriangle className="w-3 h-3 text-amber-700" />
                 Observado en Psicología
               </span>
@@ -84,7 +84,7 @@ export const VolunteerCard: React.FC<VolunteerCardProps> = ({
       </div>
 
       {/* Carrera y horario */}
-      <div className="space-y-1 text-[11px] text-cato-muted mb-2.5">
+      <div className="space-y-1 text-xs text-cato-muted mb-2.5">
         <div className="flex items-center gap-1.5 text-cato-text">
           <GraduationCap className="w-3.5 h-3.5 text-cato-steel shrink-0" />
           <span className="truncate font-medium">{volunteer.carrera}</span>
@@ -98,7 +98,7 @@ export const VolunteerCard: React.FC<VolunteerCardProps> = ({
       {/* Población de interés y Proyecto sugerido */}
       <div className="mb-2.5 p-2 rounded bg-cato-surface-header border border-cato-border/80 space-y-1.5">
         <div>
-          <div className="flex items-center justify-between text-[10px] text-cato-slate font-semibold mb-0.5">
+          <div className="flex items-center justify-between text-xs text-cato-slate font-semibold mb-0.5">
             <span className="flex items-center gap-1">
               <Sparkles className="w-3 h-3 text-cato-gold-dark" />
               Población de interés:
@@ -109,18 +109,18 @@ export const VolunteerCard: React.FC<VolunteerCardProps> = ({
               </span>
             )}
           </div>
-          <div className="text-[11px] font-bold text-cato-navy truncate">
+          <div className="text-xs font-bold text-cato-navy truncate">
             {poblacionInteres}
           </div>
         </div>
 
         {volunteer.proyectoSugerido && (
           <div className="pt-1 border-t border-cato-border/60">
-            <div className="text-[10px] text-cato-slate font-semibold flex items-center gap-1">
+            <div className="text-xs text-cato-slate font-semibold flex items-center gap-1">
               <Building2 className="w-3 h-3 text-cato-steel" />
               Proyecto sugerido:
             </div>
-            <div className="text-[11px] font-semibold text-cato-text truncate">
+            <div className="text-xs font-semibold text-cato-text truncate">
               {volunteer.proyectoSugerido}
             </div>
           </div>
