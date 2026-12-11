@@ -90,11 +90,11 @@ export const PlanillasPasajesAdminPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full border border-emerald-200 inline-flex items-center gap-1.5">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full border border-emerald-200 inline-flex items-center gap-1.5">
             <Coins className="w-3.5 h-3.5 text-emerald-700" />
             Administración Pastoral · Finanzas
           </span>
-          <h1 className="text-2xl sm:text-3xl font-black text-cato-navy mt-2">Planillas de Reposición de Pasajes</h1>
+          <h1 className="page-title mt-2">Planillas de Reposición de Pasajes</h1>
           <p className="text-sm text-cato-muted mt-0.5">
             Días presenciales validados × tarifa fija de cada proyecto receptor · Gestión {semestre}.
           </p>
@@ -148,12 +148,12 @@ export const PlanillasPasajesAdminPage: React.FC = () => {
                   onClick={() => setProyectoId(p.proyectoId)}
                   className={`w-full text-left px-4 py-3 hover:bg-gray-50 ${p.proyectoId === proyectoId ? 'bg-blue-50/70 border-l-4 border-cato-gold' : ''}`}
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm font-bold text-cato-navy line-clamp-1">{p.nombre}</span>
                     {p.conciliado ? (
                       <Lock className="w-3.5 h-3.5 text-cato-navy shrink-0" />
                     ) : p.pendientesRevision > 0 ? (
-                      <span className="text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full px-2">{p.pendientesRevision}</span>
+                      <span className="text-xs font-bold bg-amber-100 text-amber-800 rounded-full px-2">{p.pendientesRevision}</span>
                     ) : null}
                   </div>
                   <div className="text-xs text-cato-muted mt-0.5">
@@ -238,10 +238,10 @@ export const PlanillasPasajesAdminPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-cato-canvas border-b border-cato-border text-[11px] uppercase text-cato-muted font-bold">
+                <tr className="bg-cato-canvas border-b border-cato-border text-xs uppercase text-cato-muted font-bold">
                   <th className="py-3 px-4">Catovoluntario</th>
                   <th className="py-3 px-4">CI</th>
                   <th className="py-3 px-4">Días</th>
@@ -268,9 +268,9 @@ export const PlanillasPasajesAdminPage: React.FC = () => {
                       <td className="py-3 px-4 font-black text-cato-navy">{f.monto} Bs</td>
                       <td className="py-3 px-4">
                         {pago ? (
-                          <span className={`text-[11px] font-bold border px-2.5 py-0.5 rounded-full ${pago.clase}`}>{pago.texto}</span>
+                          <span className={`text-xs font-bold border px-2.5 py-0.5 rounded-full ${pago.clase}`}>{pago.texto}</span>
                         ) : (
-                          <span className="text-[11px] font-bold bg-gray-50 text-cato-muted border border-cato-border px-2.5 py-0.5 rounded-full">
+                          <span className="text-xs font-bold bg-gray-50 text-cato-muted border border-cato-border px-2.5 py-0.5 rounded-full">
                             Sin conciliar
                           </span>
                         )}
