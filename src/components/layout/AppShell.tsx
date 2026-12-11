@@ -27,7 +27,9 @@ export interface AppShellProps {
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const { user } = useAuth();
   const menu = useRef<HTMLDialogElement>(null);
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(
+    () => localStorage.getItem('catovoluntarios_sidebar_collapsed') === 'true',
+  );
   const [selectedSemestre, setSelectedSemestre] = useState(
     () => sessionStorage.getItem('catovoluntarios_semestre') || '2/2026',
   );
@@ -134,12 +136,19 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   };
 
   const opcionesSemestre = semestres.length ? semestres : [selectedSemestre];
+  const toggleSidebarPin = () => {
+    setIsCollapsed((collapsed) => {
+      const next = !collapsed;
+      localStorage.setItem('catovoluntarios_sidebar_collapsed', String(next));
+      return next;
+    });
+  };
 
   return (
     <div className="min-h-screen bg-cato-canvas flex text-cato-text">
       {/* Sidebar persistente */}
-      <div className="hidden lg:block">
-        <Sidebar isCollapsed={isCollapsed} onToggleCollapse={() => setIsCollapsed(!isCollapsed)} />
+      <div className="hidden shrink-0 py-3 pl-3 lg:block">
+        <Sidebar isCollapsed={isCollapsed} onToggleCollapse={toggleSidebarPin} />
       </div>
       <dialog ref={menu} aria-label="Menú principal" className="m-0 h-dvh max-h-none border-0 p-0 backdrop:bg-cato-navy/60"
         onClick={(event) => {

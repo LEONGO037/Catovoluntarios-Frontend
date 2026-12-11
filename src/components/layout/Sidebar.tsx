@@ -17,9 +17,10 @@ import {
   Award,
   FileBadge,
   LogOut,
-  ChevronLeft,
-  ChevronRight,
   Heart,
+  Pin,
+  PinOff,
+  X,
   UserCheck,
   Trophy,
   UploadCloud,
@@ -61,16 +62,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const navigate = useNavigate();
   const userRole: UserRole = user?.rol || 'INTERESADO';
   const [isHovered, setIsHovered] = useState(false);
-  const [hasFocus, setHasFocus] = useState(false);
-  const isEffectivelyCollapsed = isCollapsed && !mobile && !isHovered && !hasFocus;
-
-  const handleFocus = (event: React.FocusEvent<HTMLElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHasFocus(true);
-  };
-
-  const handleBlur = (event: React.FocusEvent<HTMLElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHasFocus(false);
-  };
+  const isEffectivelyCollapsed = isCollapsed && !mobile && !isHovered;
 
   const handleLogout = () => {
     logout();
@@ -308,21 +300,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
       aria-label="Navegación principal"
       onMouseEnter={() => { if (!mobile) setIsHovered(true); }}
       onMouseLeave={() => { if (!mobile) setIsHovered(false); }}
-      onFocusCapture={handleFocus}
-      onBlurCapture={handleBlur}
       className={cn(
-        'cato-sidebar group/sidebar h-dvh bg-cato-navy text-white flex flex-col shrink-0 transition-[width,box-shadow] duration-200 ease-out border-r border-cato-navy-dark shadow-lg z-30 sticky top-0',
+        'cato-sidebar group/sidebar relative isolate flex shrink-0 flex-col border border-white/20 bg-cato-navy/95 text-white shadow-[0_18px_45px_-20px_rgba(0,64,119,0.85)] backdrop-blur-2xl transition-[width,transform,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-gradient-to-br before:from-white/10 before:via-transparent before:to-cato-navy-dark/30 before:content-[""] z-30',
+        mobile ? 'h-dvh w-64 rounded-none' : 'sticky top-3 h-[calc(100dvh-1.5rem)] rounded-3xl',
         isEffectivelyCollapsed ? 'w-[72px]' : 'w-[260px]',
         isCollapsed && !isEffectivelyCollapsed && 'shadow-xl',
       )}
       data-collapsed={isEffectivelyCollapsed}
     >
       {/* 1. Header con Logo y Semestre */}
-      <div className="shrink-0 p-4 border-b border-white/10">
+      <div className="relative z-10 shrink-0 rounded-t-[inherit] border-b border-white/10 bg-white/[0.04] p-4 backdrop-blur-xl">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0 flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-cato-gold flex items-center justify-center shrink-0 shadow-sm text-cato-navy">
-              <Heart className="w-5 h-5 fill-cato-navy" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-cato-gold/70 bg-cato-gold text-cato-navy shadow-[0_5px_18px_-7px_rgba(255,204,0,0.9)] transition-transform duration-300 hover:scale-105">
+              <Heart className="h-5 w-5 fill-cato-navy transition-transform duration-300 group-hover/sidebar:scale-110" />
             </div>
             {!isEffectivelyCollapsed && (
               <div className="flex flex-col truncate animate-in fade-in slide-in-from-left-1 duration-150">
@@ -334,31 +325,40 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
           </div>
 
-          <button
-            onClick={onToggleCollapse}
-            type="button"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-blue-200 hover:text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cato-gold transition-colors"
-            aria-label={mobile ? 'Cerrar menú' : isCollapsed ? 'Fijar menú abierto' : 'Contraer menú'}
-            title={mobile ? 'Cerrar menú' : isCollapsed ? 'Fijar menú abierto' : 'Contraer menú'}
-          >
-            {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-          </button>
+          {(!isEffectivelyCollapsed || mobile) && (
+            <button
+              onClick={onToggleCollapse}
+              type="button"
+              className={cn(
+                'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-transparent transition-[background-color,color,border-color,transform] duration-200 hover:scale-105 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cato-gold',
+                isCollapsed && !mobile ? 'text-cato-gold hover:border-cato-gold/30' : 'text-blue-100/80 hover:text-white',
+              )}
+              aria-label={mobile ? 'Cerrar menú' : isCollapsed ? 'Fijar menú abierto' : 'Activar auto-ocultado del menú'}
+              title={mobile ? 'Cerrar menú' : isCollapsed ? 'Fijar menú abierto' : 'Activar auto-ocultado del menú'}
+            >
+              {mobile ? <X aria-hidden="true" className="h-4 w-4" /> : isCollapsed ? (
+                <PinOff aria-hidden="true" className="h-4 w-4" />
+              ) : (
+                <Pin aria-hidden="true" className="h-4 w-4 fill-current" />
+              )}
+            </button>
+          )}
         </div>
 
         {/* Selector de Semestre Activo */}
       </div>
 
       {/* 2. Lista de Navegación Dinámica por Rol */}
-      <nav aria-label="Secciones" className="sidebar-navigation min-h-0 flex-1 overflow-y-auto px-2.5 py-3">
+      <nav aria-label="Secciones" className="sidebar-navigation relative z-10 min-h-0 flex-1 overflow-y-auto px-2.5 py-3">
         <div className="space-y-5">
         {navGroups
           .filter((g) => g.roles.includes(userRole))
-          .map((group, idx) => {
+          .map((group) => {
             const visibleItems = group.items.filter((item) => item.roles.includes(userRole));
             if (visibleItems.length === 0) return null;
 
             return (
-              <section key={idx} aria-label={group.group} className="space-y-1">
+              <section key={group.group} aria-label={group.group} className="space-y-1">
                 {!isEffectivelyCollapsed && (
                   <p className="mb-2 flex items-center gap-2 px-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-blue-200/75">
                     <span aria-hidden="true" className="h-px w-3 shrink-0 bg-white/25" />
@@ -373,15 +373,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     aria-label={item.label}
                     className={({ isActive }) =>
                       cn(
-                        'relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition-[background-color,color,transform,box-shadow] duration-150 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cato-gold',
+                        'relative flex min-h-10 items-center gap-3 rounded-2xl border border-transparent px-3 text-[13px] font-medium transition-[background-color,color,transform,box-shadow,border-color] duration-200 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cato-gold',
                         isActive
-                          ? 'bg-cato-gold text-cato-navy font-bold shadow-sm ring-1 ring-inset ring-white/35'
-                          : 'text-blue-100/90 hover:translate-x-1 hover:bg-white/10 hover:text-white',
+                          ? 'border-cato-gold/50 bg-cato-gold text-cato-navy font-bold shadow-[0_6px_18px_-9px_rgba(255,204,0,0.85)]'
+                          : 'text-blue-100/90 hover:translate-x-1 hover:border-white/10 hover:bg-white/10 hover:text-white',
                         isEffectivelyCollapsed && 'justify-center px-0 py-2.5 hover:translate-x-0',
                       )
                     }
                   >
-                    <item.icon className="h-[18px] w-[18px] shrink-0 transition-transform duration-150 group-hover:scale-110 group-hover:-rotate-3" />
+                    <item.icon className="h-[18px] w-[18px] shrink-0 transition-transform duration-200 ease-out group-hover:scale-110 group-hover:rotate-3" />
                     {!isEffectivelyCollapsed && <span className="truncate animate-in fade-in slide-in-from-left-1 duration-150">{item.label}</span>}
                   </NavLink>
                 ))}
@@ -392,11 +392,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       {/* 3. Footer de Usuario y Logout */}
-      <div className="shrink-0 border-t border-white/10 bg-cato-navy-dark/70 p-3">
+      <div className="relative z-10 shrink-0 rounded-b-[inherit] border-t border-white/10 bg-cato-navy-dark/55 p-3 backdrop-blur-xl">
         {!isEffectivelyCollapsed ? (
           <div className="min-w-0 space-y-2 animate-in fade-in duration-150">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-xs font-bold text-white">
+              <div aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-xs font-bold text-white shadow-inner">
                 {(user?.nombres?.[0] || 'U').toLocaleUpperCase()}
                 {(user?.primerApellido?.[0] || '').toLocaleUpperCase()}
               </div>
