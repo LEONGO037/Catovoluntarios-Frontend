@@ -156,6 +156,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           semestres={opcionesSemestre}
           onSelectSemestre={elegirSemestre}
           isScrolled={mainScrolled}
+          notificationsReady={!cargandoNotificaciones}
           urgentCount={notificaciones.filter(({ leida }) => !leida).length}
           onOpenNotifications={puedeVerNotificaciones ? abrirNotificaciones : undefined}
         />
