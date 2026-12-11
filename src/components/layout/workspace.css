@@ -71,17 +71,11 @@ body:has(.cato-workspace dialog[open]) { overflow: hidden; }
 .cato-workspace .workspace-dialog > :first-child { max-height: 100%; overflow-y: auto; }
 
 .cato-workspace .sidebar-navigation {
-  scrollbar-color: rgb(255 255 255 / 32%) transparent;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
-.cato-workspace .sidebar-navigation::-webkit-scrollbar { width: 6px; }
-.cato-workspace .sidebar-navigation::-webkit-scrollbar-track { background: transparent; }
-.cato-workspace .sidebar-navigation::-webkit-scrollbar-thumb {
-  border-radius: 9999px;
-  background: rgb(255 255 255 / 32%);
-}
-.cato-workspace .sidebar-navigation::-webkit-scrollbar-thumb:hover {
-  background: rgb(255 255 255 / 55%);
+.cato-workspace .sidebar-navigation::-webkit-scrollbar {
+  display: none;
 }
 
 .workspace-profile summary::-webkit-details-marker { display: none; }

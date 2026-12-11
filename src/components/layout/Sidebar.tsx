@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Users,
@@ -27,6 +27,7 @@ import {
   CalendarDays,
   FileText,
   UserCog,
+  ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 import { RoleBadge } from '../feedback/RoleBadge';
@@ -60,6 +61,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const userRole: UserRole = user?.rol || 'INTERESADO';
   const [isHovered, setIsHovered] = useState(false);
   const isEffectivelyCollapsed = isCollapsed && !mobile && !isHovered;
@@ -295,6 +297,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
   ];
 
+  const activeGroupName = navGroups.find((group) =>
+    group.roles.includes(userRole) && group.items.some((item) =>
+      item.roles.includes(userRole) && (location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)),
+    ),
+  )?.group;
+  const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
+  const defaultExpandedGroup = activeGroupName ?? navGroups.find((group) => group.roles.includes(userRole))?.group ?? null;
+  const visibleExpandedGroup = expandedGroup ?? defaultExpandedGroup;
+
+  useEffect(() => {
+    setExpandedGroup(null);
+  }, [activeGroupName]);
+
   return (
     <aside
       aria-label="Navegación principal"
@@ -350,41 +365,68 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* 2. Lista de Navegación Dinámica por Rol */}
       <nav aria-label="Secciones" className="sidebar-navigation relative z-10 min-h-0 flex-1 overflow-y-auto px-2.5 py-3">
-        <div className="space-y-5">
+        <div className="space-y-1.5">
         {navGroups
           .filter((g) => g.roles.includes(userRole))
-          .map((group) => {
+          .map((group, groupIndex) => {
             const visibleItems = group.items.filter((item) => item.roles.includes(userRole));
             if (visibleItems.length === 0) return null;
 
+            const isGroupExpanded = visibleExpandedGroup === group.group;
+            const groupContentId = `sidebar-group-${groupIndex}`;
+
             return (
-              <section key={group.group} aria-label={group.group} className="space-y-1">
+              <section key={group.group} aria-label={group.group} className="rounded-2xl">
                 {!isEffectivelyCollapsed && (
-                  <p className="mb-2 flex items-center gap-2 px-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-blue-200/75">
-                    <span aria-hidden="true" className="h-px w-3 shrink-0 bg-white/25" />
-                    {group.group}
-                  </p>
-                )}
-                {visibleItems.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    title={isEffectivelyCollapsed ? item.label : undefined}
-                    aria-label={item.label}
-                    className={({ isActive }) =>
-                      cn(
-                        'relative flex min-h-10 items-center gap-3 rounded-2xl border border-transparent px-3 text-[13px] font-medium transition-[background-color,color,transform,box-shadow,border-color] duration-200 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cato-gold',
-                        isActive
-                          ? 'border-cato-gold/50 bg-cato-gold text-cato-navy font-bold shadow-[0_6px_18px_-9px_rgba(255,204,0,0.85)]'
-                          : 'text-blue-100/90 hover:translate-x-1 hover:border-white/10 hover:bg-white/10 hover:text-white',
-                        isEffectivelyCollapsed && 'justify-center px-0 py-2.5 hover:translate-x-0',
-                      )
-                    }
+                  <button
+                    type="button"
+                    aria-expanded={isGroupExpanded}
+                    aria-controls={groupContentId}
+                    onClick={() => setExpandedGroup(isGroupExpanded ? '' : group.group)}
+                    className={cn(
+                      'group flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-2.5 text-left text-[10px] font-bold uppercase tracking-[0.12em] transition-[background-color,color] duration-150 hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cato-gold',
+                      isGroupExpanded ? 'text-blue-100' : 'text-blue-200/75',
+                    )}
                   >
-                    <item.icon className="h-[18px] w-[18px] shrink-0 transition-transform duration-200 ease-out group-hover:scale-110 group-hover:rotate-3" />
-                    {!isEffectivelyCollapsed && <span className="truncate animate-in fade-in slide-in-from-left-1 duration-150">{item.label}</span>}
-                  </NavLink>
-                ))}
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span aria-hidden="true" className={cn('h-px w-3 shrink-0 transition-colors', isGroupExpanded ? 'bg-cato-gold' : 'bg-white/25')} />
+                      <span className="truncate">{group.group}</span>
+                    </span>
+                    <ChevronDown aria-hidden="true" className={cn('h-3.5 w-3.5 shrink-0 transition-transform duration-200', isGroupExpanded && 'rotate-180 text-cato-gold')} />
+                  </button>
+                )}
+                <div
+                  id={groupContentId}
+                  className={cn(
+                    'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
+                    isGroupExpanded ? 'grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0',
+                  )}
+                  aria-hidden={!isGroupExpanded}
+                >
+                  <div className="min-h-0 overflow-hidden space-y-1 px-0.5">
+                    {visibleItems.map((item) => (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        title={isEffectivelyCollapsed ? item.label : undefined}
+                        aria-label={item.label}
+                        tabIndex={isGroupExpanded ? undefined : -1}
+                        className={({ isActive }) =>
+                          cn(
+                            'group relative flex min-h-10 items-center gap-3 rounded-2xl border border-transparent px-3 text-[13px] font-medium transition-[background-color,color,transform,box-shadow,border-color] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cato-gold',
+                            isActive
+                              ? 'border-cato-gold/50 bg-cato-gold text-cato-navy font-bold shadow-[0_6px_18px_-9px_rgba(255,204,0,0.85)]'
+                              : 'text-blue-100/90 hover:translate-x-1 hover:border-white/10 hover:bg-white/10 hover:text-white',
+                            isEffectivelyCollapsed && 'justify-center px-0 py-2.5 hover:translate-x-0',
+                          )
+                        }
+                      >
+                        <item.icon className="h-[18px] w-[18px] shrink-0 transition-transform duration-200 ease-out group-hover:scale-110 group-hover:rotate-3" />
+                        {!isEffectivelyCollapsed && <span className="truncate animate-in fade-in slide-in-from-left-1 duration-150">{item.label}</span>}
+                      </NavLink>
+                    ))}
+                  </div>
+                </div>
               </section>
             );
           })}
