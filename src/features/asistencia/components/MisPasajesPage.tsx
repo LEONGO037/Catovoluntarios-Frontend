@@ -20,20 +20,25 @@ export const MisPasajesPage: React.FC = () => {
   const [datos, setDatos] = useState<MisPasajesResponse | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [errorConsulta, setErrorConsulta] = useState<string | null>(null);
+  const [intento, setIntento] = useState(0);
   const [descargando, setDescargando] = useState<string | null>(null);
 
   useEffect(() => {
     let activo = true;
     setCargando(true);
+    setDatos(null);
+    setErrorConsulta(null);
+    setError(null);
     asistenciaApi
       .misPasajes(semestre)
       .then((d) => activo && setDatos(d))
-      .catch((err: unknown) => activo && setError(mensajeDeError(err, 'No se pudo cargar tu planilla de pasajes.')))
+      .catch((err: unknown) => activo && setErrorConsulta(mensajeDeError(err, 'No se pudo cargar tu planilla de pasajes.')))
       .finally(() => activo && setCargando(false));
     return () => {
       activo = false;
     };
-  }, [semestre]);
+  }, [semestre, intento]);
 
   const descargar = async (fila: MiPasajeFila) => {
     const clave = `${fila.anio}-${fila.mes}`;
@@ -72,6 +77,13 @@ export const MisPasajesPage: React.FC = () => {
         </div>
       </div>
 
+      {errorConsulta && (
+        <div className="cato-card space-y-3">
+          <p role="alert" className="text-sm text-rose-800">{errorConsulta}</p>
+          <Button variant="outline" onClick={() => setIntento((valor) => valor + 1)}>Volver a intentar</Button>
+        </div>
+      )}
+
       {error && (
         <div className="bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-xl flex items-center gap-2 text-sm">
           <AlertCircle className="w-4 h-4 shrink-0" />
@@ -86,11 +98,11 @@ export const MisPasajesPage: React.FC = () => {
         </div>
         <div className="bg-white rounded-2xl border border-cato-border p-4 shadow-card">
           <p className="text-xs text-cato-muted font-medium">Total Días Validados (Gestión)</p>
-          <p className="text-2xl font-black text-cato-navy mt-1">{datos?.totales.dias ?? 0} días</p>
+          <p className="text-2xl font-black text-cato-navy mt-1">{datos ? `${datos.totales.dias} días` : '—'}</p>
         </div>
         <div className="bg-white rounded-2xl border border-cato-border p-4 shadow-card">
           <p className="text-xs text-cato-muted font-medium">Total Reposición Acumulada</p>
-          <p className="text-2xl font-black text-emerald-700 mt-1">{datos?.totales.monto ?? 0} Bs</p>
+          <p className="text-2xl font-black text-emerald-700 mt-1">{datos ? `${datos.totales.monto} Bs` : '—'}</p>
         </div>
       </div>
 
@@ -150,12 +162,12 @@ export const MisPasajesPage: React.FC = () => {
                   </tr>
                 );
               })}
-              {filas.length === 0 && (
+              {!errorConsulta && filas.length === 0 && (
                 <tr>
                   <td colSpan={7} className="py-10 text-center text-sm text-cato-muted">
                     {cargando
                       ? 'Cargando tu planilla…'
-                      : 'Aún no tienes jornadas presenciales validadas en esta gestión. Tus pasajes aparecerán cuando tu Catolíder apruebe tus registros.'}
+                      : 'Aún no tienes jornadas presenciales validadas en esta gestión. Tus pasajes aparecerán cuando el encargado de tu proyecto apruebe tus registros.'}
                   </td>
                 </tr>
               )}
