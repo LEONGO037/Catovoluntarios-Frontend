@@ -14,15 +14,6 @@ interface TopbarProps {
   onOpenNotifications?: () => void;
 }
 
-const TOPBAR_PASTEL_BG: Record<string, string> = {
-  ADMIN_PASTORAL: '#D1FAE5',
-  CATOLIDER: '#FEE2E2',
-  VOLUNTARIO: '#FEF9C3',
-  ENCARGADO_RECEPTOR: '#F3E8FF',
-  POSTULANTE: '#DBEAFE',
-  INTERESADO: '#E0F2FE',
-};
-
 export const Topbar: React.FC<TopbarProps> = ({
   selectedSemestre,
   semestres,
@@ -34,16 +25,8 @@ export const Topbar: React.FC<TopbarProps> = ({
   const { user } = useAuth();
   const activeRole = user?.rol || 'ADMIN_PASTORAL';
   const roleConfig = ROLE_CONFIGS[activeRole] || ROLE_CONFIGS.ADMIN_PASTORAL;
-  const topbarBg = TOPBAR_PASTEL_BG[activeRole] || roleConfig.pastelSurfaceHex;
-
   return (
-    <header
-      className="border-b-2 sticky top-0 z-20 shadow-xs transition-colors duration-200"
-      style={{
-        backgroundColor: topbarBg,
-        borderBottomColor: roleConfig.pastelBorderHex,
-      }}
-    >
+    <header className="workspace-topbar sticky top-0 z-20 border-b border-cato-border bg-white/90 shadow-xs transition-[background-color,backdrop-filter] duration-200">
       <div className="h-16 px-4 sm:px-6 flex items-center justify-end">
         <button type="button" aria-haspopup="dialog" onClick={onOpenMenu}
           className="mr-auto flex min-h-11 items-center gap-2 rounded-lg px-2 font-semibold text-cato-navy lg:hidden">
@@ -90,15 +73,12 @@ export const Topbar: React.FC<TopbarProps> = ({
           <Link
             to="/perfil"
             aria-label="Ver y editar mi perfil" title="Ver y editar mi perfil"
-            className="flex items-center gap-3 px-2.5 py-1 rounded-xl border bg-white/80 hover:bg-white transition-colors"
-            style={{
-              borderColor: roleConfig.pastelBorderHex,
-            }}
+            className="flex items-center gap-3 rounded-xl border border-cato-border bg-white px-2.5 py-1.5 transition-colors hover:bg-cato-canvas"
           >
             <div
               className="w-8 h-8 rounded-full font-bold text-xs flex items-center justify-center shadow-xs border"
               style={{
-                backgroundColor: roleConfig.pastelStripHex,
+                backgroundColor: roleConfig.pastelSurfaceHex,
                 borderColor: roleConfig.pastelBorderHex,
                 color: roleConfig.textHex,
               }}

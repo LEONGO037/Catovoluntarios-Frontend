@@ -28,7 +28,6 @@ import {
   UserCog,
 } from 'lucide-react';
 import { useAuth } from '../../features/auth/hooks/useAuth';
-import { RoleBadge } from '../feedback/RoleBadge';
 import type { UserRole } from '../../types/auth.types';
 import { cn } from '../../utils/cn';
 
@@ -408,8 +407,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </p>
               </div>
             </div>
-            <div className="flex items-center justify-between pt-1">
-              <RoleBadge rol={user?.rol || 'INTERESADO'} />
+            <div className="flex justify-end pt-1">
               <button
                 onClick={handleLogout}
                 type="button"
