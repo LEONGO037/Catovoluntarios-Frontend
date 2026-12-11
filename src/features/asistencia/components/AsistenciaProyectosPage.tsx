@@ -14,14 +14,17 @@ import {
 import { Button } from '../../../components/ui/Button';
 import { Modal } from '../../../components/ui/Modal';
 import { useActiveSemester } from '../../../components/layout/active-semester';
+import { useAuth } from '../../auth/hooks/useAuth';
 import { mensajeDeError } from '../../../services/asistencia.service';
 import { useAsistenciaProyecto } from '../hooks/useAsistenciaProyecto';
 import { SelectorMes, mesActual } from './SelectorMes';
 import { EstadoAsistenciaBadge, TipoActividadBadge, formatoFecha } from './EstadoAsistenciaBadge';
 import type { RegistroConVoluntario } from '../types/asistencia.types';
 
-/** P-16 · Catolíder: valida los registros de jornada de los Catovoluntarios de SUS proyectos. */
+/** P-16 · Catolíder (consulta de aprobación externa) / Admin Pastoral (gestión). */
 export const AsistenciaProyectosPage: React.FC = () => {
+  const { user } = useAuth();
+  const puedeValidar = user?.rol === 'ADMIN_PASTORAL';
   const semestre = useActiveSemester();
   const [{ mes, anio }, setPeriodo] = useState(mesActual);
   const { proyectos, proyectoId, setProyectoId, datos, cargando, error, validar } = useAsistenciaProyecto(semestre, mes, anio);
@@ -79,7 +82,9 @@ export const AsistenciaProyectosPage: React.FC = () => {
           </span>
           <h1 className="text-2xl sm:text-3xl font-black text-cato-navy mt-2">Asistencia de Mis Proyectos</h1>
           <p className="text-sm text-cato-muted mt-0.5">
-            Supervisa y valida los registros de horas de los Catovoluntarios asignados a tus proyectos · Gestión {semestre}.
+            {puedeValidar
+              ? `Supervisa y valida los registros de horas de los Catovoluntarios asignados · Gestión ${semestre}.`
+              : `Consulta los rangos de horas de los Catovoluntarios de tus proyectos y verifica si fueron aprobados u observados por el encargado externo · Gestión ${semestre}.`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -176,8 +181,8 @@ export const AsistenciaProyectosPage: React.FC = () => {
                     <th className="py-3 px-4">Horario</th>
                     <th className="py-3 px-4">Horas</th>
                     <th className="py-3 px-4">Actividad</th>
-                    <th className="py-3 px-4">Estado</th>
-                    <th className="py-3 px-4 text-right">Validación</th>
+                    <th className="py-3 px-4">Estado de Aprobación</th>
+                    {puedeValidar && <th className="py-3 px-4 text-right">Validación</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-cato-border text-sm">
@@ -202,36 +207,38 @@ export const AsistenciaProyectosPage: React.FC = () => {
                         <td className="py-3 px-4">
                           <EstadoAsistenciaBadge estado={r.estado} />
                         </td>
-                        <td className="py-3 px-4 text-right">
-                          <div className="inline-flex gap-1.5">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => void aprobar(r)}
-                              disabled={!editable || r.estado === 'APROBADO_CATOLIDER' || procesando === r.id}
-                            >
-                              Aprobar
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                setObservando(r);
-                                setMotivo(r.observaciones ?? '');
-                              }}
-                              disabled={!editable || procesando === r.id}
-                              className="text-rose-600 hover:text-rose-700 hover:bg-rose-50"
-                            >
-                              Observar
-                            </Button>
-                          </div>
-                        </td>
+                        {puedeValidar && (
+                          <td className="py-3 px-4 text-right">
+                            <div className="inline-flex gap-1.5">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => void aprobar(r)}
+                                disabled={!editable || r.estado === 'APROBADO_CATOLIDER' || procesando === r.id}
+                              >
+                                Aprobar
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  setObservando(r);
+                                  setMotivo(r.observaciones ?? '');
+                                }}
+                                disabled={!editable || procesando === r.id}
+                                className="text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+                              >
+                                Observar
+                              </Button>
+                            </div>
+                          </td>
+                        )}
                       </tr>
                     );
                   })}
                   {filtrados.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="py-10 text-center text-sm text-cato-muted">
+                      <td colSpan={puedeValidar ? 7 : 6} className="py-10 text-center text-sm text-cato-muted">
                         {cargando ? 'Cargando registros…' : 'No hay registros de jornada en este mes.'}
                       </td>
                     </tr>

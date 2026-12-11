@@ -1,8 +1,23 @@
-import React, { useEffect, useState } from 'react';
-import { Clock, Building2, Search, Eye, Calendar, Users, AlertCircle, Loader2 } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  Clock,
+  Building2,
+  Search,
+  CheckCircle2,
+  Calendar,
+  Users,
+  AlertCircle,
+  Loader2,
+  Lock,
+} from 'lucide-react';
 import { useActiveSemester } from '../../../components/layout/active-semester';
+import { Button } from '../../../components/ui/Button';
+import { Modal } from '../../../components/ui/Modal';
 import { asistenciaApi, mensajeDeError } from '../../../services/asistencia.service';
-import type { AsistenciaProyectoResponse } from '../../asistencia/types/asistencia.types';
+import type {
+  AsistenciaProyectoResponse,
+  RegistroConVoluntario,
+} from '../../asistencia/types/asistencia.types';
 import { SelectorMes, mesActual } from '../../asistencia/components/SelectorMes';
 import {
   EstadoAsistenciaBadge,
@@ -11,8 +26,8 @@ import {
 } from '../../asistencia/components/EstadoAsistenciaBadge';
 
 /**
- * Encargado del Proyecto Receptor: consulta en SOLO LECTURA la asistencia de los Catovoluntarios
- * asignados a su institución. El backend limita la consulta a su proyecto y omite CI y celular.
+ * Encargado del Proyecto Receptor: consulta y aprueba/observa los registros de horas
+ * de los Catovoluntarios asignados a su institución.
  */
 export const ReceptorAsistenciaPage: React.FC = () => {
   const semestre = useActiveSemester();
@@ -21,28 +36,69 @@ export const ReceptorAsistenciaPage: React.FC = () => {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busqueda, setBusqueda] = useState('');
+  const [toast, setToast] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
+  const [observando, setObservando] = useState<RegistroConVoluntario | null>(null);
+  const [motivo, setMotivo] = useState('');
+  const [procesando, setProcesando] = useState<number | null>(null);
 
-  useEffect(() => {
-    let activo = true;
+  const cargar = useCallback(async () => {
     setCargando(true);
     setError(null);
-    asistenciaApi
-      .receptor({ mes, anio, semestre })
-      .then((d) => activo && setDatos(d))
-      .catch((err: unknown) => {
-        if (!activo) return;
-        setDatos(null);
-        setError(mensajeDeError(err, 'No se pudo cargar la asistencia de tu proyecto.'));
-      })
-      .finally(() => activo && setCargando(false));
-    return () => {
-      activo = false;
-    };
+    try {
+      const d = await asistenciaApi.receptor({ mes, anio, semestre });
+      setDatos(d);
+    } catch (err: unknown) {
+      setDatos(null);
+      setError(mensajeDeError(err, 'No se pudo cargar la asistencia de tu proyecto.'));
+    } finally {
+      setCargando(false);
+    }
   }, [mes, anio, semestre]);
 
+  useEffect(() => {
+    void cargar();
+  }, [cargar]);
+
+  const mostrar = (tipo: 'ok' | 'error', texto: string) => {
+    setToast({ tipo, texto });
+    setTimeout(() => setToast(null), 4000);
+  };
+
+  const aprobar = async (r: RegistroConVoluntario) => {
+    setProcesando(r.id);
+    try {
+      const res = await asistenciaApi.aprobar(r.id, true);
+      mostrar('ok', res.message || 'Horas aprobadas correctamente.');
+      await cargar();
+    } catch (err: unknown) {
+      mostrar('error', mensajeDeError(err, 'No se pudo aprobar el registro.'));
+    } finally {
+      setProcesando(null);
+    }
+  };
+
+  const confirmarObservacion = async () => {
+    if (!observando || !motivo.trim()) return;
+    setProcesando(observando.id);
+    try {
+      const res = await asistenciaApi.aprobar(observando.id, false, motivo.trim());
+      mostrar('ok', res.message || 'Registro observado.');
+      setObservando(null);
+      setMotivo('');
+      await cargar();
+    } catch (err: unknown) {
+      mostrar('error', mensajeDeError(err, 'No se pudo observar el registro.'));
+    } finally {
+      setProcesando(null);
+    }
+  };
+
+  const bloqueado = Boolean(datos?.conciliado);
   const termino = busqueda.toLowerCase();
   const filtrados = (datos?.registros ?? []).filter(
-    (r) => r.voluntario.nombre.toLowerCase().includes(termino) || r.tareas.toLowerCase().includes(termino),
+    (r) =>
+      r.voluntario.nombre.toLowerCase().includes(termino) ||
+      r.tareas.toLowerCase().includes(termino),
   );
   const horasValidas = (datos?.registros ?? [])
     .filter((r) => r.estado !== 'OBSERVADO_CATOLIDER')
@@ -54,26 +110,48 @@ export const ReceptorAsistenciaPage: React.FC = () => {
         <div>
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-purple-800 bg-purple-100 px-3 py-1 rounded-full border border-purple-200 inline-flex items-center gap-1.5">
             <Building2 className="w-3.5 h-3.5 text-purple-700" />
-            {datos?.proyecto.nombre ?? 'Proyecto receptor'} · Solo Lectura
+            {datos?.proyecto.nombre ?? 'Proyecto receptor'} · Validación de Horas
           </span>
-          <h1 className="text-2xl sm:text-3xl font-black text-cato-navy mt-2">Control de Asistencia de Catovoluntarios</h1>
+          <h1 className="text-2xl sm:text-3xl font-black text-cato-navy mt-2">
+            Control y Aprobación de Asistencia
+          </h1>
           <p className="text-sm text-cato-muted mt-0.5">
-            Consulta los días asistidos y horas cumplidas de los voluntarios asignados a tu institución.
+            Revisa y aprueba u observa los rangos de horas registrados por los catovoluntarios de tu institución.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <SelectorMes mes={mes} anio={anio} onChange={(m, a) => setPeriodo({ mes: m, anio: a })} />
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-purple-800 bg-purple-50 border border-purple-200 px-3.5 py-2 rounded-xl">
-            <Eye className="w-4 h-4" />
-            <span>Modo Consulta Supervisora</span>
-          </div>
         </div>
       </div>
+
+      {toast && (
+        <div
+          className={`px-4 py-3 rounded-xl flex items-center gap-2 text-sm font-semibold shadow-sm border ${
+            toast.tipo === 'ok'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : 'bg-rose-50 border-rose-200 text-rose-800'
+          }`}
+        >
+          {toast.tipo === 'ok' ? (
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 shrink-0" />
+          )}
+          <span>{toast.texto}</span>
+        </div>
+      )}
 
       {error && (
         <div className="bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-xl flex items-center gap-2 text-sm">
           <AlertCircle className="w-4 h-4 shrink-0" />
           {error}
+        </div>
+      )}
+
+      {bloqueado && (
+        <div className="bg-blue-50 border border-blue-200 text-cato-navy px-4 py-3 rounded-xl flex items-center gap-2 text-sm font-semibold">
+          <Lock className="w-4 h-4 shrink-0" />
+          Este mes ya fue conciliado por Pastoral: los registros son de solo lectura (RNF-06).
         </div>
       )}
 
@@ -92,7 +170,7 @@ export const ReceptorAsistenciaPage: React.FC = () => {
             <Clock className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs text-cato-muted font-medium">Horas Registradas en el Mes</p>
+            <p className="text-xs text-cato-muted font-medium">Horas Válidas en el Mes</p>
             <p className="text-xl font-black text-cato-navy">{Math.round(horasValidas * 100) / 100} hrs</p>
           </div>
         </div>
@@ -135,33 +213,74 @@ export const ReceptorAsistenciaPage: React.FC = () => {
                 <th className="py-3 px-4">Horas</th>
                 <th className="py-3 px-4">Actividad Realizada</th>
                 <th className="py-3 px-4">Estado</th>
+                <th className="py-3 px-4 text-right">Validación</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-cato-border text-sm">
-              {filtrados.map((item) => (
-                <tr key={item.id} className="hover:bg-gray-50/70 align-top">
-                  <td className="py-3 px-4">
-                    <div className="font-bold text-cato-navy">{item.voluntario.nombre}</div>
-                    <div className="text-xs text-cato-muted">{item.voluntario.carrera}</div>
-                  </td>
-                  <td className="py-3 px-4 text-xs font-semibold text-cato-slate whitespace-nowrap">{formatoFecha(item.fecha)}</td>
-                  <td className="py-3 px-4 text-xs text-cato-muted whitespace-nowrap">
-                    {item.horaIngreso} - {item.horaSalida}
-                  </td>
-                  <td className="py-3 px-4 font-bold text-cato-navy">{item.horas} hrs</td>
-                  <td className="py-3 px-4 text-xs text-cato-slate max-w-xs space-y-1">
-                    <TipoActividadBadge tipo={item.tipoActividad} />
-                    <div>{item.tareas}</div>
-                  </td>
-                  <td className="py-3 px-4">
-                    <EstadoAsistenciaBadge estado={item.estado} />
-                  </td>
-                </tr>
-              ))}
+              {filtrados.map((item) => {
+                const editable = !bloqueado && item.estado !== 'CONCILIADO_PASTORAL';
+                return (
+                  <tr key={item.id} className="hover:bg-gray-50/70 align-top">
+                    <td className="py-3 px-4">
+                      <div className="font-bold text-cato-navy">{item.voluntario.nombre}</div>
+                      <div className="text-xs text-cato-muted">{item.voluntario.carrera}</div>
+                    </td>
+                    <td className="py-3 px-4 text-xs font-semibold text-cato-slate whitespace-nowrap">
+                      {formatoFecha(item.fecha)}
+                    </td>
+                    <td className="py-3 px-4 text-xs text-cato-muted whitespace-nowrap">
+                      {item.horaIngreso} – {item.horaSalida}
+                    </td>
+                    <td className="py-3 px-4 font-bold text-cato-navy whitespace-nowrap">
+                      {item.horas} hrs
+                    </td>
+                    <td className="py-3 px-4 text-xs text-cato-slate max-w-xs space-y-1">
+                      <TipoActividadBadge tipo={item.tipoActividad} />
+                      <div>{item.tareas}</div>
+                      {item.observaciones && (
+                        <div className="text-rose-700 font-medium">Obs.: {item.observaciones}</div>
+                      )}
+                    </td>
+                    <td className="py-3 px-4">
+                      <EstadoAsistenciaBadge estado={item.estado} />
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <div className="inline-flex gap-1.5">
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          onClick={() => void aprobar(item)}
+                          disabled={
+                            !editable ||
+                            item.estado === 'APROBADO_CATOLIDER' ||
+                            procesando === item.id
+                          }
+                        >
+                          Aprobar
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setObservando(item);
+                            setMotivo(item.observaciones ?? '');
+                          }}
+                          disabled={!editable || procesando === item.id}
+                          className="text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+                        >
+                          Observar
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
               {filtrados.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-sm text-cato-muted">
-                    {cargando ? 'Cargando asistencias…' : 'No hay asistencias registradas en este mes.'}
+                  <td colSpan={7} className="py-10 text-center text-sm text-cato-muted">
+                    {cargando
+                      ? 'Cargando asistencias…'
+                      : 'No hay asistencias registradas en este mes.'}
                   </td>
                 </tr>
               )}
@@ -169,6 +288,52 @@ export const ReceptorAsistenciaPage: React.FC = () => {
           </table>
         </div>
       </div>
+
+      <Modal
+        isOpen={Boolean(observando)}
+        onClose={() => setObservando(null)}
+        title="Observar registro de jornada"
+        subtitle={
+          observando
+            ? `${observando.voluntario.nombre} · ${formatoFecha(observando.fecha)}`
+            : undefined
+        }
+        maxWidth="md"
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setObservando(null)}>
+              Cancelar
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => void confirmarObservacion()}
+              disabled={!motivo.trim()}
+              isLoading={procesando !== null}
+            >
+              Registrar observación
+            </Button>
+          </div>
+        }
+      >
+        <label
+          className="block text-sm font-semibold text-cato-navy mb-1.5"
+          htmlFor="motivo-observacion-receptor"
+        >
+          Motivo de la observación
+        </label>
+        <textarea
+          id="motivo-observacion-receptor"
+          value={motivo}
+          onChange={(e) => setMotivo(e.target.value)}
+          rows={4}
+          maxLength={1000}
+          placeholder="Ej.: El rango de horas no coincide con la asistencia real en el centro."
+          className="w-full text-sm border border-cato-border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-cato-navy/20"
+        />
+        <p className="text-xs text-cato-muted mt-1">
+          El Catovoluntario y su Catolíder verán este motivo en el estado del registro.
+        </p>
+      </Modal>
     </div>
   );
 };
