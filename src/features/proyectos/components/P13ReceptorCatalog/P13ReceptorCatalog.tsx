@@ -200,13 +200,13 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-cato-navy border border-blue-200">
+            <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-cato-navy border border-blue-200">
               Gestión {activeSemester}
             </span>
           </div>
-          <h2 className="text-xl font-extrabold text-cato-navy tracking-tight">
+          <h1 className="page-title">
             Catálogo y Ficha de Proyectos Receptores
-          </h2>
+          </h1>
           <p className="text-xs text-cato-muted mt-0.5">
             Registro de Proyectos Receptores, instituciones vinculadas, convenios activos, pasajes fijos y asignación de liderazgo (RF-10, RF-11).
           </p>
@@ -237,7 +237,7 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
             <Building2 className="w-4 h-4 text-cato-navy" />
           </div>
           <div className="text-2xl font-black text-cato-navy">{stats.total}</div>
-          <p className="text-[11px] text-cato-muted">Gestión {activeSemester}</p>
+          <p className="text-xs text-cato-muted">Gestión {activeSemester}</p>
         </div>
 
         <div className="cato-card p-4 space-y-1">
@@ -246,7 +246,7 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
             <Users className="w-4 h-4 text-cato-steel" />
           </div>
           <div className="text-2xl font-black text-cato-navy">{stats.totalCupos}</div>
-          <p className="text-[11px] text-cato-muted">Capacidad máxima autorizada</p>
+          <p className="text-xs text-cato-muted">Capacidad máxima autorizada</p>
         </div>
 
         <div className="cato-card p-4 space-y-1">
@@ -255,7 +255,7 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
             <Users className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="text-2xl font-black text-emerald-700">{stats.totalAsignados}</div>
-          <p className="text-[11px] text-cato-muted">Ubicados en centros</p>
+          <p className="text-xs text-cato-muted">Ubicados en centros</p>
         </div>
 
         <div className="cato-card p-4 space-y-1">
@@ -264,7 +264,7 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
             <Coins className="w-4 h-4 text-amber-600" />
           </div>
           <div className="text-2xl font-black text-amber-700">Bs. {stats.promedioPasajes}</div>
-          <p className="text-[11px] text-cato-muted">Tarifa fija por jornada</p>
+          <p className="text-xs text-cato-muted">Tarifa fija por jornada</p>
         </div>
       </div>
 

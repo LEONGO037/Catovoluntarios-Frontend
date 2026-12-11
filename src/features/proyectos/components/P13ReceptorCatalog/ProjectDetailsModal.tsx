@@ -54,7 +54,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
                 <span className="text-xs font-semibold text-cato-gold uppercase tracking-wider">
                   {project.macrodistrito_zona}
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-white/15 text-white font-semibold">
+                <span className="text-xs px-2 py-0.5 rounded bg-white/15 text-white font-semibold">
                   Gestión {project.semestre}
                 </span>
               </div>
@@ -69,7 +69,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
               )}
             </div>
             <div className="px-3 py-1 bg-white/10 rounded-lg text-right">
-              <div className="text-[10px] text-blue-200 uppercase font-semibold">
+              <div className="text-xs text-blue-200 uppercase font-semibold">
                 Tarifa Fija de Pasajes
               </div>
               <div className="text-base font-black text-cato-gold">
@@ -127,7 +127,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="p-3 bg-white rounded-lg border border-cato-border">
-            <div className="text-[11px] text-cato-muted font-medium flex items-center gap-1">
+            <div className="text-xs text-cato-muted font-medium flex items-center gap-1">
               <Calendar className="w-3.5 h-3.5 text-cato-steel" />
               Vigencia del Convenio
             </div>
@@ -138,7 +138,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
           </div>
 
           <div className="p-3 bg-white rounded-lg border border-cato-border">
-            <div className="text-[11px] text-cato-muted font-medium flex items-center gap-1">
+            <div className="text-xs text-cato-muted font-medium flex items-center gap-1">
               <Users className="w-3.5 h-3.5 text-cato-steel" />
               Capacidad de Voluntarios
             </div>
@@ -148,7 +148,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
           </div>
 
           <div className="p-3 bg-white rounded-lg border border-cato-border">
-            <div className="text-[11px] text-cato-muted font-medium flex items-center gap-1">
+            <div className="text-xs text-cato-muted font-medium flex items-center gap-1">
               <DollarSign className="w-3.5 h-3.5 text-cato-steel" />
               Pasaje por Jornada
             </div>
@@ -160,7 +160,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-3 bg-white rounded-lg border border-cato-border">
-            <div className="text-[11px] text-cato-muted font-medium flex items-center gap-1 mb-1.5">
+            <div className="text-xs text-cato-muted font-medium flex items-center gap-1 mb-1.5">
               <Monitor className="w-3.5 h-3.5 text-cato-steel" />
               Modalidad de Registro de Asistencia
             </div>
@@ -179,7 +179,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
           </div>
 
           <div className="p-3 bg-white rounded-lg border border-cato-border">
-            <div className="text-[11px] text-cato-muted font-medium flex items-center gap-1 mb-1.5">
+            <div className="text-xs text-cato-muted font-medium flex items-center gap-1 mb-1.5">
               <Clock className="w-3.5 h-3.5 text-cato-steel" />
               Días y Horarios Disponibles
             </div>
@@ -207,7 +207,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div className="bg-white p-2.5 rounded border border-cato-border">
-              <span className="text-[10px] uppercase font-bold text-role-catolider-primary">
+              <span className="text-xs uppercase font-bold text-role-catolider-primary">
                 Catolíder Titular
               </span>
               <p className="font-bold text-cato-navy mt-0.5">
@@ -215,7 +215,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
               </p>
             </div>
             <div className="bg-white p-2.5 rounded border border-cato-border">
-              <span className="text-[10px] uppercase font-bold text-cato-steel">
+              <span className="text-xs uppercase font-bold text-cato-steel">
                 Catolíder Aprendiz
               </span>
               <p className="font-bold text-cato-navy mt-0.5">

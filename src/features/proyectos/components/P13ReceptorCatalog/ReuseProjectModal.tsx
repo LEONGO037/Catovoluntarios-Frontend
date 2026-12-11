@@ -166,12 +166,12 @@ const ReuseProjectContent: React.FC<ReuseContentProps> = ({
       ) : (
         <>
           <div className="space-y-3 p-4 rounded-xl border border-amber-200 bg-amber-50/50">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
                 <RotateCcw className="w-4 h-4 text-amber-700" />
                 Proyectos Inactivos en la Gestión Activa ({semestreDestino})
               </h4>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
                 {proyectosInactivosActuales.length}
               </span>
             </div>
@@ -191,11 +191,11 @@ const ReuseProjectContent: React.FC<ReuseContentProps> = ({
                       <div className="font-bold text-cato-navy truncate">
                         {proj.nombre_proyecto}
                       </div>
-                      <div className="text-[11px] text-cato-slate truncate">
+                      <div className="text-xs text-cato-slate truncate">
                         Institución:{' '}
                         {proj.institucion?.nombre_institucion || proj.nombre_proyecto}
                       </div>
-                      <div className="text-[11px] text-cato-muted">
+                      <div className="text-xs text-cato-muted">
                         Zona: {proj.macrodistrito_zona} | Pasaje:{' '}
                         {formatCurrency(proj.monto_pasaje_fijo)}
                       </div>
@@ -248,7 +248,7 @@ const ReuseProjectContent: React.FC<ReuseContentProps> = ({
                       {selectedSource.institucion?.nombre_institucion ||
                         selectedSource.nombre_proyecto}
                     </div>
-                    <div className="text-[11px] text-cato-muted">
+                    <div className="text-xs text-cato-muted">
                       Supervisor: {selectedSource.nombre_supervisor_centro} | Dirección:{' '}
                       {selectedSource.direccion_exacta}
                     </div>

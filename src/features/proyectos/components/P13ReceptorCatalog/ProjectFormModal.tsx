@@ -564,7 +564,7 @@ const ProjectFormContent: React.FC<ProjectFormContentProps> = ({
             <Layers className="w-4 h-4 text-cato-gold-dark" />
             <span>2. Proyecto Receptor por Gestión ({projectToEdit?.semestre || semestre})</span>
           </div>
-          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-cato-navy border border-blue-200">
+          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-cato-navy border border-blue-200">
             Gestión {projectToEdit?.semestre || semestre}
           </span>
         </div>
@@ -675,15 +675,15 @@ const ProjectFormContent: React.FC<ProjectFormContentProps> = ({
                       : 'bg-cato-canvas border-cato-border hover:border-cato-steel'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold text-cato-navy">
                       {mod === 'DIGITAL' ? 'Digital' : 'Manual'}
                     </span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${info.badgeClass}`}>
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${info.badgeClass}`}>
                       {info.etiqueta}
                     </span>
                   </div>
-                  <p className="text-[11px] text-cato-muted mt-1">{info.descripcion}</p>
+                  <p className="text-xs text-cato-muted mt-1">{info.descripcion}</p>
                 </button>
               );
             })}
@@ -697,7 +697,7 @@ const ProjectFormContent: React.FC<ProjectFormContentProps> = ({
                   <h4 className="text-xs font-extrabold uppercase tracking-wider text-purple-900">
                     Registro de Persona Externa (Encargado del Proyecto)
                   </h4>
-                  <p className="text-[11px] text-purple-800/85 mt-0.5">
+                  <p className="text-xs text-purple-800/85 mt-0.5">
                     Al registrar el proyecto en modalidad virtual/digital, se creará automáticamente una cuenta de acceso para la persona externa y se le enviará un correo con sus credenciales temporales.
                   </p>
                 </div>
@@ -765,7 +765,7 @@ const ProjectFormContent: React.FC<ProjectFormContentProps> = ({
               variant="outline"
               size="sm"
               onClick={handleAddHorario}
-              className="text-[11px]"
+              className="text-xs"
             >
               <Plus className="w-3.5 h-3.5" />
               Agregar horario
@@ -865,7 +865,7 @@ const ProjectFormContent: React.FC<ProjectFormContentProps> = ({
                   <h4 className="text-xs font-extrabold uppercase tracking-wider text-purple-900">
                     Registro de Persona Externa (Encargado del Proyecto)
                   </h4>
-                  <p className="text-[11px] text-purple-800/85 mt-0.5">
+                  <p className="text-xs text-purple-800/85 mt-0.5">
                     Al registrar el proyecto en modalidad virtual/digital, se creará automáticamente una cuenta de acceso para la persona externa y se le enviará un correo con sus credenciales temporales.
                   </p>
                 </div>

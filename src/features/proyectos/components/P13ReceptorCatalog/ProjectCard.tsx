@@ -67,14 +67,14 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-cato-steel">
+              <span className="text-xs font-bold uppercase tracking-wider text-cato-steel">
                 {project.macrodistrito_zona}
               </span>
               <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-cato-navy font-semibold border border-blue-200">
                 Pasaje: {formatCurrency(project.monto_pasaje_fijo)} / día
               </span>
               <span
-                className={`inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-semibold border ${modalidadInfo.badgeClass}`}
+                className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-semibold border ${modalidadInfo.badgeClass}`}
               >
                 {project.modalidadAsistencia === 'MANUAL' ? (
                   <FileText className="w-3 h-3" />
@@ -84,7 +84,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
                 {modalidadInfo.etiqueta}
               </span>
               {isInactive && (
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">
                   Inactivo
                 </span>
               )}
@@ -94,7 +94,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             </h3>
             {project.institucion &&
               project.institucion.nombre_institucion !== project.nombre_proyecto && (
-                <p className="text-[11px] text-cato-muted truncate">
+                <p className="text-xs text-cato-muted truncate">
                   Institución: {project.institucion.nombre_institucion}
                 </p>
               )}
@@ -112,7 +112,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
               Supervisor: {project.nombre_supervisor_centro}
             </span>
           </div>
-          <div className="flex items-center gap-4 text-[11px]">
+          <div className="flex items-center gap-4 text-xs">
             <span className="flex items-center gap-1.5">
               <Phone className="w-3.5 h-3.5 text-cato-steel" />
               {project.telefono_contacto || 'Sin teléfono'}
@@ -125,7 +125,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         </div>
 
         <div className="mb-4">
-          <div className="text-[11px] font-semibold text-cato-slate mb-1 flex items-center gap-1">
+          <div className="text-xs font-semibold text-cato-slate mb-1 flex items-center gap-1">
             <Clock className="w-3.5 h-3.5 text-cato-steel" />
             Horarios de Asistencia:
           </div>
@@ -134,26 +134,26 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
               {project.horariosDisponibles.map((h, idx) => (
                 <span
                   key={`${h.dia}-${idx}`}
-                  className="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-cato-navy border border-cato-border font-semibold"
+                  className="text-xs px-2 py-0.5 rounded bg-slate-100 text-cato-navy border border-cato-border font-semibold"
                 >
                   {formatHorarioProyecto(h, true)}
                 </span>
               ))}
             </div>
           ) : (
-            <p className="text-[11px] text-cato-muted">Por coordinar con supervisor</p>
+            <p className="text-xs text-cato-muted">Por coordinar con supervisor</p>
           )}
         </div>
 
         <div className="mb-4">
-          <div className="text-[11px] font-semibold text-cato-slate mb-1.5">
+          <div className="text-xs font-semibold text-cato-slate mb-1.5">
             Población Atendida:
           </div>
           <div className="flex flex-wrap gap-1.5">
             {project.poblacion_objetivo.map((pob, idx) => (
               <span
                 key={idx}
-                className="text-[10px] px-2 py-0.5 rounded bg-cato-canvas text-cato-slate border border-cato-border font-medium"
+                className="text-xs px-2 py-0.5 rounded bg-cato-canvas text-cato-slate border border-cato-border font-medium"
               >
                 {pob}
               </span>
@@ -162,7 +162,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         </div>
 
         <div className="bg-cato-surface-header p-2.5 rounded-lg border border-cato-border/80 mb-4 text-xs space-y-1">
-          <div className="flex items-center justify-between text-[11px]">
+          <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-cato-slate flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5 text-role-catolider-primary" />
               Catolíder Titular:
@@ -175,7 +175,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             </span>
           </div>
           {(project.catolider_aprendiz_nombre || project.catolider_aprendiz_id) && (
-            <div className="flex items-center justify-between text-[11px] pt-1 border-t border-cato-border/50">
+            <div className="flex items-center justify-between text-xs pt-1 border-t border-cato-border/50">
               <span className="text-cato-muted">Catolíder Aprendiz:</span>
               <span className="font-medium text-cato-text truncate max-w-[140px]">
                 {project.catolider_aprendiz_nombre ||
@@ -203,7 +203,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11px] text-cato-muted mb-4">
+        <div className="flex items-center gap-1.5 text-xs text-cato-muted mb-4">
           <Calendar className="w-3.5 h-3.5 text-cato-steel" />
           <span>
             Convenio: {formatDate(project.fecha_inicio_convenio)} al{' '}
