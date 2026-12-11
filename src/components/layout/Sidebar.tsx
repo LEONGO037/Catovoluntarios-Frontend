@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -28,6 +28,7 @@ import {
   UserCog,
 } from 'lucide-react';
 import { useAuth } from '../../features/auth/hooks/useAuth';
+import { RoleBadge } from '../feedback/RoleBadge';
 import type { UserRole } from '../../types/auth.types';
 import { cn } from '../../utils/cn';
 
@@ -59,6 +60,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const userRole: UserRole = user?.rol || 'INTERESADO';
+  const [isHovered, setIsHovered] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
+  const isEffectivelyCollapsed = isCollapsed && !mobile && !isHovered && !hasFocus;
+
+  const handleFocus = (event: React.FocusEvent<HTMLElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHasFocus(true);
+  };
+
+  const handleBlur = (event: React.FocusEvent<HTMLElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHasFocus(false);
+  };
 
   const handleLogout = () => {
     logout();
@@ -294,10 +306,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       aria-label="Navegación principal"
+      onMouseEnter={() => { if (!mobile) setIsHovered(true); }}
+      onMouseLeave={() => { if (!mobile) setIsHovered(false); }}
+      onFocusCapture={handleFocus}
+      onBlurCapture={handleBlur}
       className={cn(
-        'h-dvh bg-cato-navy text-white flex flex-col shrink-0 transition-[width] duration-200 border-r border-cato-navy-dark shadow-lg z-30 sticky top-0',
-        isCollapsed ? 'w-[72px]' : 'w-[260px]',
+        'cato-sidebar group/sidebar h-dvh bg-cato-navy text-white flex flex-col shrink-0 transition-[width,box-shadow] duration-200 ease-out border-r border-cato-navy-dark shadow-lg z-30 sticky top-0',
+        isEffectivelyCollapsed ? 'w-[72px]' : 'w-[260px]',
+        isCollapsed && !isEffectivelyCollapsed && 'shadow-xl',
       )}
+      data-collapsed={isEffectivelyCollapsed}
     >
       {/* 1. Header con Logo y Semestre */}
       <div className="shrink-0 p-4 border-b border-white/10">
@@ -306,8 +324,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="w-9 h-9 rounded-xl bg-cato-gold flex items-center justify-center shrink-0 shadow-sm text-cato-navy">
               <Heart className="w-5 h-5 fill-cato-navy" />
             </div>
-            {!isCollapsed && (
-              <div className="flex flex-col truncate">
+            {!isEffectivelyCollapsed && (
+              <div className="flex flex-col truncate animate-in fade-in slide-in-from-left-1 duration-150">
                 <span className="truncate font-extrabold text-[13px] tracking-wide leading-tight text-white">
                   CATOVOLUNTARIOS
                 </span>
@@ -320,8 +338,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={onToggleCollapse}
             type="button"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-blue-200 hover:text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cato-gold transition-colors"
-            aria-label={mobile ? 'Cerrar menú' : isCollapsed ? 'Expandir menú' : 'Contraer menú'}
-            title={mobile ? 'Cerrar menú' : isCollapsed ? 'Expandir menú' : 'Contraer menú'}
+            aria-label={mobile ? 'Cerrar menú' : isCollapsed ? 'Fijar menú abierto' : 'Contraer menú'}
+            title={mobile ? 'Cerrar menú' : isCollapsed ? 'Fijar menú abierto' : 'Contraer menú'}
           >
             {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
           </button>
@@ -341,7 +359,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             return (
               <section key={idx} aria-label={group.group} className="space-y-1">
-                {!isCollapsed && (
+                {!isEffectivelyCollapsed && (
                   <p className="mb-2 flex items-center gap-2 px-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-blue-200/75">
                     <span aria-hidden="true" className="h-px w-3 shrink-0 bg-white/25" />
                     {group.group}
@@ -351,19 +369,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <NavLink
                     key={item.to}
                     to={item.to}
-                    title={isCollapsed ? item.label : undefined}
+                    title={isEffectivelyCollapsed ? item.label : undefined}
+                    aria-label={item.label}
                     className={({ isActive }) =>
                       cn(
-                        'relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition-colors duration-150 group',
+                        'relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition-[background-color,color,transform,box-shadow] duration-150 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cato-gold',
                         isActive
-                          ? 'bg-cato-gold text-cato-navy font-bold shadow-sm'
-                          : 'text-blue-100/90 hover:bg-white/10 hover:text-white',
-                        isCollapsed && 'justify-center px-0 py-2.5',
+                          ? 'bg-cato-gold text-cato-navy font-bold shadow-sm ring-1 ring-inset ring-white/35'
+                          : 'text-blue-100/90 hover:translate-x-1 hover:bg-white/10 hover:text-white',
+                        isEffectivelyCollapsed && 'justify-center px-0 py-2.5 hover:translate-x-0',
                       )
                     }
                   >
-                    <item.icon className="h-[18px] w-[18px] shrink-0 transition-transform group-hover:scale-110" />
-                    {!isCollapsed && <span className="truncate">{item.label}</span>}
+                    <item.icon className="h-[18px] w-[18px] shrink-0 transition-transform duration-150 group-hover:scale-110 group-hover:-rotate-3" />
+                    {!isEffectivelyCollapsed && <span className="truncate animate-in fade-in slide-in-from-left-1 duration-150">{item.label}</span>}
                   </NavLink>
                 ))}
               </section>
@@ -374,35 +393,45 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* 3. Footer de Usuario y Logout */}
       <div className="shrink-0 border-t border-white/10 bg-cato-navy-dark/70 p-3">
-        {!isCollapsed ? (
-          <div className="flex min-w-0 items-center gap-2">
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-bold text-white" title={user ? `${user.nombres} ${user.primerApellido}` : 'Usuario'}>
-                {user ? `${user.nombres} ${user.primerApellido}` : 'Usuario'}
-              </p>
-              <p className="mt-0.5 truncate text-[11px] text-blue-100/75" title={user?.email || ''}>
-                {user?.email || ''}
-              </p>
+        {!isEffectivelyCollapsed ? (
+          <div className="min-w-0 space-y-2 animate-in fade-in duration-150">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-xs font-bold text-white">
+                {(user?.nombres?.[0] || 'U').toLocaleUpperCase()}
+                {(user?.primerApellido?.[0] || '').toLocaleUpperCase()}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-bold text-white" title={user ? `${user.nombres} ${user.primerApellido}` : 'Usuario'}>
+                  {user ? `${user.nombres} ${user.primerApellido}` : 'Usuario'}
+                </p>
+                <p className="mt-0.5 truncate text-[11px] text-blue-100/75" title={user?.email || ''}>
+                  {user?.email || ''}
+                </p>
+              </div>
             </div>
-            <button
-              onClick={handleLogout}
-              type="button"
-              className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-rose-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cato-gold cursor-pointer"
-              aria-label="Cerrar sesión"
-              title="Cerrar sesión"
-            >
-              <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
-              <span>Salir</span>
-            </button>
+            <div className="flex min-w-0 items-center justify-between gap-2 border-t border-white/10 pt-2">
+              <RoleBadge rol={userRole} className="max-w-[172px] truncate" />
+              <button
+                onClick={handleLogout}
+                type="button"
+                className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-rose-200 transition-[background-color,color] duration-150 hover:bg-rose-500/15 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cato-gold cursor-pointer"
+                aria-label="Cerrar sesión"
+                title="Cerrar sesión"
+              >
+                <LogOut aria-hidden="true" className="h-3.5 w-3.5 transition-transform duration-150 group-hover/sidebar:-translate-x-0.5" />
+                <span>Salir</span>
+              </button>
+            </div>
           </div>
         ) : (
           <button
             onClick={handleLogout}
             type="button"
-            className="w-full flex items-center justify-center p-2 rounded-lg text-rose-300 hover:text-white hover:bg-rose-500/20 transition-colors"
+            className="w-full flex min-h-10 items-center justify-center rounded-lg text-rose-300 transition-[background-color,color] duration-150 hover:text-white hover:bg-rose-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cato-gold"
+            aria-label="Cerrar sesión"
             title="Cerrar sesión"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut aria-hidden="true" className="w-4 h-4" />
           </button>
         )}
       </div>
