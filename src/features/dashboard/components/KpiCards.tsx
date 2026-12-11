@@ -77,7 +77,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({ metrics, isLoading }) => {
                 {card.sub}
               </span>
             </div>
-            <p className="text-[11px] text-cato-muted mt-1">{card.desc}</p>
+            <p className="text-xs text-cato-muted mt-1">{card.desc}</p>
           </div>
         </div>
       ))}

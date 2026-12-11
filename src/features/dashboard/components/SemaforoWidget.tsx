@@ -112,13 +112,13 @@ export const SemaforoWidget: React.FC<SemaforoWidgetProps> = ({ data, isLoading 
               <div className="flex items-start justify-between">
                 <div>
                   <h4 className="font-bold text-xs">{item.label}</h4>
-                  <p className="text-[10px] opacity-80 mt-0.5">{item.desc}</p>
+                  <p className="text-xs opacity-80 mt-0.5">{item.desc}</p>
                 </div>
                 <item.icon className="w-4 h-4 shrink-0 opacity-90" />
               </div>
               <div className="flex items-end justify-between pt-2 border-t border-black/5">
                 <span className="text-2xl font-black">{item.count}</span>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${item.badge}`}>
+                <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${item.badge}`}>
                   {item.pct}%
                 </span>
               </div>

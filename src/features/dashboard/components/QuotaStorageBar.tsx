@@ -38,7 +38,7 @@ export const QuotaStorageBar: React.FC<QuotaStorageBarProps> = ({ data, isLoadin
 
         <div className="flex items-center gap-2">
           <span className="text-2xl font-black text-cato-navy">{porcentajeGlobal}%</span>
-          <div className="text-left text-[11px] leading-tight text-cato-muted">
+          <div className="text-left text-xs leading-tight text-cato-muted">
             <p className="font-bold text-cato-slate">{totalOcupados} / {totalCupos} cupos</p>
             <p>cubiertos en {data.semestre}</p>
           </div>
@@ -99,7 +99,7 @@ export const QuotaStorageBar: React.FC<QuotaStorageBarProps> = ({ data, isLoadin
                     style={{ backgroundColor: hoveredProject.color }}
                   />
                   <span className="font-bold">{hoveredProject.nombre}</span>
-                  <span className="text-blue-200 text-[11px]">({hoveredProject.poblacion})</span>
+                  <span className="text-blue-200 text-xs">({hoveredProject.poblacion})</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="bg-white/20 px-2 py-0.5 rounded font-mono font-bold">
@@ -134,7 +134,7 @@ export const QuotaStorageBar: React.FC<QuotaStorageBarProps> = ({ data, isLoadin
                       <h4 className="font-bold text-xs text-cato-navy truncate">{p.nombre}</h4>
                     </div>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                      className={`text-xs font-bold px-2 py-0.5 rounded-full shrink-0 ${
                         isFull
                           ? 'bg-purple-100 text-purple-800 border border-purple-200'
                           : isWarning
@@ -157,7 +157,7 @@ export const QuotaStorageBar: React.FC<QuotaStorageBarProps> = ({ data, isLoadin
                     />
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] text-cato-muted font-medium pt-0.5">
+                  <div className="flex items-center justify-between text-xs text-cato-muted font-medium pt-0.5">
                     <span>{p.cupoOcupado} de {p.cupoMaximo} cubiertos</span>
                     <span className="font-bold text-cato-slate">{p.porcentaje}%</span>
                   </div>

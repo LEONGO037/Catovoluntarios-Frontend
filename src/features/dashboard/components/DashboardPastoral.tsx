@@ -105,7 +105,7 @@ export const DashboardPastoral: React.FC = () => {
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black text-cato-navy">
+          <h1 className="page-title">
             Bienvenido(a), {user ? `${user.nombres} ${user.primerApellido}` : 'Usuario'}
           </h1>
           <p className="text-xs sm:text-sm text-cato-muted max-w-2xl">
