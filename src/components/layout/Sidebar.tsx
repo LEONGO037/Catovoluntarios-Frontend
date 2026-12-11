@@ -318,12 +318,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
       item.roles.includes(userRole) && (location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)),
     ),
   )?.group;
-  const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
-  const defaultExpandedGroup = activeGroupName ?? navGroups.find((group) => group.roles.includes(userRole))?.group ?? null;
-  const visibleExpandedGroup = expandedGroup ?? defaultExpandedGroup;
+  const [expandedGroups, setExpandedGroups] = useState<string[]>(() => activeGroupName ? [activeGroupName] : []);
 
   useEffect(() => {
-    setExpandedGroup(null);
+    if (!activeGroupName) return;
+    setExpandedGroups((current) => current.includes(activeGroupName) ? current : [...current, activeGroupName]);
   }, [activeGroupName]);
 
   return (
@@ -388,8 +387,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             const visibleItems = group.items.filter((item) => item.roles.includes(userRole));
             if (visibleItems.length === 0) return null;
 
-            const isGroupExpanded = visibleExpandedGroup === group.group;
-            const isActiveGroup = activeGroupName === group.group;
+            const isGroupExpanded = expandedGroups.includes(group.group);
             const groupContentId = `sidebar-group-${groupIndex}`;
 
             return (
@@ -400,19 +398,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   aria-expanded={isGroupExpanded}
                   aria-controls={groupContentId}
                   title={isEffectivelyCollapsed ? group.group : undefined}
-                  onClick={() => setExpandedGroup(isGroupExpanded ? '' : group.group)}
+                  onClick={() => setExpandedGroups((current) =>
+                    isGroupExpanded
+                      ? current.filter((expandedGroup) => expandedGroup !== group.group)
+                      : [...current, group.group],
+                  )}
                   className={cn(
                     'group flex min-h-10 w-full items-center gap-2 rounded-xl text-left text-[10px] font-bold uppercase tracking-[0.12em] transition-[background-color,color,transform] duration-150 hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cato-gold',
                     isEffectivelyCollapsed ? 'mx-auto h-11 w-11 justify-center px-0 hover:scale-105' : 'justify-between px-2.5',
-                    isActiveGroup || isGroupExpanded ? 'text-cato-gold' : 'text-blue-200/75 hover:text-blue-100',
+                    isGroupExpanded ? 'bg-white/[0.08] text-white' : 'text-blue-200/75 hover:text-white',
                   )}
                 >
                   <span className={cn('flex min-w-0 items-center', isEffectivelyCollapsed ? 'justify-center' : 'gap-2')}>
                     <span
                       className={cn(
                         'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-[background-color,color,transform] duration-150',
-                        isActiveGroup || isGroupExpanded
-                          ? 'bg-cato-gold/15 text-cato-gold'
+                        isGroupExpanded
+                          ? 'bg-white/10 text-blue-50'
                           : 'text-blue-200/80 group-hover:scale-110 group-hover:bg-white/10 group-hover:text-white',
                       )}
                     >
@@ -421,7 +423,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {!isEffectivelyCollapsed && <span className="truncate">{group.group}</span>}
                   </span>
                   {!isEffectivelyCollapsed && (
-                    <ChevronDown aria-hidden="true" className={cn('h-3.5 w-3.5 shrink-0 transition-transform duration-200', isGroupExpanded && 'rotate-180 text-cato-gold')} />
+                    <ChevronDown aria-hidden="true" className={cn('h-3.5 w-3.5 shrink-0 transition-transform duration-200', isGroupExpanded && 'rotate-180 text-blue-100')} />
                   )}
                 </button>
                 <div
