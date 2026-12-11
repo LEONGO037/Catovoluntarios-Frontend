@@ -47,6 +47,7 @@ export const P20BaseMadre: React.FC = () => {
 
   // Modales
   const [voluntarioPremiosModal, setVoluntarioPremiosModal] = useState<VoluntarioBaseMadre | null>(null);
+  const [errorPremio, setErrorPremio] = useState('');
   const [showNuevoPremioModal, setShowNuevoPremioModal] = useState<boolean>(false);
   const [premioForm, setPremioForm] = useState<GuardarPremioDTO>({
     idUsuario: 1,
@@ -123,8 +124,8 @@ export const P20BaseMadre: React.FC = () => {
       setNotificacion('¡Premio e incentivo registrado con éxito en la Base Madre!');
       cargarBaseMadre();
       setTimeout(() => setNotificacion(null), 4000);
-    } catch (err: any) {
-      alert(err.message || 'Error guardando premio');
+    } catch (err: unknown) {
+      setErrorPremio(err instanceof Error ? err.message : 'No se pudo guardar el premio.');
     }
   };
 
@@ -138,7 +139,7 @@ export const P20BaseMadre: React.FC = () => {
               Historial y Reconocimientos
             </span>
           </div>
-          <h1 className="text-2xl font-extrabold text-cato-navy mt-1 tracking-tight flex items-center gap-2">
+          <h1 className="page-title mt-1 flex items-center gap-2">
             <Award className="w-6 h-6 text-cato-gold" />
             Base Madre Histórica & Preselección de Premiaciones
           </h1>
@@ -189,7 +190,7 @@ export const P20BaseMadre: React.FC = () => {
         >
           <BookOpen className="w-4 h-4" />
           Base Madre Histórica Multi-Semestre
-          <span className="bg-blue-100 text-cato-navy text-[10px] px-2 py-0.5 rounded-full font-mono font-bold">
+          <span className="bg-blue-100 text-cato-navy text-xs px-2 py-0.5 rounded-full font-mono font-bold">
             {kpis.totalHistoricos} Voluntarios
           </span>
         </button>
@@ -205,7 +206,7 @@ export const P20BaseMadre: React.FC = () => {
         >
           <Trophy className="w-4 h-4 text-cato-gold" />
           Preselección y Ranking de Voluntarios Destacados
-          <span className="bg-amber-100 text-amber-800 text-[10px] px-2 py-0.5 rounded-full font-mono font-bold">
+          <span className="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-full font-mono font-bold">
             Top Podio
           </span>
         </button>
@@ -225,7 +226,7 @@ export const P20BaseMadre: React.FC = () => {
               <div className="text-3xl font-black text-slate-800 mt-1">
                 {kpis.totalHistoricos}
               </div>
-              <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1 mt-1">
+              <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1 mt-1">
                 <CheckCircle2 className="w-3.5 h-3.5" /> 100% registros consolidados
               </span>
             </div>
@@ -237,7 +238,7 @@ export const P20BaseMadre: React.FC = () => {
               <div className="text-3xl font-black text-cato-navy mt-1">
                 {kpis.horasSocialesCertificadas.toLocaleString()} hrs
               </div>
-              <span className="text-[11px] text-blue-600 font-semibold mt-1 block">
+              <span className="text-xs text-blue-600 font-semibold mt-1 block">
                 Periodo 2023-2 a 2026-2
               </span>
             </div>
@@ -249,7 +250,7 @@ export const P20BaseMadre: React.FC = () => {
               <div className="text-3xl font-black text-amber-600 mt-1">
                 {kpis.totalSuperPro}
               </div>
-              <span className="text-[11px] text-amber-700 font-semibold mt-1 block">
+              <span className="text-xs text-amber-700 font-semibold mt-1 block">
                 Candidatos a Catolíderes
               </span>
             </div>
@@ -261,7 +262,7 @@ export const P20BaseMadre: React.FC = () => {
               <div className="text-3xl font-black text-emerald-700 mt-1">
                 {kpis.activosSemestreActual}
               </div>
-              <span className="text-[11px] text-slate-500 font-semibold mt-1 block">
+              <span className="text-xs text-slate-500 font-semibold mt-1 block">
                 14 proyectos receptores en convenio
               </span>
             </div>
@@ -331,7 +332,7 @@ export const P20BaseMadre: React.FC = () => {
 
           {/* Tabla Base Madre */}
           <div className="cato-card p-0 overflow-hidden shadow-card">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0}>
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-[#F8FAFC] border-b border-slate-200 text-cato-navy font-bold">
@@ -363,11 +364,11 @@ export const P20BaseMadre: React.FC = () => {
                           <div className="font-extrabold text-slate-900 text-sm">
                             {vol.nombreCompleto}
                           </div>
-                          <div className="text-[11px] text-slate-500 font-medium">
+                          <div className="text-xs text-slate-500 font-medium">
                             {vol.carrera}
                           </div>
                           {vol.email && (
-                            <div className="text-[10px] text-blue-600 font-mono mt-0.5">
+                            <div className="text-xs text-blue-600 font-mono mt-0.5">
                               {vol.email}
                             </div>
                           )}
@@ -396,7 +397,7 @@ export const P20BaseMadre: React.FC = () => {
                         {/* Nivel Calculado */}
                         <td className="py-3 px-3 text-center">
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black border ${
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black border ${
                               isSuperPro
                                 ? 'bg-amber-100 text-amber-900 border-amber-300'
                                 : isPro
@@ -426,13 +427,13 @@ export const P20BaseMadre: React.FC = () => {
                               <span>{vol.totalPremios} {vol.totalPremios === 1 ? 'Premio' : 'Premios'}</span>
                             </button>
                           ) : (
-                            <span className="text-[11px] text-slate-400 font-medium">—</span>
+                            <span className="text-xs text-slate-400 font-medium">—</span>
                           )}
                         </td>
 
                         {/* Estado */}
                         <td className="py-3 px-3 text-center">
-                          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <span className="inline-block px-2 py-0.5 rounded text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                             {vol.estado}
                           </span>
                         </td>
@@ -446,9 +447,10 @@ export const P20BaseMadre: React.FC = () => {
                                 ...p,
                                 idUsuario: vol.id,
                               }));
+                              setErrorPremio('');
                               setShowNuevoPremioModal(true);
                             }}
-                            className="px-2.5 py-1 rounded border border-slate-300 text-slate-700 hover:bg-cato-navy hover:text-white hover:border-cato-navy text-[11px] font-bold transition-all"
+                            className="px-2.5 py-1 rounded border border-slate-300 text-slate-700 hover:bg-cato-navy hover:text-white hover:border-cato-navy text-xs font-bold transition-all"
                           >
                             + Premiar
                           </button>
@@ -482,7 +484,7 @@ export const P20BaseMadre: React.FC = () => {
                       'Score = (Horas_Semestre × 0.4) + (Semáforos_Morados × 15) + (Eval_Institución × 5) + (Bonus_SuperPro: 10)'}
                   </code>
                 </p>
-                <p className="text-[11px] text-amber-800 mt-1.5 leading-relaxed">
+                <p className="text-xs text-amber-800 mt-1.5 leading-relaxed">
                   Preselección matemática transparente para las Becas Misión y el reconocimiento institucional de Pastoral Universitaria UCB.
                 </p>
               </div>
@@ -490,7 +492,7 @@ export const P20BaseMadre: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setShowNuevoPremioModal(true)}
+              onClick={() => { setErrorPremio(''); setShowNuevoPremioModal(true); }}
               className="btn-cta text-xs whitespace-nowrap flex items-center gap-1.5 shadow-sm shrink-0"
             >
               <PlusCircle className="w-4 h-4" />
@@ -503,7 +505,7 @@ export const P20BaseMadre: React.FC = () => {
             {/* 2do Lugar (Plata) */}
             {podio[1] && (
               <div className="cato-card p-5 border-2 border-slate-300 relative overflow-hidden flex flex-col justify-between shadow-sm order-2 md:order-1 h-[270px]">
-                <div className="absolute top-0 right-0 bg-slate-300 text-slate-800 text-[10px] font-black px-3 py-0.5 rounded-bl">
+                <div className="absolute top-0 right-0 bg-slate-300 text-slate-800 text-xs font-black px-3 py-0.5 rounded-bl">
                   <StatusIcon name="medal" /> 2° LUGAR PLATA
                 </div>
                 <div>
@@ -521,29 +523,29 @@ export const P20BaseMadre: React.FC = () => {
 
                   <div className="grid grid-cols-3 gap-1 bg-slate-50 p-2 rounded-lg text-center text-xs my-2 border border-slate-200">
                     <div>
-                      <span className="text-slate-400 block text-[9px] font-bold">HORAS</span>
+                      <span className="text-slate-400 block text-xs font-bold">HORAS</span>
                       <strong className="text-cato-navy">{podio[1].horasSemestre} h</strong>
                     </div>
                     <div>
-                      <span className="text-slate-400 block text-[9px] font-bold">MORADOS</span>
+                      <span className="text-slate-400 block text-xs font-bold">MORADOS</span>
                       <strong className="text-purple-700">{podio[1].semaforosMorados} <StatusIcon name="dot" /></strong>
                     </div>
                     <div>
-                      <span className="text-slate-400 block text-[9px] font-bold">SCORE</span>
+                      <span className="text-slate-400 block text-xs font-bold">SCORE</span>
                       <strong className="text-slate-900">{podio[1].score} pts</strong>
                     </div>
                   </div>
 
-                  <p className="text-[11px] text-slate-600 italic line-clamp-2">
+                  <p className="text-xs text-slate-600 italic line-clamp-2">
                     "{podio[1].merito}"
                   </p>
                 </div>
 
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <span className="text-[10px] font-bold bg-blue-100 text-blue-900 px-2 py-0.5 rounded border border-blue-200">
+                  <span className="text-xs font-bold bg-blue-100 text-blue-900 px-2 py-0.5 rounded border border-blue-200">
                     {podio[1].nivel}
                   </span>
-                  <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
+                  <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Aprobado Retiro
                   </span>
                 </div>
@@ -553,7 +555,7 @@ export const P20BaseMadre: React.FC = () => {
             {/* 1er Lugar (Oro - Card central más alta) */}
             {podio[0] && (
               <div className="bg-gradient-to-b from-amber-50 via-white to-amber-50/40 rounded-2xl border-2 border-cato-gold p-6 relative overflow-hidden flex flex-col justify-between shadow-xl order-1 md:order-2 h-[310px]">
-                <div className="absolute top-0 right-0 bg-cato-gold text-cato-navy text-[11px] font-black px-3.5 py-1 rounded-bl shadow-sm">
+                <div className="absolute top-0 right-0 bg-cato-gold text-cato-navy text-xs font-black px-3.5 py-1 rounded-bl shadow-sm">
                   <StatusIcon name="trophy" /> 1° LUGAR ORO DESTACADO
                 </div>
                 <div>
@@ -571,15 +573,15 @@ export const P20BaseMadre: React.FC = () => {
 
                   <div className="grid grid-cols-3 gap-1 bg-amber-100/70 p-2.5 rounded-xl text-center text-xs my-2.5 border border-amber-300">
                     <div>
-                      <span className="text-amber-800 block text-[10px] font-extrabold">HORAS SEM.</span>
+                      <span className="text-amber-800 block text-xs font-extrabold">HORAS SEM.</span>
                       <strong className="text-cato-navy text-sm">{podio[0].horasSemestre} h</strong>
                     </div>
                     <div>
-                      <span className="text-amber-800 block text-[10px] font-extrabold">MORADOS</span>
+                      <span className="text-amber-800 block text-xs font-extrabold">MORADOS</span>
                       <strong className="text-purple-700 text-sm">{podio[0].semaforosMorados} <StatusIcon name="dot" /></strong>
                     </div>
                     <div>
-                      <span className="text-amber-800 block text-[10px] font-extrabold">SCORE</span>
+                      <span className="text-amber-800 block text-xs font-extrabold">SCORE</span>
                       <strong className="text-amber-950 text-sm font-black">{podio[0].score} pts</strong>
                     </div>
                   </div>
@@ -603,7 +605,7 @@ export const P20BaseMadre: React.FC = () => {
             {/* 3er Lugar (Bronce) */}
             {podio[2] && (
               <div className="cato-card p-5 border-2 border-amber-200 relative overflow-hidden flex flex-col justify-between shadow-sm order-3 h-[270px]">
-                <div className="absolute top-0 right-0 bg-amber-200 text-amber-900 text-[10px] font-black px-3 py-0.5 rounded-bl">
+                <div className="absolute top-0 right-0 bg-amber-200 text-amber-900 text-xs font-black px-3 py-0.5 rounded-bl">
                   <StatusIcon name="medal" /> 3° LUGAR BRONCE
                 </div>
                 <div>
@@ -621,29 +623,29 @@ export const P20BaseMadre: React.FC = () => {
 
                   <div className="grid grid-cols-3 gap-1 bg-slate-50 p-2 rounded-lg text-center text-xs my-2 border border-slate-200">
                     <div>
-                      <span className="text-slate-400 block text-[9px] font-bold">HORAS</span>
+                      <span className="text-slate-400 block text-xs font-bold">HORAS</span>
                       <strong className="text-cato-navy">{podio[2].horasSemestre} h</strong>
                     </div>
                     <div>
-                      <span className="text-slate-400 block text-[9px] font-bold">MORADOS</span>
+                      <span className="text-slate-400 block text-xs font-bold">MORADOS</span>
                       <strong className="text-purple-700">{podio[2].semaforosMorados} <StatusIcon name="dot" /></strong>
                     </div>
                     <div>
-                      <span className="text-slate-400 block text-[9px] font-bold">SCORE</span>
+                      <span className="text-slate-400 block text-xs font-bold">SCORE</span>
                       <strong className="text-slate-900">{podio[2].score} pts</strong>
                     </div>
                   </div>
 
-                  <p className="text-[11px] text-slate-600 italic line-clamp-2">
+                  <p className="text-xs text-slate-600 italic line-clamp-2">
                     "{podio[2].merito}"
                   </p>
                 </div>
 
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <span className="text-[10px] font-bold bg-blue-100 text-blue-900 px-2 py-0.5 rounded border border-blue-200">
+                  <span className="text-xs font-bold bg-blue-100 text-blue-900 px-2 py-0.5 rounded border border-blue-200">
                     {podio[2].nivel}
                   </span>
-                  <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
+                  <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Aprobado Retiro
                   </span>
                 </div>
@@ -663,7 +665,7 @@ export const P20BaseMadre: React.FC = () => {
               </span>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0}>
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-[#F8FAFC] border-b border-slate-200 text-cato-navy font-bold">
@@ -698,7 +700,7 @@ export const P20BaseMadre: React.FC = () => {
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-extrabold text-slate-900">{item.nombreCompleto}</div>
-                        <div className="text-[11px] text-slate-500 font-mono">
+                        <div className="text-xs text-slate-500 font-mono">
                           {item.ci} · <span className="font-sans">{item.carrera}</span>
                         </div>
                       </td>
@@ -713,7 +715,7 @@ export const P20BaseMadre: React.FC = () => {
                         {item.evaluacionInstitucion} / 5.0
                       </td>
                       <td className="py-3 px-3 text-center">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">
+                        <span className="px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-800">
                           {item.nivel}
                         </span>
                       </td>
@@ -724,11 +726,11 @@ export const P20BaseMadre: React.FC = () => {
                       </td>
                       <td className="py-3 px-3 text-center">
                         {item.aprobadoRetiro ? (
-                          <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                          <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                             Aprobado <StatusIcon name="check" />
                           </span>
                         ) : (
-                          <span className="text-[11px] text-slate-400 font-medium">Regular</span>
+                          <span className="text-xs text-slate-400 font-medium">Regular</span>
                         )}
                       </td>
                     </tr>
@@ -779,12 +781,12 @@ export const P20BaseMadre: React.FC = () => {
                     <span className="font-bold text-purple-900 text-xs">
                       {premio.nombrePremio}
                     </span>
-                    <span className="text-[10px] font-mono font-bold bg-purple-200 text-purple-900 px-2 py-0.5 rounded">
+                    <span className="text-xs font-mono font-bold bg-purple-200 text-purple-900 px-2 py-0.5 rounded">
                       Semestre {premio.semestre}
                     </span>
                   </div>
                   {premio.categoria && (
-                    <span className="inline-block text-[10px] font-semibold text-purple-700 bg-white px-2 py-0.5 rounded border border-purple-200">
+                    <span className="inline-block text-xs font-semibold text-purple-700 bg-white px-2 py-0.5 rounded border border-purple-200">
                       Categoría: {premio.categoria}
                     </span>
                   )}
@@ -792,7 +794,7 @@ export const P20BaseMadre: React.FC = () => {
                     {premio.descripcion}
                   </p>
                   {premio.nombreProyecto && (
-                    <div className="text-[11px] text-slate-500 flex items-center gap-1 pt-1 border-t border-purple-100">
+                    <div className="text-xs text-slate-500 flex items-center gap-1 pt-1 border-t border-purple-100">
                       <Building2 className="w-3 h-3 text-slate-400" />
                       <span>{premio.nombreProyecto}</span>
                     </div>
@@ -843,7 +845,8 @@ export const P20BaseMadre: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleGuardarPremio} className="space-y-3 text-xs">
+            <form onSubmit={handleGuardarPremio} className="space-y-3 text-sm">
+              {errorPremio && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-rose-800">{errorPremio}</p>}
               <div>
                 <label className="block font-bold text-cato-navy mb-1">
                   Voluntario a Distinguir
