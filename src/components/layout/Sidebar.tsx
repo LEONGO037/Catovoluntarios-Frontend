@@ -375,29 +375,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* 3. Footer de Usuario y Logout */}
       <div className="shrink-0 border-t border-white/10 bg-cato-navy-dark/70 p-3">
         {!isCollapsed ? (
-          <div className="space-y-3">
-            <div className="min-w-0">
-              <div className="truncate">
-                <p className="text-xs font-bold text-white truncate">
-                  {user ? `${user.nombres} ${user.primerApellido}` : 'Usuario'}
-                </p>
-                <p className="mt-0.5 truncate text-[11px] text-blue-100/75">
-                  {user?.email || ''}
-                </p>
-              </div>
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs font-bold text-white" title={user ? `${user.nombres} ${user.primerApellido}` : 'Usuario'}>
+                {user ? `${user.nombres} ${user.primerApellido}` : 'Usuario'}
+              </p>
+              <p className="mt-0.5 truncate text-[11px] text-blue-100/75" title={user?.email || ''}>
+                {user?.email || ''}
+              </p>
             </div>
-            <div className="flex justify-end pt-1">
-              <button
-                onClick={handleLogout}
-                type="button"
-                className="flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-rose-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cato-gold cursor-pointer"
-                aria-label="Cerrar sesión"
-                title="Cerrar sesión"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Salir</span>
-              </button>
-            </div>
+            <button
+              onClick={handleLogout}
+              type="button"
+              className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-rose-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cato-gold cursor-pointer"
+              aria-label="Cerrar sesión"
+              title="Cerrar sesión"
+            >
+              <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>Salir</span>
+            </button>
           </div>
         ) : (
           <button
