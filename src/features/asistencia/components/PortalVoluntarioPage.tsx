@@ -1,5 +1,5 @@
 /* oxlint-disable react/set-state-in-effect */
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   Clock,
   Building2,
@@ -188,25 +188,32 @@ export const PortalVoluntarioPage: React.FC = () => {
   const [actividad, setActividad] = useState('');
   const [toast, setToast] = useState<{ tipo: 'success' | 'error'; mensaje: string } | null>(null);
 
+  const consulta = useRef<AbortController | null>(null);
   const cargarResumen = useCallback(async () => {
+    consulta.current?.abort();
+    const controller = new AbortController();
+    consulta.current = controller;
     setCargando(true);
     try {
       const data = await apiClient.get<PortalResumenResponse>(
-        `/portal-voluntario/resumen?semestre=${encodeURIComponent(semestre)}`,
+        `/portal-voluntario/resumen?semestre=${encodeURIComponent(semestre)}`, { signal: controller.signal },
       );
-      setResumen(data);
+      if (!controller.signal.aborted) setResumen(data);
     } catch (err: unknown) {
+      if (controller.signal.aborted) return;
+      setResumen(null);
       setToast({
         tipo: 'error',
         mensaje: mensajeDeError(err, 'No se pudo cargar tu información de voluntariado.'),
       });
     } finally {
-      setCargando(false);
+      if (!controller.signal.aborted) setCargando(false);
     }
   }, [semestre]);
 
   useEffect(() => {
     void cargarResumen();
+    return () => consulta.current?.abort();
   }, [cargarResumen]);
 
   const minutosCalculados = useMemo(
@@ -218,9 +225,11 @@ export const PortalVoluntarioPage: React.FC = () => {
     [minutosCalculados],
   );
 
+  const habilitado = resumen?.asignacion?.semestre === semestre
+    && resumen.asignacion.habilitadoCampo && resumen.asignacion.polizaValidada;
   const handleRegistrarHoras = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!actividad.trim()) return;
+    if (!actividad.trim() || guardando || cargando || !habilitado) return;
     if (minutosCalculados === null || minutosCalculados <= 0) {
       setToast({
         tipo: 'error',
@@ -245,7 +254,7 @@ export const PortalVoluntarioPage: React.FC = () => {
         tipo: 'success',
         mensaje:
           resp?.message ||
-          `¡Jornada registrada (${duracionTexto}) y enviada a tu Catolíder para validación!`,
+          `¡Jornada registrada (${duracionTexto}) y enviada al encargado del proyecto para validación!`,
       });
       await cargarResumen();
       setTimeout(() => setToast(null), 5000);
@@ -470,6 +479,10 @@ export const PortalVoluntarioPage: React.FC = () => {
                 <PlusCircle className="w-4 h-4 text-cato-gold" />
                 Registrar Asistencia por Horario
               </h3>
+              {!habilitado && <p className="mb-3 rounded-lg bg-cato-canvas p-3 text-sm text-cato-slate">
+                {resumen?.asignacion ? 'Para registrar horas necesitas la póliza validada y la inducción completada.'
+                  : 'Para registrar horas necesitas una asignación habilitada en esta gestión.'}
+              </p>}
               <form onSubmit={handleRegistrarHoras} className="space-y-2.5">
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
@@ -562,7 +575,7 @@ export const PortalVoluntarioPage: React.FC = () => {
                   variant="cta"
                   size="sm"
                   type="submit"
-                  disabled={guardando || !minutosCalculados}
+                  disabled={guardando || cargando || !habilitado || !minutosCalculados}
                   className="w-full font-bold"
                 >
                   {guardando ? 'Registrando...' : 'Registrar Asistencia'}
