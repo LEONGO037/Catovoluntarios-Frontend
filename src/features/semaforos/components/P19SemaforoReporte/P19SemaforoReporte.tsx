@@ -6,7 +6,6 @@ import {
   Users,
   AlertTriangle,
   CheckCircle2,
-  Clock,
   Sparkles,
   Phone,
 } from 'lucide-react';
@@ -42,7 +41,7 @@ export const P19SemaforoReporte: React.FC = () => {
 
   useEffect(() => {
     dashboardService
-      .getCuposProyectos()
+      .getCuposProyectos(semestreActivo)
       .then((res) => {
         if (res && res.proyectos && res.proyectos.length > 0) {
           const visibles =
@@ -54,15 +53,27 @@ export const P19SemaforoReporte: React.FC = () => {
             nombre: p.nombre,
           }));
           setListaProyectos(lista);
-          setProyectoId(lista[0].id);
+          setProyectoId((prev) =>
+            lista.some((p) => p.id === prev) ? prev : lista[0].id,
+          );
         }
       })
       .catch((err) => console.error('Error cargando proyectos para semaforo:', err));
-  }, [user?.rol, user?.proyectoAsignadoId]);
+  }, [user?.rol, user?.proyectoAsignadoId, semestreActivo]);
+
+  const normalizarColor = (raw?: string): ColorSemaforo => {
+    const lower = (raw || 'verde').trim().toLowerCase();
+    if (lower === 'morado') return 'Morado';
+    if (lower === 'amarillo') return 'Amarillo';
+    if (lower === 'rojo') return 'Rojo';
+    return 'Verde';
+  };
 
   // Cargar datos
   const cargarDatos = useCallback(async () => {
+    if (!proyectoId) return;
     setIsLoading(true);
+    setNotificacion(null);
     setVoluntarios([]);
     try {
       const data = await semaforosService.obtenerReportesProyecto(
@@ -71,8 +82,12 @@ export const P19SemaforoReporte: React.FC = () => {
         anioActivo,
         semestreActivo,
       );
-      setVoluntarios(data.voluntarios);
-      setEnviado(data.voluntarios.length > 0 && data.voluntarios.every((v) => v.reportado));
+      const normalizados = data.voluntarios.map((v) => ({
+        ...v,
+        colorSemaforo: normalizarColor(v.colorSemaforo),
+      }));
+      setVoluntarios(normalizados);
+      setEnviado(normalizados.length > 0 && normalizados.every((v) => v.reportado));
     } catch (error) {
       console.error('Error cargando reportes:', error);
     } finally {
@@ -87,17 +102,15 @@ export const P19SemaforoReporte: React.FC = () => {
   // Cambiar color de semáforo
   const handleColorChange = (idAsignacion: number, color: ColorSemaforo) => {
     setVoluntarios((prev) =>
-      prev.map((v) => {
-        if (v.idAsignacion === idAsignacion) {
-          const autoNotificar = color === 'Rojo' ? true : v.notificarAbandono;
-          return {
-            ...v,
-            colorSemaforo: color,
-            notificarAbandono: autoNotificar,
-          };
-        }
-        return v;
-      }),
+      prev.map((v) =>
+        v.idAsignacion === idAsignacion
+          ? {
+              ...v,
+              colorSemaforo: color,
+              notificarAbandono: color === 'Rojo',
+            }
+          : v,
+      ),
     );
   };
 
@@ -112,37 +125,42 @@ export const P19SemaforoReporte: React.FC = () => {
     );
   };
 
-  // Toggle notificación abandono
-  const handleToggleAbandono = (idAsignacion: number) => {
-    setVoluntarios((prev) =>
-      prev.map((v) =>
-        v.idAsignacion === idAsignacion
-          ? { ...v, notificarAbandono: !v.notificarAbandono }
-          : v,
-      ),
-    );
-  };
-
   async function guardarPlanilla() {
     const pendientes = voluntarios.filter((v) => !v.observacionesDesempeno.trim()).length;
     if (pendientes) {
-      setNotificacion({ tipo: 'warning', mensaje: 'Quedan ' + pendientes + ' voluntarios sin justificación.' });
+      setNotificacion({
+        tipo: 'warning',
+        mensaje: `Quedan ${pendientes} voluntario(s) sin justificación obligatoria.`,
+      });
       return;
     }
     setGuardando(true);
+    setNotificacion(null);
     try {
-      await cierre.guardarPlanilla(proyectoId, semestreActivo, voluntarios.map((v) => ({
-        idAsignacion: v.idAsignacion,
-        mes: mesSeleccionado,
-        anio: anioActivo,
-        colorSemaforo: v.colorSemaforo,
-        observacionesDesempeno: v.observacionesDesempeno.trim(),
-        notificarAbandono: v.notificarAbandono,
-      })));
+      await cierre.guardarPlanilla(
+        proyectoId,
+        semestreActivo,
+        voluntarios.map((v) => ({
+          idAsignacion: v.idAsignacion,
+          mes: mesSeleccionado,
+          anio: anioActivo,
+          colorSemaforo: v.colorSemaforo,
+          observacionesDesempeno: v.observacionesDesempeno.trim(),
+          notificarAbandono: v.colorSemaforo === 'Rojo',
+        })),
+      );
+      setVoluntarios((prev) => prev.map((v) => ({ ...v, reportado: true })));
       setEnviado(true);
-      setNotificacion({ tipo: 'success', mensaje: 'Planilla mensual guardada.' });
+      setNotificacion({
+        tipo: 'success',
+        mensaje: `Planilla mensual de ${mesSeleccionado} ${anioActivo} guardada correctamente.`,
+      });
     } catch (error) {
-      setNotificacion({ tipo: 'error', mensaje: error instanceof Error ? error.message : 'No se pudo guardar la planilla.' });
+      setNotificacion({
+        tipo: 'error',
+        mensaje:
+          error instanceof Error ? error.message : 'No se pudo guardar la planilla.',
+      });
     } finally {
       setGuardando(false);
     }
@@ -172,18 +190,6 @@ export const P19SemaforoReporte: React.FC = () => {
           <p className="text-xs text-cato-muted mt-0.5">
             Supervisión cualitativa mensual y sistema de alerta temprana para los voluntarios del proyecto asignado.
           </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <button
-            onClick={() => void guardarPlanilla()}
-            disabled={isLoading || guardando || !voluntarios.length}
-            className="btn-cta text-xs flex items-center gap-1.5 shadow-sm"
-            type="button"
-          >
-            <Save className="w-4 h-4" />
-            {guardando ? 'Guardando…' : 'Guardar'}
-          </button>
         </div>
       </div>
 
@@ -348,18 +354,18 @@ export const P19SemaforoReporte: React.FC = () => {
             </h2>
             <span className="text-xs text-cato-muted">({voluntarios.length} evaluados)</span>
           </div>
-          <div className="flex items-center gap-3 text-[11px] font-medium text-slate-500">
+          <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-500">
             <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Morado (Destacado)
+              <span className="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Morado (10 pts)
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Verde (Normal)
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Verde (7 pts)
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Amarillo (Alerta)
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Amarillo (4 pts)
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-full bg-red-500"></span> Rojo (Riesgo)
+              <span className="w-2.5 h-2.5 rounded-full bg-red-500"></span> Rojo (1 pt)
             </span>
           </div>
         </div>
@@ -374,13 +380,11 @@ export const P19SemaforoReporte: React.FC = () => {
               <thead>
                 <tr className="bg-[#F8FAFC] border-b border-slate-200 text-cato-navy font-bold">
                   <th className="py-3 px-4 min-w-[200px]">Voluntario / Carrera</th>
-                  <th className="py-3 px-3 min-w-[130px]">Horario Comprometido</th>
                   <th className="py-3 px-3 text-center w-24">Horas Mes</th>
                   <th className="py-3 px-3 min-w-[200px]">Calificación Semáforo</th>
                   <th className="py-3 px-4 min-w-[280px]">
                     Justificación Obligatoria Pastoral
                   </th>
-                  <th className="py-3 px-3 text-center w-32">Acción Alerta</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -421,14 +425,6 @@ export const P19SemaforoReporte: React.FC = () => {
                         )}
                       </td>
 
-                      {/* Horario */}
-                      <td className="py-3 px-3 text-slate-600">
-                        <div className="flex items-center gap-1 font-medium">
-                          <Clock className="w-3.5 h-3.5 text-slate-400" />
-                          <span>{vol.horarioComprometido}</span>
-                        </div>
-                      </td>
-
                       {/* Horas */}
                       <td className="py-3 px-3 text-center">
                         <span className="font-extrabold text-cato-navy text-sm font-mono">
@@ -448,9 +444,9 @@ export const P19SemaforoReporte: React.FC = () => {
                                 ? 'bg-purple-600 text-white shadow-sm ring-1 ring-purple-600'
                                 : 'text-purple-700 hover:bg-purple-100'
                             }`}
-                            title="Excelente — Postulación automática a podio y beca"
+                            title="Excelente (10 pts) — Mejor rendimiento mensual"
                           >
-                            🟣 Morado
+                            🟣 Morado (10)
                           </button>
 
                           {/* Verde */}
@@ -462,9 +458,9 @@ export const P19SemaforoReporte: React.FC = () => {
                                 ? 'bg-emerald-600 text-white shadow-sm ring-1 ring-emerald-600'
                                 : 'text-emerald-700 hover:bg-emerald-100'
                             }`}
-                            title="Normal — Asistencia y cumplimiento correcto"
+                            title="Normal (7 pts) — Asistencia y cumplimiento correcto"
                           >
-                            🟢 Verde
+                            🟢 Verde (7)
                           </button>
 
                           {/* Amarillo */}
@@ -476,9 +472,9 @@ export const P19SemaforoReporte: React.FC = () => {
                                 ? 'bg-amber-500 text-white shadow-sm ring-1 ring-amber-500'
                                 : 'text-amber-700 hover:bg-amber-100'
                             }`}
-                            title="Alerta — Atrasos o actitud observada"
+                            title="Alerta (4 pts) — Atrasos o actitud observada"
                           >
-                            🟡 Amarillo
+                            🟡 Amarillo (4)
                           </button>
 
                           {/* Rojo */}
@@ -490,9 +486,9 @@ export const P19SemaforoReporte: React.FC = () => {
                                 ? 'bg-red-600 text-white shadow-sm ring-1 ring-red-600'
                                 : 'text-red-700 hover:bg-red-100'
                             }`}
-                            title="Riesgo crítico o abandono"
+                            title="Riesgo crítico o abandono (1 pt)"
                           >
-                            🔴 Rojo
+                            🔴 Rojo (1)
                           </button>
                         </div>
                       </td>
@@ -518,25 +514,6 @@ export const P19SemaforoReporte: React.FC = () => {
                           </span>
                         )}
                       </td>
-
-                      {/* Notificar Abandono */}
-                      <td className="py-3 px-3 text-center">
-                        <label className="inline-flex flex-col items-center cursor-pointer select-none">
-                          <input
-                            type="checkbox"
-                            checked={vol.notificarAbandono}
-                            onChange={() => handleToggleAbandono(vol.idAsignacion)}
-                            className="w-4 h-4 text-red-600 rounded border-slate-300 focus:ring-red-500"
-                          />
-                          <span
-                            className={`text-[10px] mt-1 font-bold ${
-                              vol.notificarAbandono ? 'text-red-600' : 'text-slate-400'
-                            }`}
-                          >
-                            {vol.notificarAbandono ? 'Alerta Pastoral' : 'Sin alerta'}
-                          </span>
-                        </label>
-                      </td>
                     </tr>
                   );
                 })}
@@ -545,18 +522,28 @@ export const P19SemaforoReporte: React.FC = () => {
           </div>
         )}
 
-        {/* Footer de la tabla */}
-        <div className="p-4 bg-slate-50 border-t border-cato-border flex flex-col sm:flex-row items-center justify-between text-xs text-cato-muted gap-2">
-          <div>
-            Mostrando <strong>{voluntarios.length} voluntarios</strong> registrados para el periodo{' '}
-            <strong>{mesSeleccionado} {anioActivo}</strong>.
+        {/* Footer de la tabla con botón Guardar */}
+        <div className="p-4 bg-slate-50 border-t border-cato-border flex flex-col sm:flex-row items-center justify-between text-xs text-cato-muted gap-3">
+          <div className="space-y-0.5 text-center sm:text-left">
+            <div>
+              Mostrando <strong>{voluntarios.length} voluntarios</strong> registrados para el periodo{' '}
+              <strong>{mesSeleccionado} {anioActivo}</strong>.
+            </div>
+            <div>
+              <span className="font-semibold text-cato-navy">Normativa Pastoral UCB:</span>{' '}
+              Los semáforos morados clasifican directamente para el ranking de premiaciones.
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-cato-navy">
-              Normativa Pastoral UCB:
-            </span>
-            <span>Los semáforos morados clasifican directamente para el ranking de premiaciones.</span>
-          </div>
+
+          <button
+            onClick={() => void guardarPlanilla()}
+            disabled={isLoading || guardando || !voluntarios.length}
+            className="btn-cta text-xs px-5 py-2.5 flex items-center gap-2 shadow-sm shrink-0 disabled:opacity-50"
+            type="button"
+          >
+            <Save className="w-4 h-4" />
+            {guardando ? 'Guardando…' : 'Guardar Planilla Mensual'}
+          </button>
         </div>
       </div>
     </div>

@@ -15,11 +15,16 @@ import {
   Loader2,
   RefreshCw,
   AlertCircle,
+  Send,
+  XCircle,
 } from 'lucide-react';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { useActiveSemester } from '../../../components/layout/active-semester';
 import { Button } from '../../../components/ui/Button';
-import { cierre } from '../../semaforos/services/cierre-semestral.service';
+import {
+  cierre,
+  type CandidatoPostulacionPremio,
+} from '../../semaforos/services/cierre-semestral.service';
 import { semaforosService } from '../../semaforos/services/semaforos.service';
 import type { VoluntarioRanking } from '../../semaforos/types/semaforo.types';
 
@@ -28,25 +33,39 @@ interface VoluntarioPodioView {
   posicion: number;
   nombre: string;
   carrera: string;
+  proyectoId?: number;
   proyecto: string;
   horasSemestre: number;
   puntaje: number;
   semaforo: string;
   premios: string[];
-  historial: VoluntarioRanking['historial'];
+  postulado?: boolean;
+  estadoPostulacion?: 'POSTULADO' | 'OTORGADO' | 'NO_OTORGADO' | null;
+  postuladoPorNombre?: string | null;
+  historial: Array<{
+    mes: string;
+    anio: number;
+    color: string;
+    puntos?: number;
+    justificacion: string;
+  }>;
 }
 
 export const PodioExcelenciaPage: React.FC = () => {
   const { user } = useAuth();
   const semestreActivo = useActiveSemester();
   const canAward = user?.rol === 'ADMIN_PASTORAL';
+  const isCatolider = user?.rol === 'CATOLIDER';
   const isVoluntario = user?.rol === 'VOLUNTARIO';
 
   const [ganadores, setGanadores] = useState<VoluntarioPodioView[]>([]);
-  const [formula, setFormula] = useState('');
+  const [formula, setFormula] = useState(
+    'Promedio mensual del semáforo: Morado = 10, Verde = 7, Amarillo = 4, Rojo = 1.',
+  );
   const [ranking, setRanking] = useState<VoluntarioPodioView[]>([]);
   const [cargando, setCargando] = useState<boolean>(true);
   const [busqueda, setBusqueda] = useState('');
+  const [procesandoId, setProcesandoId] = useState<number | null>(null);
   const [showPremioModal, setShowPremioModal] = useState(false);
   const [selectedVol, setSelectedVol] = useState<VoluntarioPodioView | null>(null);
   const [nuevoPremio, setNuevoPremio] = useState(`Catovoluntario Destacado ${semestreActivo}`);
@@ -58,26 +77,51 @@ export const PodioExcelenciaPage: React.FC = () => {
   const cargarRanking = useCallback(async () => {
     setCargando(true);
     try {
-      const dataRanking = await semaforosService.obtenerRankingDestacados(semestreActivo);
+      const formatearRanking = (item: VoluntarioRanking): VoluntarioPodioView => ({
+        id: item.idUsuario,
+        posicion: item.posicion,
+        nombre: item.nombreCompleto,
+        carrera: item.carrera,
+        proyecto: item.proyecto,
+        horasSemestre: item.horasSemestre,
+        puntaje: item.score,
+        semaforo: item.semaforosMorados > 0 ? 'MORADO' : 'VERDE',
+        premios: item.premios || [],
+        historial: item.historial,
+      });
 
-      const formatear = (item: VoluntarioRanking): VoluntarioPodioView => {
-        return {
-          id: item.idUsuario,
-          posicion: item.posicion,
-          nombre: item.nombreCompleto,
-          carrera: item.carrera,
-          proyecto: item.proyecto,
-          horasSemestre: item.horasSemestre,
-          puntaje: item.score,
-          semaforo: item.semaforosMorados > 0 ? 'MORADO' : 'VERDE',
-          premios: item.premios || [],
-          historial: item.historial,
-        };
-      };
+      const formatearCandidato = (item: CandidatoPostulacionPremio): VoluntarioPodioView => ({
+        id: item.idUsuario,
+        posicion: item.posicion,
+        nombre: item.nombreCompleto,
+        carrera: item.carrera,
+        proyectoId: item.proyectoId,
+        proyecto: item.proyecto,
+        horasSemestre: item.horasSemestre,
+        puntaje: item.score,
+        semaforo: item.score >= 8.5 ? 'MORADO' : item.score >= 5.5 ? 'VERDE' : item.score >= 2.5 ? 'AMARILLO' : 'ROJO',
+        premios: item.premios || [],
+        postulado: item.postulado,
+        estadoPostulacion: item.estadoPostulacion,
+        postuladoPorNombre: item.postuladoPorNombre,
+        historial: item.historial,
+      });
 
-      setGanadores(dataRanking.podio.map(formatear));
-      setRanking((canAward ? dataRanking.rankingCompleto : dataRanking.podio).map(formatear));
-      setFormula(dataRanking.formula);
+      const [dataRanking, dataPostulaciones] = await Promise.all([
+        semaforosService.obtenerRankingDestacados(semestreActivo),
+        canAward || isCatolider
+          ? cierre.obtenerPostulacionesPremio(semestreActivo)
+          : Promise.resolve(null),
+      ]);
+
+      setGanadores(dataRanking.podio.map(formatearRanking));
+      if (dataPostulaciones) {
+        setRanking(dataPostulaciones.candidatos.map(formatearCandidato));
+        setFormula(dataPostulaciones.formula);
+      } else {
+        setRanking(dataRanking.podio.map(formatearRanking));
+        setFormula(dataRanking.formula);
+      }
     } catch (err) {
       console.error('Error al cargar ranking de excelencia:', err);
       setToast({
@@ -87,7 +131,62 @@ export const PodioExcelenciaPage: React.FC = () => {
     } finally {
       setCargando(false);
     }
-  }, [semestreActivo, canAward]);
+  }, [semestreActivo, canAward, isCatolider]);
+
+  const handleTogglePostulacion = async (vol: VoluntarioPodioView) => {
+    if (!isCatolider || !vol.proyectoId) return;
+    setProcesandoId(vol.id);
+    try {
+      const nuevoEstado = !vol.postulado;
+      await cierre.postularVoluntarioPremio({
+        idUsuario: vol.id,
+        proyectoId: vol.proyectoId,
+        semestre: semestreActivo,
+        postulado: nuevoEstado,
+      });
+      setToast({
+        tipo: 'success',
+        mensaje: nuevoEstado
+          ? `${vol.nombre} fue postulado/a para recibir premio. Ahora aparecerá en la bandeja de Administración Pastoral.`
+          : `Se retiró la postulación a premio de ${vol.nombre}.`,
+      });
+      setTimeout(() => setToast(null), 5000);
+      await cargarRanking();
+    } catch (err: unknown) {
+      setToast({
+        tipo: 'error',
+        mensaje:
+          err instanceof Error ? err.message : 'No se pudo actualizar la postulación a premio.',
+      });
+    } finally {
+      setProcesandoId(null);
+    }
+  };
+
+  const handleDescartarPostulacion = async (vol: VoluntarioPodioView) => {
+    if (!canAward) return;
+    setProcesandoId(vol.id);
+    try {
+      await cierre.descartarPostulacionPremio({
+        idUsuario: vol.id,
+        semestre: semestreActivo,
+      });
+      setToast({
+        tipo: 'success',
+        mensaje: `Se registró que ${vol.nombre} no recibirá premio en esta gestión.`,
+      });
+      setTimeout(() => setToast(null), 5000);
+      await cargarRanking();
+    } catch (err: unknown) {
+      setToast({
+        tipo: 'error',
+        mensaje:
+          err instanceof Error ? err.message : 'No se pudo actualizar la decisión de premiación.',
+      });
+    } finally {
+      setProcesandoId(null);
+    }
+  };
 
   useEffect(() => {
     void cargarRanking();
@@ -158,12 +257,18 @@ export const PodioExcelenciaPage: React.FC = () => {
             </button>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-cato-navy mt-2">
-            {canAward ? 'Podio y Premiación de Catovoluntarios' : 'Podio de Excelencia'}
+            {canAward
+              ? 'Podio y Premiación de Catovoluntarios'
+              : isCatolider
+                ? 'Rendimiento y Postulación a Premiación'
+                : 'Podio de Excelencia'}
           </h1>
           <p className="text-sm text-cato-muted mt-0.5">
             {canAward
-              ? 'Visualiza el ranking de excelencia y otorga distinciones a los voluntarios destacados.'
-              : 'Consulta el cuadro de honor semestral y verifica tu posición en el Podio de Excelencia.'}
+              ? 'Revisa los voluntarios postulados por los Catolíderes (ordenados por mejor promedio) y decide quiénes reciben premio.'
+              : isCatolider
+                ? 'Visualiza a los voluntarios de tu proyecto del mejor al peor promedio y elige a quiénes postular para premio.'
+                : 'Consulta el cuadro de honor semestral y verifica tu posición en el Podio de Excelencia.'}
           </p>
         </div>
       </div>
@@ -233,9 +338,19 @@ export const PodioExcelenciaPage: React.FC = () => {
       ) : ranking.length === 0 ? (
         <div className="bg-white rounded-2xl border border-cato-border p-12 text-center shadow-card">
           <Trophy className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-base font-bold text-cato-navy">No se registran asistencias para el semestre {semestreActivo}</h3>
+          <h3 className="text-base font-bold text-cato-navy">
+            {canAward
+              ? `Aún no hay voluntarios postulados para premio en ${semestreActivo}`
+              : isCatolider
+                ? `No hay voluntarios asignados a tu proyecto en ${semestreActivo}`
+                : `No se registran reconocimientos para el semestre ${semestreActivo}`}
+          </h3>
           <p className="text-xs text-cato-muted mt-1 max-w-md mx-auto">
-            {canAward ? 'Los candidatos aparecen cuando reciben un semáforo morado durante la gestión.' : 'Pastoral todavía no confirmó reconocimientos para esta gestión.'}
+            {canAward
+              ? 'Cuando los Catolíderes postulen a sus voluntarios destacados, aparecerán aquí ordenados por promedio para tu decisión.'
+              : isCatolider
+                ? 'Cuando tengas catovoluntarios asignados a tu proyecto, aparecerán ordenados por promedio de semáforo para que elijas a quiénes postular.'
+                : 'Pastoral todavía no confirmó reconocimientos para esta gestión.'}
           </p>
         </div>
       ) : (
@@ -333,10 +448,20 @@ export const PodioExcelenciaPage: React.FC = () => {
           {/* Tabla Completa del Cuadro de Honor */}
           <div className="bg-white rounded-2xl border border-cato-border shadow-card overflow-hidden">
             <div className="p-4 border-b border-cato-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <Medal className="w-5 h-5 text-cato-gold" />
-                <h2 className="font-bold text-base text-cato-navy">{canAward ? 'Candidatos por semáforo morado' : 'Reconocimientos confirmados'} · {semestreActivo}</h2>
-                {canAward && <p className="text-xs text-cato-muted">{formula}</p>}
+              <div>
+                <div className="flex items-center gap-2">
+                  <Medal className="w-5 h-5 text-cato-gold" />
+                  <h2 className="font-bold text-base text-cato-navy">
+                    {canAward
+                      ? `Postulados por Catolíderes · ${semestreActivo}`
+                      : isCatolider
+                        ? `Voluntarios de tu Proyecto (Mejor a Peor Promedio) · ${semestreActivo}`
+                        : `Reconocimientos confirmados · ${semestreActivo}`}
+                  </h2>
+                </div>
+                {(canAward || isCatolider) && (
+                  <p className="text-xs text-cato-muted mt-0.5">{formula}</p>
+                )}
               </div>
               <div className="relative w-full sm:w-64">
                 <Search className="w-4 h-4 text-cato-muted absolute left-3 top-1/2 -translate-y-1/2" />
@@ -359,8 +484,9 @@ export const PodioExcelenciaPage: React.FC = () => {
                     <th className="py-3 px-4">Proyecto Receptor</th>
                     <th className="py-3 px-4">Horas</th>
                     <th className="py-3 px-4">Promedio del semáforo</th>
-                    <th className="py-3 px-4">Reconocimientos</th>
-                    {canAward && <th className="py-3 px-4 text-right">Premiación</th>}
+                    <th className="py-3 px-4">Estado / Reconocimientos</th>
+                    {isCatolider && <th className="py-3 px-4 text-right">Postulación a Premio</th>}
+                    {canAward && <th className="py-3 px-4 text-right">Decisión Pastoral</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-cato-border text-sm">
@@ -409,44 +535,117 @@ export const PodioExcelenciaPage: React.FC = () => {
                             <Star className="w-3 h-3 fill-emerald-600 text-emerald-600" />
                             {v.puntaje.toFixed(2)} / 10
                           </span>
-                        {canAward && !!v.historial.length && <details className="mt-1 text-xs text-cato-muted">
-                            <summary className="cursor-pointer">Justificaciones mensuales</summary>
-                            <ul className="mt-1 space-y-1">{v.historial.map((reporte, i) =>
-                              <li key={i}><strong>{reporte.mes} · {reporte.color}</strong> · {reporte.justificacion}</li>)}</ul>
-                          </details>}
+                          {(canAward || isCatolider) && !!v.historial.length && (
+                            <details className="mt-1 text-xs text-cato-muted">
+                              <summary className="cursor-pointer">Detalle mensual</summary>
+                              <ul className="mt-1 space-y-1">
+                                {v.historial.map((reporte, i) => (
+                                  <li key={i}>
+                                    <strong>
+                                      {reporte.mes} · {reporte.color}
+                                      {reporte.puntos !== undefined ? ` (${reporte.puntos} pts)` : ''}
+                                    </strong>{' '}
+                                    · {reporte.justificacion}
+                                  </li>
+                                ))}
+                              </ul>
+                            </details>
+                          )}
                         </td>
                         <td className="py-3 px-4">
-                          <div className="flex flex-wrap gap-1">
-                            {v.premios.length > 0 ? (
-                              v.premios.map((p, i) => (
-                                <span
-                                  key={i}
-                                  className="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full font-semibold"
-                                >
-                                  {p}
-                                </span>
-                              ))
-                            ) : (
+                          <div className="flex flex-wrap gap-1 items-center">
+                            {v.estadoPostulacion === 'OTORGADO' && (
+                              <span className="text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
+                                ✓ Premiado
+                              </span>
+                            )}
+                            {v.estadoPostulacion === 'NO_OTORGADO' && (
+                              <span className="text-[10px] bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full font-bold">
+                                ✕ No premiado
+                              </span>
+                            )}
+                            {v.estadoPostulacion === 'POSTULADO' && (
+                              <span className="text-[10px] bg-blue-50 text-cato-navy border border-blue-200 px-2 py-0.5 rounded-full font-bold">
+                                Postulado{v.postuladoPorNombre && canAward ? ` por ${v.postuladoPorNombre}` : ''}
+                              </span>
+                            )}
+                            {v.premios.map((p, i) => (
+                              <span
+                                key={i}
+                                className="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full font-semibold"
+                              >
+                                🏅 {p}
+                              </span>
+                            ))}
+                            {!v.estadoPostulacion && v.premios.length === 0 && (
                               <span className="text-xs text-cato-muted">—</span>
                             )}
                           </div>
                         </td>
+                        {isCatolider && (
+                          <td className="py-3 px-4 text-right">
+                            {v.estadoPostulacion === 'OTORGADO' ? (
+                              <span className="text-xs font-bold text-emerald-700">
+                                Premio confirmado
+                              </span>
+                            ) : (
+                              <Button
+                                variant={v.postulado ? 'outline' : 'primary'}
+                                size="sm"
+                                disabled={procesandoId === v.id}
+                                onClick={() => void handleTogglePostulacion(v)}
+                                leftIcon={
+                                  procesandoId === v.id ? (
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  ) : v.postulado ? (
+                                    <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                                  ) : (
+                                    <Send className="w-3.5 h-3.5" />
+                                  )
+                                }
+                              >
+                                {v.postulado ? 'Quitar postulación' : 'Postular a premio'}
+                              </Button>
+                            )}
+                          </td>
+                        )}
                         {canAward && (
                           <td className="py-3 px-4 text-right">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setSelectedVol(v);
-                                setNuevoPremio(`Catovoluntario Destacado ${semestreActivo}`);
-                                setCategoriaPremio('Liderazgo Solidario');
-                                setDescripcionPremio('');
-                                setShowPremioModal(true);
-                              }}
-                              leftIcon={<PlusCircle className="w-3.5 h-3.5" />}
-                            >
-                              Premiar
-                            </Button>
+                            <div className="inline-flex items-center justify-end gap-2">
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                disabled={procesandoId === v.id}
+                                onClick={() => {
+                                  setSelectedVol(v);
+                                  setNuevoPremio(`Catovoluntario Destacado ${semestreActivo}`);
+                                  setCategoriaPremio('Liderazgo Solidario');
+                                  setDescripcionPremio('');
+                                  setShowPremioModal(true);
+                                }}
+                                leftIcon={<PlusCircle className="w-3.5 h-3.5" />}
+                              >
+                                Premiar
+                              </Button>
+                              {v.estadoPostulacion !== 'OTORGADO' &&
+                                v.estadoPostulacion !== 'NO_OTORGADO' && (
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={procesandoId === v.id}
+                                    onClick={() => void handleDescartarPostulacion(v)}
+                                    leftIcon={
+                                      procesandoId === v.id ? (
+                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                      ) : (
+                                        <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                                      )
+                                    }
+                                  >
+                                    No premiar
+                                  </Button>
+                                )}
+                            </div>
                           </td>
                         )}
                       </tr>
