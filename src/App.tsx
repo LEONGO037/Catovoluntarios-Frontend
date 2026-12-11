@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import './components/layout/workspace.css';
 import { WorkspaceContext } from './components/layout/WorkspaceContext';
 import { AuthProvider } from './features/auth/context/AuthContext';
 import { LandingPage } from './features/portal-publico/components/LandingPage';
