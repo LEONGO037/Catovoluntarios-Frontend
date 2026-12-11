@@ -12,6 +12,7 @@ import {
   EyeOff,
   Mail,
   Lock,
+  ArrowLeft,
   ArrowRight,
   Sparkles,
 } from 'lucide-react';
@@ -141,6 +142,19 @@ export const LoginPage: React.FC = () => {
       {/* 2. Panel Derecho: Formulario de Autenticación Centrado */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 overflow-y-auto">
         <div className="w-full max-w-md space-y-6 text-left bg-white p-8 rounded-2xl shadow-card border border-cato-border">
+          <div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate('/')}
+              leftIcon={<ArrowLeft className="w-4 h-4" />}
+              className="px-2 text-xs text-cato-muted hover:text-cato-navy -ml-2"
+            >
+              Volver al inicio
+            </Button>
+          </div>
+
           {/* Cabecera del Formulario */}
           <div className="space-y-2 text-center sm:text-left">
             <div className="lg:hidden flex items-center justify-center gap-2 mb-4">
