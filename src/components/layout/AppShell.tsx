@@ -27,6 +27,7 @@ export interface AppShellProps {
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const { user } = useAuth();
   const menu = useRef<HTMLDialogElement>(null);
+  const mainScrollArea = useRef<HTMLElement>(null);
   const [isCollapsed, setIsCollapsed] = useState(
     () => localStorage.getItem('catovoluntarios_sidebar_collapsed') === 'true',
   );
@@ -105,6 +106,14 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     return () => desktop.removeEventListener('change', closeMenu);
   }, []);
 
+  useEffect(() => {
+    const updateScrollState = () => {
+      setMainScrolled(window.scrollY > 8 || (mainScrollArea.current?.scrollTop ?? 0) > 8);
+    };
+    window.addEventListener('scroll', updateScrollState, { passive: true });
+    return () => window.removeEventListener('scroll', updateScrollState);
+  }, []);
+
   const elegirSemestre = (semestre: string) => {
     if (semestre === selectedSemestre) return;
     sessionStorage.setItem('catovoluntarios_semestre', semestre);
@@ -171,8 +180,9 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         />
 
         <main
+          ref={mainScrollArea}
           className="flex-1 px-4 py-5 sm:p-6 xl:p-8 overflow-y-auto"
-          onScroll={(event) => setMainScrolled(event.currentTarget.scrollTop > 8)}
+          onScroll={(event) => setMainScrolled(event.currentTarget.scrollTop > 8 || window.scrollY > 8)}
         >
           <ActiveSemesterContext.Provider value={selectedSemestre}>
             <UbicacionFinalizadaMapContext.Provider value={ubicacionPorSemestre}>
