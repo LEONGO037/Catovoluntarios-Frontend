@@ -49,7 +49,7 @@ export const NotificationFeed: React.FC<NotificationFeedProps> = ({
             Panel de Notificaciones Automáticas Cruzadas
           </h3>
         </div>
-        <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 font-bold border border-blue-200">
+        <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 font-bold border border-blue-200">
           {notifications.length} registros
         </span>
       </div>
@@ -80,12 +80,12 @@ export const NotificationFeed: React.FC<NotificationFeedProps> = ({
                   <div className="flex items-center gap-2">
                     {icon}
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}`}
+                      className={`text-xs font-bold px-2 py-0.5 rounded-full border ${badgeClass}`}
                     >
                       {label}
                     </span>
                   </div>
-                  <span className="text-[10px] text-cato-muted font-mono">
+                  <span className="text-xs text-cato-muted font-mono">
                     {notif.fecha}
                   </span>
                 </div>
@@ -94,12 +94,12 @@ export const NotificationFeed: React.FC<NotificationFeedProps> = ({
                   {notif.titulo} | Destinatario: {notif.destinatario_nombre}
                 </div>
 
-                <p className="text-[11px] text-cato-text leading-relaxed">
+                <p className="text-xs text-cato-text leading-relaxed">
                   {notif.mensaje}
                 </p>
 
                 {notif.motivo && (
-                  <div className="mt-1.5 text-[11px] text-cato-slate bg-cato-canvas px-2 py-1 rounded border border-cato-border/80">
+                  <div className="mt-1.5 text-xs text-cato-slate bg-cato-canvas px-2 py-1 rounded border border-cato-border/80">
                     <span className="font-semibold">Motivo:</span> {notif.motivo}
                     {notif.motivo_otro_detalle ? ` — ${notif.motivo_otro_detalle}` : ''}
                   </div>
@@ -110,7 +110,7 @@ export const NotificationFeed: React.FC<NotificationFeedProps> = ({
                     <button
                       type="button"
                       onClick={() => void onMarkAsRead(notif.id)}
-                      className="text-[10px] font-semibold text-cato-slate hover:text-cato-navy flex items-center gap-1"
+                      className="text-xs font-semibold text-cato-slate hover:text-cato-navy flex items-center gap-1"
                     >
                       <Check className="w-3 h-3" />
                       Marcar como notificado

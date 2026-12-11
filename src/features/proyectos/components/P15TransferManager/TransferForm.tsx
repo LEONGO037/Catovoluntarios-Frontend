@@ -181,20 +181,20 @@ export const TransferForm: React.FC<TransferFormProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-cato-canvas rounded-lg border border-cato-border">
           <div className="space-y-1.5">
-            <span className="text-[11px] uppercase font-bold text-cato-slate">
+            <span className="text-xs uppercase font-bold text-cato-slate">
               Proyecto Receptor de Origen (Lectura Automática)
             </span>
             <div className="p-3 bg-white rounded-md border border-cato-border text-xs min-h-[72px] flex flex-col justify-center">
               {proyectoOrigen ? (
                 <div>
                   <div className="font-bold text-cato-navy">{proyectoOrigen.nombre_proyecto}</div>
-                  <div className="text-[11px] text-cato-muted mt-0.5">
+                  <div className="text-xs text-cato-muted mt-0.5">
                     Catolíder: {proyectoOrigen.catolider_titular_nombre || 'Sin asignar'} | Zona:{' '}
                     {proyectoOrigen.macrodistrito_zona}
                   </div>
                 </div>
               ) : (
-                <span className="text-cato-muted italic text-[11px]">
+                <span className="text-cato-muted italic text-xs">
                   Seleccione primero un voluntario para cargar su centro de origen.
                 </span>
               )}
@@ -202,7 +202,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-[11px] uppercase font-bold text-cato-slate">
+            <span className="text-xs uppercase font-bold text-cato-slate">
               Proyecto Receptor de Destino (Solo con Cupo Disponible){' '}
               <span className="text-red-500">*</span>
             </span>

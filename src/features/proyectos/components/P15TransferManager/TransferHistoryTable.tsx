@@ -26,10 +26,10 @@ export const TransferHistoryTable: React.FC<TransferHistoryTableProps> = ({
         </span>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0}>
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="bg-cato-surface-header border-b border-cato-border text-cato-slate font-bold uppercase tracking-wider text-[11px]">
+            <tr className="bg-cato-surface-header border-b border-cato-border text-cato-slate font-bold uppercase tracking-wider text-xs">
               <th className="px-4 py-3">Fecha Efectiva</th>
               <th className="px-4 py-3">Voluntario</th>
               <th className="px-4 py-3">Proyecto Origen</th>
@@ -57,7 +57,7 @@ export const TransferHistoryTable: React.FC<TransferHistoryTableProps> = ({
                   <td className="px-4 py-3 font-medium text-cato-text">
                     <div>{item.voluntario_nombre}</div>
                     {item.voluntario_carrera && (
-                      <div className="text-[10px] text-cato-muted">{item.voluntario_carrera}</div>
+                      <div className="text-xs text-cato-muted">{item.voluntario_carrera}</div>
                     )}
                   </td>
                   <td className="px-4 py-3 text-cato-slate">
@@ -70,17 +70,17 @@ export const TransferHistoryTable: React.FC<TransferHistoryTableProps> = ({
                     </span>
                   </td>
                   <td className="px-4 py-3 text-cato-muted">
-                    <span className="inline-block px-2 py-0.5 rounded bg-cato-canvas border border-cato-border text-cato-text font-medium text-[11px]">
+                    <span className="inline-block px-2 py-0.5 rounded bg-cato-canvas border border-cato-border text-cato-text font-medium text-xs">
                       {item.motivo_traslado}
                     </span>
                     {item.motivo_traslado === 'Otro' && item.motivo_otro_detalle && (
-                      <p className="text-[11px] text-cato-slate mt-1 leading-snug">
+                      <p className="text-xs text-cato-slate mt-1 leading-snug">
                         Detalle: {item.motivo_otro_detalle}
                       </p>
                     )}
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">
                       Completado
                     </span>
                   </td>

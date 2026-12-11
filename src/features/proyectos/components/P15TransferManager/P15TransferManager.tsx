@@ -99,14 +99,14 @@ export const P15TransferManager: React.FC<P15TransferManagerProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-cato-navy border border-blue-200">
+            <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-cato-navy border border-blue-200">
               Gestión {activeSemester}
             </span>
           </div>
-          <h2 className="text-xl font-extrabold text-cato-navy tracking-tight flex items-center gap-2">
+          <h1 className="page-title flex items-center gap-2">
             <ArrowLeftRight className="w-6 h-6 text-cato-navy" />
             Gestión de Reasignaciones y Traslados entre Proyectos
-          </h2>
+          </h1>
           <p className="text-xs text-cato-muted mt-0.5">
             Procedimiento formal de reubicación justificada y emisión de alertas cruzadas (RF-13).
           </p>
@@ -134,7 +134,7 @@ export const P15TransferManager: React.FC<P15TransferManagerProps> = ({
             <div>
               Semana {semanaSemestre} de {maxSemanasOrdinarias} ({activeSemester})
             </div>
-            <div className="text-[10px] font-normal">
+            <div className="text-xs font-normal">
               {periodoOrdinarioHabilitado
                 ? 'Periodo Ordinario de Traslados Habilitado'
                 : autorizacionExcepcional
