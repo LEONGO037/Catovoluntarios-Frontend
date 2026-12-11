@@ -34,6 +34,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const [semestres, setSemestres] = useState<string[]>([]);
   const [ubicacionPorSemestre, setUbicacionPorSemestre] = useState<Record<string, boolean>>({});
   const [showNotificationsModal, setShowNotificationsModal] = useState(false);
+  const [mainScrolled, setMainScrolled] = useState(false);
   const [notificaciones, setNotificaciones] = useState<Notificacion[]>([]);
   const [cargandoNotificaciones, setCargandoNotificaciones] = useState(true);
   const [errorNotificaciones, setErrorNotificaciones] = useState('');
@@ -154,11 +155,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           selectedSemestre={selectedSemestre}
           semestres={opcionesSemestre}
           onSelectSemestre={elegirSemestre}
+          isScrolled={mainScrolled}
           urgentCount={notificaciones.filter(({ leida }) => !leida).length}
           onOpenNotifications={puedeVerNotificaciones ? abrirNotificaciones : undefined}
         />
 
-        <main className="flex-1 px-4 py-5 sm:p-6 xl:p-8 overflow-y-auto">
+        <main
+          className="flex-1 px-4 py-5 sm:p-6 xl:p-8 overflow-y-auto"
+          onScroll={(event) => setMainScrolled(event.currentTarget.scrollTop > 8)}
+        >
           <ActiveSemesterContext.Provider value={selectedSemestre}>
             <UbicacionFinalizadaMapContext.Provider value={ubicacionPorSemestre}>
               <UbicacionFinalizadaContext.Provider value={Boolean(ubicacionPorSemestre[selectedSemestre])}>

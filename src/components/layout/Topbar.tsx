@@ -10,6 +10,7 @@ interface TopbarProps {
   selectedSemestre: string;
   semestres: string[];
   onSelectSemestre: (semestre: string) => void;
+  isScrolled?: boolean;
   urgentCount?: number;
   onOpenNotifications?: () => void;
 }
@@ -19,6 +20,7 @@ export const Topbar: React.FC<TopbarProps> = ({
   semestres,
   onSelectSemestre,
   onOpenMenu,
+  isScrolled = false,
   urgentCount = 0,
   onOpenNotifications,
 }) => {
@@ -27,7 +29,7 @@ export const Topbar: React.FC<TopbarProps> = ({
   const activeRole = user?.rol || 'ADMIN_PASTORAL';
   const roleConfig = ROLE_CONFIGS[activeRole] || ROLE_CONFIGS.ADMIN_PASTORAL;
   return (
-    <header className="workspace-topbar sticky top-0 z-20 border-b border-cato-border bg-white/90 shadow-xs transition-[background-color,backdrop-filter] duration-200">
+    <header className={`workspace-topbar sticky top-0 z-20 border-b border-cato-border transition-[background-color,backdrop-filter,box-shadow] duration-200 ${isScrolled ? 'bg-white/95 shadow-sm backdrop-blur-md' : 'bg-white/80 shadow-xs backdrop-blur-sm'}`}>
       <div className="h-16 px-4 sm:px-6 flex items-center justify-end">
         <button type="button" aria-haspopup="dialog" onClick={onOpenMenu}
           className="mr-auto flex min-h-11 items-center gap-2 rounded-lg px-2 font-semibold text-cato-navy lg:hidden">
