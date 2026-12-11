@@ -219,7 +219,7 @@ export const PerfilPage: React.FC = () => {
             <UserIcon className="w-3.5 h-3.5" />
             <span>Mi Perfil — {roleConfig.label}</span>
           </span>
-          <h1 className="text-2xl font-extrabold text-cato-navy mt-2">
+          <h1 className="page-title mt-2">
             Datos Personales y Seguridad
           </h1>
           <p className="text-sm text-cato-muted mt-0.5">
@@ -322,7 +322,7 @@ export const PerfilPage: React.FC = () => {
 
                 {zonaResidencia === 'Otro (Especificar)' && (
                   <div className="mt-2">
-                    <label className="block text-[11px] font-semibold text-slate-600 uppercase mb-1">
+                    <label className="block text-xs font-semibold text-slate-600 uppercase mb-1">
                       Especifica tu zona, barrio o municipio:
                     </label>
                     <input
