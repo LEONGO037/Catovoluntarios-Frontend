@@ -134,7 +134,7 @@ function PortalExpediente({ semestre }: { semestre: string }) {
     <div className="space-y-5">
       {confirmation}
       <header>
-        <h1 className="text-2xl font-bold text-cato-navy">Mis documentos</h1>
+        <h1 className="page-title">Mis documentos</h1>
         <p className="text-sm text-cato-muted">Gestión {semestre} · {expediente.nombreCompleto}</p>
       </header>
 
