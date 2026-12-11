@@ -48,6 +48,7 @@ export const GestionesAdminPage: React.FC = () => {
   const [editando, setEditando] = useState<GestionSemestre | null>(null);
   const [form, setForm] = useState<GestionFormState>(INITIAL_FORM);
   const [guardando, setGuardando] = useState(false);
+  const [togglingConvocatoriaId, setTogglingConvocatoriaId] = useState<number | null>(null);
 
   const cargarGestiones = useCallback(async () => {
     setCargando(true);
@@ -156,23 +157,42 @@ export const GestionesAdminPage: React.FC = () => {
     }
   };
 
+  const estaConvocatoriaAbierta = (gestion: GestionSemestre): boolean => {
+    const hoy = new Date().toISOString().slice(0, 10);
+    if (!gestion.convocatoriaActiva) return false;
+    if (gestion.fechaInicioConvocatoria && hoy < gestion.fechaInicioConvocatoria.slice(0, 10)) {
+      return false;
+    }
+    if (gestion.fechaFinConvocatoria && hoy > gestion.fechaFinConvocatoria.slice(0, 10)) {
+      return false;
+    }
+    return true;
+  };
+
   const handleToggleConvocatoria = async (gestion: GestionSemestre) => {
     setError(null);
     setMensajeExito(null);
+    setTogglingConvocatoriaId(gestion.id);
+    const actualmenteAbierta = estaConvocatoriaAbierta(gestion);
     try {
-      await gestionesService.actualizar(gestion.id, {
-        convocatoriaActiva: !gestion.convocatoriaActiva,
-      });
-      setMensajeExito(
-        `Convocatoria de ${gestion.codigo} ${
-          !gestion.convocatoriaActiva ? 'habilitada' : 'cerrada'
-        } correctamente.`,
-      );
+      if (actualmenteAbierta) {
+        await gestionesService.cerrarConvocatoria(gestion.id);
+        setMensajeExito(
+          `Convocatoria de ${gestion.codigo} cerrada correctamente. El formulario público quedó deshabilitado.`,
+        );
+      } else {
+        await gestionesService.reabrirConvocatoria(gestion.id);
+        setMensajeExito(
+          `Convocatoria de ${gestion.codigo} reabierta correctamente. El formulario público de postulación ya está habilitado.`,
+        );
+      }
       await cargarGestiones();
     } catch (err: unknown) {
       setError(
         err instanceof Error ? err.message : 'No se pudo actualizar el estado de convocatoria.',
       );
+    } finally {
+      setTogglingConvocatoriaId(null);
     }
   };
 
@@ -365,18 +385,23 @@ export const GestionesAdminPage: React.FC = () => {
 
                   <button
                     type="button"
+                    disabled={togglingConvocatoriaId === g.id}
                     onClick={() => void handleToggleConvocatoria(g)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-cato-border hover:bg-cato-canvas text-cato-navy transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-cato-border hover:bg-cato-canvas text-cato-navy transition-colors disabled:opacity-50"
                   >
-                    {g.convocatoriaActiva ? (
+                    {estaConvocatoriaAbierta(g) ? (
                       <>
                         <Lock className="w-3.5 h-3.5 text-rose-600" />
-                        Cerrar convocatoria
+                        {togglingConvocatoriaId === g.id
+                          ? 'Cerrando...'
+                          : 'Cerrar convocatoria'}
                       </>
                     ) : (
                       <>
                         <Unlock className="w-3.5 h-3.5 text-emerald-600" />
-                        Habilitar convocatoria
+                        {togglingConvocatoriaId === g.id
+                          ? 'Reabriendo...'
+                          : 'Reabrir convocatoria'}
                       </>
                     )}
                   </button>

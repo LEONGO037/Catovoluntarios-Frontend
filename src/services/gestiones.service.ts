@@ -89,4 +89,12 @@ export const gestionesService = {
   reabrirUbicacion(id: number): Promise<GestionSemestre> {
     return apiClient.post(`/gestiones/${id}/reabrir-ubicacion`);
   },
+
+  cerrarConvocatoria(id: number): Promise<GestionSemestre> {
+    return apiClient.post(`/gestiones/${id}/cerrar-convocatoria`);
+  },
+
+  reabrirConvocatoria(id: number): Promise<GestionSemestre> {
+    return apiClient.post(`/gestiones/${id}/reabrir-convocatoria`);
+  },
 };

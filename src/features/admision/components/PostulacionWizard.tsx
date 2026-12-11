@@ -14,7 +14,7 @@ import {
   type ConvocatoriaActual,
 } from '../../../services/gestiones.service';
 import { useActiveSemester } from '../../../components/layout/active-semester';
-import { ArrowLeft, ArrowRight, CalendarX2, Send } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarX2, Mail, MapPin, Phone, Send } from 'lucide-react';
 
 interface PostulacionWizardProps {
   onFinalizar?: () => void;
@@ -135,18 +135,42 @@ export const PostulacionWizard: React.FC<PostulacionWizardProps> = ({
             Pastoral Universitaria UCB
           </span>
           <h1 className="text-2xl font-extrabold text-cato-navy">
-            Convocatoria de Postulación Cerrada
+            Se cerraron las postulaciones por este periodo
           </h1>
           <p className="text-sm text-cato-slate max-w-lg mx-auto leading-relaxed">
-            {convocatoria.mensaje}
+            {convocatoria.mensaje ||
+              'Las postulaciones para este periodo ya se encuentran cerradas. Quédate atento para la próxima convocatoria o acércate a hablar con Pastoral Universitaria UCB.'}
           </p>
           {convocatoria.fechaInicioConvocatoria && convocatoria.fechaFinConvocatoria && (
             <p className="text-xs text-cato-muted">
               Periodo configurado: del{' '}
-              <strong>{convocatoria.fechaInicioConvocatoria}</strong> al{' '}
-              <strong>{convocatoria.fechaFinConvocatoria}</strong>.
+              <strong>{convocatoria.fechaInicioConvocatoria.slice(0, 10)}</strong> al{' '}
+              <strong>{convocatoria.fechaFinConvocatoria.slice(0, 10)}</strong>.
             </p>
           )}
+          <div className="mt-4 p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 text-left max-w-lg mx-auto space-y-2 text-xs text-cato-slate">
+            <p className="font-bold text-cato-navy">
+              ¿Te gustaría sumarte o tienes alguna consulta?
+            </p>
+            <p className="leading-relaxed">
+              Quédate atento a los canales oficiales para la próxima convocatoria, o acércate
+              directamente a conversar con la oficina de <strong>Pastoral Universitaria UCB</strong>:
+            </p>
+            <div className="pt-1 space-y-1 text-cato-navy font-medium">
+              <p className="flex items-center gap-2">
+                <MapPin className="w-3.5 h-3.5 text-cato-gold shrink-0" />
+                Campus UCB — Calle 2 de Obrajes, Edificio Pastoral
+              </p>
+              <p className="flex items-center gap-2">
+                <Phone className="w-3.5 h-3.5 text-cato-gold shrink-0" />
+                WhatsApp Pastoral: +591 71523489
+              </p>
+              <p className="flex items-center gap-2">
+                <Mail className="w-3.5 h-3.5 text-cato-gold shrink-0" />
+                pastoral.lapaz@ucb.edu.bo
+              </p>
+            </div>
+          </div>
           <div className="pt-4 flex flex-wrap justify-center gap-3">
             <button
               type="button"
