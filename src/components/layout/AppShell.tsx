@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { apiClient } from '../../services/api.client';
 import { notificacionesService, type Notificacion } from '../../services/notificaciones.service';
 import { useAuth } from '../../features/auth/hooks/useAuth';
+import type { NivelVoluntario } from '../../types/volunteer.types';
 import {
   ActiveSemesterContext,
   UbicacionFinalizadaContext,
@@ -34,6 +35,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const [selectedSemestre, setSelectedSemestre] = useState(
     () => sessionStorage.getItem('catovoluntarios_semestre') || '2/2026',
   );
+  const [rangoInsignia, setRangoInsignia] = useState<{
+    userId: number;
+    nivel: NivelVoluntario | null;
+  } | null>(null);
   const [semestres, setSemestres] = useState<string[]>([]);
   const [ubicacionPorSemestre, setUbicacionPorSemestre] = useState<Record<string, boolean>>({});
   const [showNotificationsModal, setShowNotificationsModal] = useState(false);
@@ -44,6 +49,23 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const navigate = useNavigate();
   const puedeVerNotificaciones = user?.rol === 'ADMIN_PASTORAL' || user?.rol === 'CATOLIDER'
     || user?.rol === 'VOLUNTARIO' || user?.rol === 'ENCARGADO_RECEPTOR';
+
+  useEffect(() => {
+    if (!user || (user.rol !== 'VOLUNTARIO' && user.rol !== 'CATOLIDER')) return;
+    const controller = new AbortController();
+    const userId = user.id;
+
+    apiClient.get<{ nivel?: { actual?: NivelVoluntario } }>(
+      `/portal-voluntario/resumen?semestre=${encodeURIComponent(selectedSemestre)}`,
+      { signal: controller.signal },
+    )
+      .then((resumen) => setRangoInsignia({ userId, nivel: resumen.nivel?.actual ?? null }))
+      .catch(() => {
+        if (!controller.signal.aborted) setRangoInsignia({ userId, nivel: null });
+      });
+
+    return () => controller.abort();
+  }, [user?.id, user?.rol, selectedSemestre]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -174,6 +196,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           semestres={opcionesSemestre}
           onSelectSemestre={elegirSemestre}
           isScrolled={mainScrolled}
+          volunteerRank={rangoInsignia && rangoInsignia.userId === user?.id ? rangoInsignia.nivel : null}
           notificationsReady={!cargandoNotificaciones}
           urgentCount={notificaciones.filter(({ leida }) => !leida).length}
           onOpenNotifications={puedeVerNotificaciones ? abrirNotificaciones : undefined}

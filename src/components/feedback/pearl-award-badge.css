@@ -1,0 +1,50 @@
+.pearl-award {
+  --pearl-halo: rgba(91, 170, 201, .14);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: .9rem 1rem;
+  border: 1px solid rgba(132, 177, 199, .38);
+  border-radius: 1.25rem;
+  background: linear-gradient(138deg, rgba(255,255,255,.97), rgba(238,247,251,.94) 54%, rgba(255,246,252,.91));
+  box-shadow: 0 9px 25px var(--pearl-halo), inset 0 1px 0 rgba(255,255,255,.95);
+  overflow: hidden;
+}
+.pearl-award--large { align-items: flex-start; padding: 1.1rem; }
+.pearl-award__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 96px;
+  flex: 0 0 88px;
+  filter: drop-shadow(0 5px 6px rgba(34,73,107,.2));
+  isolation: isolate;
+}
+.pearl-award--large .pearl-award__art { width: 124px; height: 132px; flex-basis: 124px; }
+.pearl-award__svg { width: 100%; height: 100%; overflow: visible; }
+.pearl-award__glint {
+  position: absolute;
+  inset: 9% 8%;
+  z-index: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 25%, rgba(255,255,255,0) 39%, rgba(255,255,255,.68) 48%, rgba(108,234,255,.28) 52%, transparent 65%);
+  mix-blend-mode: screen;
+  animation: pearl-award-sheen 5.8s ease-in-out infinite;
+}
+.pearl-award__copy { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .22rem; }
+.pearl-award__rank { font-size: .66rem; line-height: 1rem; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; }
+.pearl-award__title { color: #073c6b; font-size: .95rem; line-height: 1.2; font-weight: 850; overflow-wrap: anywhere; }
+.pearl-award__category { color: #58718a; font-size: .76rem; line-height: 1.15rem; }
+.pearl-award__term { margin-top: .25rem; padding: .2rem .55rem; border: 1px solid rgba(116,153,179,.3); border-radius: 999px; background: rgba(255,255,255,.76); color: #305773; font-size: .68rem; line-height: 1rem; font-weight: 750; }
+.pearl-award__description { margin-top: .25rem; color: #50677e; font-size: .78rem; line-height: 1.25rem; }
+@keyframes pearl-award-sheen {
+  0%, 17% { transform: translateX(-78%) rotate(-12deg); opacity: 0; }
+  32% { opacity: .48; }
+  51%, 100% { transform: translateX(80%) rotate(-12deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pearl-award__glint { animation: none; opacity: .12; }
+}

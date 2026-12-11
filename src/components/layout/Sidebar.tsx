@@ -3,7 +3,6 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import type { Icon } from '@phosphor-icons/react/dist/lib/types';
 import {
   LogOut,
-  Heart,
   Pin,
   PinOff,
   X,
@@ -343,8 +342,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="relative z-10 shrink-0 rounded-t-[inherit] border-b border-white/10 bg-white/[0.04] p-4 backdrop-blur-xl">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0 flex items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-cato-gold/70 bg-cato-gold text-cato-navy shadow-[0_5px_18px_-7px_rgba(255,204,0,0.9)] transition-transform duration-300 hover:scale-105">
-              <Heart className="h-5 w-5 fill-cato-navy transition-transform duration-300 group-hover/sidebar:scale-110" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 hover:scale-105">
+              <img
+                src="/images/brand/logo_catovoluntarios.png"
+                alt="Catovoluntarios"
+                draggable={false}
+                className="h-full w-full rounded-[inherit] object-cover"
+              />
             </div>
             {!isEffectivelyCollapsed && (
               <div className="flex flex-col truncate animate-in fade-in slide-in-from-left-1 duration-150">
