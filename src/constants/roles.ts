@@ -10,6 +10,7 @@ export interface RoleConfig {
   pastelStripHex: string;
   pastelSurfaceHex: string;
   pastelBorderHex: string;
+  headerHex: string;
   description: string;
   defaultRoute: string;
 }
@@ -25,6 +26,7 @@ export const ROLE_CONFIGS: Record<UserRole, RoleConfig> = {
     pastelStripHex: '#A7F3D0',
     pastelSurfaceHex: '#ECFDF5',
     pastelBorderHex: '#A7F3D0',
+    headerHex: '#D1FAE5',
     description: 'Coordinación ejecutiva y gestión global de Pastoral UCB',
     defaultRoute: '/dashboard',
   },
@@ -38,6 +40,7 @@ export const ROLE_CONFIGS: Record<UserRole, RoleConfig> = {
     pastelStripHex: '#FECACA',
     pastelSurfaceHex: '#FEF2F2',
     pastelBorderHex: '#FECACA',
+    headerHex: '#FEE2E2',
     description: 'Líder estudiantil a cargo de centro receptor y entrevistas',
     defaultRoute: '/asistencias',
   },
@@ -51,6 +54,7 @@ export const ROLE_CONFIGS: Record<UserRole, RoleConfig> = {
     pastelStripHex: '#FDE68A',
     pastelSurfaceHex: '#FEFCE8',
     pastelBorderHex: '#FDE68A',
+    headerHex: '#FEF9C3',
     description: 'Estudiante voluntario activo con horas en campo',
     defaultRoute: '/portal-voluntario',
   },
@@ -64,6 +68,7 @@ export const ROLE_CONFIGS: Record<UserRole, RoleConfig> = {
     pastelStripHex: '#E9D5FF',
     pastelSurfaceHex: '#FAF5FF',
     pastelBorderHex: '#E9D5FF',
+    headerHex: '#F3E8FF',
     description: 'Supervisor de institución receptora para control de asistencia y certificados',
     defaultRoute: '/receptor-asistencia',
   },
@@ -77,6 +82,7 @@ export const ROLE_CONFIGS: Record<UserRole, RoleConfig> = {
     pastelStripHex: '#BFDBFE',
     pastelSurfaceHex: '#EFF6FF',
     pastelBorderHex: '#BFDBFE',
+    headerHex: '#DBEAFE',
     description: 'Aspirante en fase de admisión y evaluación',
     defaultRoute: '/login',
   },
@@ -90,6 +96,7 @@ export const ROLE_CONFIGS: Record<UserRole, RoleConfig> = {
     pastelStripHex: '#BAE6FD',
     pastelSurfaceHex: '#F0F9FF',
     pastelBorderHex: '#BAE6FD',
+    headerHex: '#E0F2FE',
     description: 'Visitante explorando la convocatoria de Pastoral',
     defaultRoute: '/',
   },

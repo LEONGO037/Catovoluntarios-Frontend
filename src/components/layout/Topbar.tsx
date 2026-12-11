@@ -77,7 +77,13 @@ export const Topbar: React.FC<TopbarProps> = ({
     managementHighlightTimer.current = setTimeout(() => setManagementChanged(false), 800);
   };
   return (
-    <header className={`workspace-topbar sticky top-0 z-20 border-b border-cato-border transition-[background-color,backdrop-filter,box-shadow] duration-200 ${isScrolled ? 'bg-white/95 shadow-sm backdrop-blur-md' : 'bg-white/80 shadow-xs backdrop-blur-sm'}`}>
+    <header
+      className={`workspace-topbar sticky top-0 z-20 border-b shadow-xs transition-[background-color,backdrop-filter,box-shadow] duration-200 ${isScrolled ? 'backdrop-blur-md' : 'backdrop-blur-sm'}`}
+      style={{
+        backgroundColor: isScrolled ? `color-mix(in srgb, ${roleConfig.headerHex} 94%, white)` : roleConfig.headerHex,
+        borderBottomColor: roleConfig.pastelBorderHex,
+      }}
+    >
       <div className="flex h-16 items-center justify-end px-3 sm:px-6">
         <button type="button" aria-haspopup="dialog" onClick={onOpenMenu}
           className="mr-auto flex min-h-11 items-center gap-1 rounded-lg px-1 text-sm font-semibold text-cato-navy sm:gap-2 sm:px-2 sm:text-base lg:hidden">
