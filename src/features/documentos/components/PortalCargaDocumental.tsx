@@ -1,3 +1,4 @@
+import { QueryState } from '../../../components/feedback/QueryState';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Button } from '../../../components/ui/Button';
@@ -120,13 +121,8 @@ function PortalExpediente({ semestre }: { semestre: string }) {
     });
   }
 
-  if (loading) return <p role="status" className="p-4 text-sm text-cato-muted">Cargando expediente documental…</p>;
-  if (!expediente) return (
-    <div className="space-y-3">
-      <p role="alert" className="text-sm text-rose-800">{error}</p>
-      <Button onClick={() => { setLoading(true); setError(''); setReload((value) => value + 1); }}>Volver a intentar</Button>
-    </div>
-  );
+  if (loading || !expediente) return <QueryState title="Mis documentos" loading="Cargando expediente documental…" error={error}
+    onRetry={() => { setLoading(true); setError(''); setReload((value) => value + 1); }} />;
 
   const tipos = expediente.esMenor ? [...tiposBase, ...tiposMenor] : tiposBase;
   const documentos = [...new Set([...tipos, ...expediente.documentos.map((doc) => doc.tipoDocumento)])];

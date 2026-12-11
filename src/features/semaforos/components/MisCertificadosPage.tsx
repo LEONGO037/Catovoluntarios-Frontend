@@ -1,3 +1,4 @@
+import { QueryState } from '../../../components/feedback/QueryState';
 import { useEffect, useState } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { useActiveSemester } from '../../../components/layout/active-semester';
@@ -10,6 +11,7 @@ export function MisCertificadosPage() {
   const [filtro, setFiltro] = useState<string>();
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [intento, setIntento] = useState(0);
   useEffect(() => {
     let vigente = true;
     cierre.misCertificados().then(
@@ -17,8 +19,9 @@ export function MisCertificadosPage() {
       (err: Error) => { if (vigente) setError(err.message); },
     );
     return () => { vigente = false; };
-  }, []);
-  if (!datos) return <p role={error ? 'alert' : 'status'}>{error || 'Cargando certificados…'}</p>;
+  }, [intento]);
+  if (!datos) return <QueryState title="Mis Certificados" loading="Cargando certificados…" error={error}
+    onRetry={() => { setError(''); setIntento((valor) => valor + 1); }} />;
   const gestiones = [...new Set([gestionGlobal, datos.semestreActivo,
     ...datos.oficiales.map((c) => c.semestre), ...datos.centros.map((c) => c.semestre)])];
   const seleccion = filtro ?? gestionGlobal;
