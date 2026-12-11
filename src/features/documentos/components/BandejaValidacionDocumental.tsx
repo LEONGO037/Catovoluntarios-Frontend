@@ -100,7 +100,7 @@ function BandejaPorSemestre({ semestre }: { semestre: string }) {
     <div className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-cato-navy">Validación documental</h1>
+          <h1 className="page-title">Validación documental</h1>
           <p className="text-sm text-cato-muted">
             Gestión {semestre} · {user?.rol === 'CATOLIDER' ? 'Voluntarios de tu proyecto' : 'Todos los proyectos'}
           </p>
@@ -184,6 +184,7 @@ function BandejaPorSemestre({ semestre }: { semestre: string }) {
                     {documento.vigenciaFin && <div><dt>Fin de vigencia</dt><dd className="font-semibold">{documento.vigenciaFin.slice(0, 10)}</dd></div>}
                   </dl>
                 )}
+                <a href="#decision-documental" className="inline-flex text-sm font-semibold text-cato-navy underline lg:hidden">Ir a la decisión</a>
                 <DocumentoArchivo key={`${documento.id}-${documento.enviadoRevisionEn ?? ''}`} documento={documento} semestre={semestre} />
               </div>
 
@@ -195,7 +196,7 @@ function BandejaPorSemestre({ semestre }: { semestre: string }) {
 
               <label className="block space-y-1 text-sm font-medium">
                 <span>Motivo obligatorio para observar o rechazar</span>
-                <textarea rows={3} value={motivo} disabled={loading || saving} onChange={(event) => setMotivo(event.target.value)}
+                <textarea id="decision-documental" rows={3} value={motivo} disabled={loading || saving} onChange={(event) => setMotivo(event.target.value)}
                   className="w-full rounded-lg border border-cato-border p-2 text-sm"
                   placeholder="Indica qué debe corregir el voluntario." />
               </label>
