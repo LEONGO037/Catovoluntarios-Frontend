@@ -42,7 +42,7 @@ export function MisCertificadosPage() {
   }
   return <div className="space-y-5">
     <header className="flex flex-wrap justify-between gap-4">
-      <div><h1 className="text-2xl font-bold text-cato-navy">Mis Certificados</h1>
+      <div><h1 className="page-title">Mis Certificados</h1>
         <p className="text-sm text-cato-muted">Oficiales de Pastoral y emitidos por los centros receptores</p></div>
       <div>
         <Button type="button" isLoading={enviando} disabled={solicitado || !datos.proyectoSolicitud}
