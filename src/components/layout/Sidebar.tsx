@@ -1,34 +1,39 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import type { Icon } from '@phosphor-icons/react/dist/lib/types';
 import {
-  LayoutDashboard,
-  Users,
-  ShieldCheck,
-  Calendar,
-  FileCheck2,
-  Brain,
-  ClipboardList,
-  Building2,
-  Shuffle,
-  Clock,
-  Coins,
-  Smile,
-  Activity,
-  Award,
-  FileBadge,
   LogOut,
   Heart,
   Pin,
   PinOff,
   X,
-  UserCheck,
-  Trophy,
-  UploadCloud,
-  CalendarDays,
-  FileText,
-  UserCog,
   ChevronDown,
 } from 'lucide-react';
+import { SquaresFourIcon } from '@phosphor-icons/react/dist/csr/SquaresFour';
+import { CalendarDotsIcon } from '@phosphor-icons/react/dist/csr/CalendarDots';
+import { HandHeartIcon } from '@phosphor-icons/react/dist/csr/HandHeart';
+import { FilesIcon } from '@phosphor-icons/react/dist/csr/Files';
+import { BusIcon } from '@phosphor-icons/react/dist/csr/Bus';
+import { CertificateIcon } from '@phosphor-icons/react/dist/csr/Certificate';
+import { BuildingsIcon } from '@phosphor-icons/react/dist/csr/Buildings';
+import { ClockIcon } from '@phosphor-icons/react/dist/csr/Clock';
+import { FileArrowUpIcon } from '@phosphor-icons/react/dist/csr/FileArrowUp';
+import { FileTextIcon } from '@phosphor-icons/react/dist/csr/FileText';
+import { UsersThreeIcon } from '@phosphor-icons/react/dist/csr/UsersThree';
+import { UserPlusIcon } from '@phosphor-icons/react/dist/csr/UserPlus';
+import { CalendarCheckIcon } from '@phosphor-icons/react/dist/csr/CalendarCheck';
+import { ClipboardTextIcon } from '@phosphor-icons/react/dist/csr/ClipboardText';
+import { BrainIcon } from '@phosphor-icons/react/dist/csr/Brain';
+import { ShieldCheckIcon } from '@phosphor-icons/react/dist/csr/ShieldCheck';
+import { UserCheckIcon } from '@phosphor-icons/react/dist/csr/UserCheck';
+import { MapPinAreaIcon } from '@phosphor-icons/react/dist/csr/MapPinArea';
+import { ArrowsLeftRightIcon } from '@phosphor-icons/react/dist/csr/ArrowsLeftRight';
+import { CoinsIcon } from '@phosphor-icons/react/dist/csr/Coins';
+import { ChartLineUpIcon } from '@phosphor-icons/react/dist/csr/ChartLineUp';
+import { DatabaseIcon } from '@phosphor-icons/react/dist/csr/Database';
+import { TrophyIcon } from '@phosphor-icons/react/dist/csr/Trophy';
+import { IdentificationCardIcon } from '@phosphor-icons/react/dist/csr/IdentificationCard';
+import { HouseIcon } from '@phosphor-icons/react/dist/csr/House';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 import { RoleBadge } from '../feedback/RoleBadge';
 import type { UserRole } from '../../types/auth.types';
@@ -37,13 +42,14 @@ import { cn } from '../../utils/cn';
 interface NavItem {
   to: string;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: Icon;
   badge?: string;
   roles: UserRole[];
 }
 
 interface NavGroup {
   group: string;
+  icon: Icon;
   roles: UserRole[];
   items: NavItem[];
 }
@@ -74,223 +80,233 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const navGroups: NavGroup[] = [
     {
       group: 'Principal',
+      icon: HouseIcon,
       roles: ['ADMIN_PASTORAL'],
       items: [
         {
           to: '/dashboard',
           label: 'Dashboard Ejecutivo',
-          icon: LayoutDashboard,
+          icon: SquaresFourIcon,
           badge: 'Pastoral',
           roles: ['ADMIN_PASTORAL'],
         },
         {
           to: '/gestiones',
           label: 'Gestiones y Convocatoria',
-          icon: CalendarDays,
+          icon: CalendarDotsIcon,
           roles: ['ADMIN_PASTORAL'],
         },
       ],
     },
     {
       group: userRole === 'CATOLIDER' ? 'Mi Seguimiento' : 'Mi Voluntariado',
+      icon: HandHeartIcon,
       roles: ['VOLUNTARIO', 'CATOLIDER'],
       items: [
         {
           to: '/portal-voluntario',
           label: userRole === 'CATOLIDER' ? 'Seguimiento' : 'Mis Voluntariados y Horas',
-          icon: Smile,
+          icon: HandHeartIcon,
           roles: ['VOLUNTARIO', 'CATOLIDER'],
         },
         {
           to: '/documentos',
           label: 'Carga de Documentos',
-          icon: FileCheck2,
+          icon: FilesIcon,
           roles: ['VOLUNTARIO', 'CATOLIDER'],
         },
         {
           to: '/mis-pasajes',
           label: 'Mi Planilla de Pasajes',
-          icon: Coins,
+          icon: BusIcon,
           roles: ['VOLUNTARIO', 'CATOLIDER'],
         },
         {
           to: '/mis-certificados',
           label: 'Mis Certificados',
-          icon: FileBadge,
+          icon: CertificateIcon,
           roles: ['VOLUNTARIO', 'CATOLIDER'],
         },
       ],
     },
     {
       group: 'Centro Receptor',
+      icon: BuildingsIcon,
       roles: ['ENCARGADO_RECEPTOR'],
       items: [
         {
           to: '/receptor-asistencia',
           label: 'Asistencia Voluntarios',
-          icon: Clock,
+          icon: ClockIcon,
           roles: ['ENCARGADO_RECEPTOR'],
         },
         {
           to: '/receptor-certificados',
           label: 'Subir Certificados',
-          icon: UploadCloud,
+          icon: FileArrowUpIcon,
           roles: ['ENCARGADO_RECEPTOR'],
         },
         {
           to: '/receptor-informe',
           label: 'Informe del Proyecto Receptor',
-          icon: FileText,
+          icon: FileTextIcon,
           roles: ['ENCARGADO_RECEPTOR'],
         },
       ],
     },
     {
       group: 'Admisión y Convocatoria',
+      icon: UserPlusIcon,
       roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
       items: [
         {
           to: '/postulantes',
           label: 'Bandeja de Postulantes',
-          icon: Users,
+          icon: UsersThreeIcon,
           roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
         },
         {
           to: '/catolideres',
           label: 'Selección de Catolíderes',
-          icon: UserCheck,
+          icon: UserCheckIcon,
           roles: ['ADMIN_PASTORAL'],
         },
       ],
     },
     {
       group: 'Entrevistas y Psicología',
+      icon: CalendarCheckIcon,
       roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
       items: [
         {
           to: '/entrevistas',
           label: 'Agendar Citas y Turnos',
-          icon: Calendar,
+          icon: CalendarDotsIcon,
           roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
         },
         {
           to: '/ficha-entrevista',
           label: 'Ficha de Entrevista',
-          icon: ClipboardList,
+          icon: ClipboardTextIcon,
           roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
         },
         {
           to: '/psicologia',
           label: 'Citas Psicológicas E-SRE',
-          icon: Brain,
+          icon: BrainIcon,
           roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
         },
       ],
     },
     {
       group: 'Documentación',
+      icon: FilesIcon,
       roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
       items: [
         {
           to: '/validacion-documental',
           label: 'Validar Documentos',
-          icon: ShieldCheck,
+          icon: ShieldCheckIcon,
           roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
         },
         {
           to: '/induccion',
           label: 'Control de Inducción',
-          icon: UserCheck,
+          icon: UserCheckIcon,
           roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
         },
       ],
     },
     {
       group: 'Proyectos y Ubicación',
+      icon: MapPinAreaIcon,
       roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
       items: [
         {
           to: '/proyectos',
           label: 'Proyectos Receptores',
-          icon: Building2,
+          icon: BuildingsIcon,
           roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
         },
         {
           to: '/ubicacion',
           label: 'Ubicación Voluntarios',
-          icon: Shuffle,
+          icon: MapPinAreaIcon,
           roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
         },
         {
           to: '/reasignaciones',
           label: 'Reasignaciones',
-          icon: Shuffle,
+          icon: ArrowsLeftRightIcon,
           roles: ['ADMIN_PASTORAL'],
         },
       ],
     },
     {
       group: 'Campo, Horas y Finanzas',
+      icon: BusIcon,
       roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
       items: [
         {
           to: '/asistencias',
           label: 'Asistencia Proyectos',
-          icon: Clock,
+          icon: ClockIcon,
           roles: ['CATOLIDER'],
         },
         {
           to: '/pasajes',
           label: 'Planillas de Pasajes',
-          icon: Coins,
+          icon: CoinsIcon,
           roles: ['ADMIN_PASTORAL'],
         },
       ],
     },
     {
       group: 'Desempeño, Podio y Cierre',
+      icon: ChartLineUpIcon,
       roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
       items: [
         {
           to: '/semaforos',
           label: 'Semáforo de Rendimiento',
-          icon: Activity,
+          icon: ChartLineUpIcon,
           roles: ['CATOLIDER'],
         },
         {
           to: '/base-madre',
           label: 'Base Madre',
-          icon: Award,
+          icon: DatabaseIcon,
           roles: ['ADMIN_PASTORAL'],
         },
         {
           to: '/certificados',
           label: 'Certificados',
-          icon: FileBadge,
+          icon: CertificateIcon,
           roles: ['ADMIN_PASTORAL'],
         },
         {
           to: '/informes-proyectos',
           label: 'Respuestas Proyectos',
-          icon: FileText,
+          icon: FileTextIcon,
           roles: ['ADMIN_PASTORAL'],
         },
         {
           to: '/podio',
           label: 'Podio y Premiación',
-          icon: Trophy,
+          icon: TrophyIcon,
           roles: ['ADMIN_PASTORAL', 'CATOLIDER'],
         },
       ],
     },
     {
       group: 'Cuenta',
+      icon: IdentificationCardIcon,
       roles: ['ADMIN_PASTORAL', 'CATOLIDER', 'VOLUNTARIO', 'ENCARGADO_RECEPTOR'],
       items: [
         {
           to: '/perfil',
           label: 'Mi Perfil',
-          icon: UserCog,
+          icon: IdentificationCardIcon,
           roles: ['ADMIN_PASTORAL', 'CATOLIDER', 'VOLUNTARIO', 'ENCARGADO_RECEPTOR'],
         },
       ],
@@ -373,28 +389,41 @@ export const Sidebar: React.FC<SidebarProps> = ({
             if (visibleItems.length === 0) return null;
 
             const isGroupExpanded = visibleExpandedGroup === group.group;
+            const isActiveGroup = activeGroupName === group.group;
             const groupContentId = `sidebar-group-${groupIndex}`;
 
             return (
               <section key={group.group} aria-label={group.group} className="rounded-2xl">
-                {!isEffectivelyCollapsed && (
-                  <button
-                    type="button"
-                    aria-expanded={isGroupExpanded}
-                    aria-controls={groupContentId}
-                    onClick={() => setExpandedGroup(isGroupExpanded ? '' : group.group)}
-                    className={cn(
-                      'group flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-2.5 text-left text-[10px] font-bold uppercase tracking-[0.12em] transition-[background-color,color] duration-150 hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cato-gold',
-                      isGroupExpanded ? 'text-blue-100' : 'text-blue-200/75',
-                    )}
-                  >
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span aria-hidden="true" className={cn('h-px w-3 shrink-0 transition-colors', isGroupExpanded ? 'bg-cato-gold' : 'bg-white/25')} />
-                      <span className="truncate">{group.group}</span>
+                <button
+                  type="button"
+                  aria-label={group.group}
+                  aria-expanded={isGroupExpanded}
+                  aria-controls={groupContentId}
+                  title={isEffectivelyCollapsed ? group.group : undefined}
+                  onClick={() => setExpandedGroup(isGroupExpanded ? '' : group.group)}
+                  className={cn(
+                    'group flex min-h-10 w-full items-center gap-2 rounded-xl text-left text-[10px] font-bold uppercase tracking-[0.12em] transition-[background-color,color,transform] duration-150 hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cato-gold',
+                    isEffectivelyCollapsed ? 'mx-auto h-11 w-11 justify-center px-0 hover:scale-105' : 'justify-between px-2.5',
+                    isActiveGroup || isGroupExpanded ? 'text-cato-gold' : 'text-blue-200/75 hover:text-blue-100',
+                  )}
+                >
+                  <span className={cn('flex min-w-0 items-center', isEffectivelyCollapsed ? 'justify-center' : 'gap-2')}>
+                    <span
+                      className={cn(
+                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-[background-color,color,transform] duration-150',
+                        isActiveGroup || isGroupExpanded
+                          ? 'bg-cato-gold/15 text-cato-gold'
+                          : 'text-blue-200/80 group-hover:scale-110 group-hover:bg-white/10 group-hover:text-white',
+                      )}
+                    >
+                      <group.icon aria-hidden="true" className="h-[18px] w-[18px]" weight="duotone" />
                     </span>
+                    {!isEffectivelyCollapsed && <span className="truncate">{group.group}</span>}
+                  </span>
+                  {!isEffectivelyCollapsed && (
                     <ChevronDown aria-hidden="true" className={cn('h-3.5 w-3.5 shrink-0 transition-transform duration-200', isGroupExpanded && 'rotate-180 text-cato-gold')} />
-                  </button>
-                )}
+                  )}
+                </button>
                 <div
                   id={groupContentId}
                   className={cn(
@@ -421,7 +450,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           )
                         }
                       >
-                        <item.icon className="h-[18px] w-[18px] shrink-0 transition-transform duration-200 ease-out group-hover:scale-110 group-hover:rotate-3" />
+                        <item.icon aria-hidden="true" className="h-[18px] w-[18px] shrink-0 transition-transform duration-200 ease-out group-hover:scale-110 group-hover:rotate-3" weight="duotone" />
                         {!isEffectivelyCollapsed && <span className="truncate animate-in fade-in slide-in-from-left-1 duration-150">{item.label}</span>}
                       </NavLink>
                     ))}
