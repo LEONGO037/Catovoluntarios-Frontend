@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { WorkspaceContext } from './components/layout/WorkspaceContext';
 import { AuthProvider } from './features/auth/context/AuthContext';
 import { LandingPage } from './features/portal-publico/components/LandingPage';
 import { LoginPage } from './features/auth/components/LoginPage';
@@ -59,6 +60,7 @@ export function App() {
         <Routes>
           {/* Portal Público y Auth */}
           <Route path="/" element={<LandingPage />} />
+          <Route element={<WorkspaceContext.Provider value={true}><div className="cato-workspace"><Outlet /></div></WorkspaceContext.Provider>}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route
@@ -392,6 +394,7 @@ export function App() {
             }
           />
 
+          </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
