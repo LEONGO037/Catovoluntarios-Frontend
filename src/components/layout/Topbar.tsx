@@ -113,11 +113,11 @@ export const Topbar: React.FC<TopbarProps> = ({
   };
   return (
     <header
-      className={`workspace-topbar sticky top-3 z-20 mx-auto mt-3 w-[calc(100%-2rem)] max-w-[96rem] rounded-2xl border shadow-sm transition-[background-color,border-color,backdrop-filter,box-shadow] duration-200 ${isScrolled ? 'backdrop-blur-xl shadow-lg' : 'backdrop-blur-sm'}`}
+      className={`workspace-topbar sticky top-3 z-20 mx-auto mt-3 w-[calc(100%-2rem)] max-w-[96rem] rounded-2xl border ${isScrolled ? 'workspace-topbar--scrolled' : ''}`}
       style={{
-        backgroundColor: isScrolled ? `color-mix(in srgb, ${roleConfig.headerHex} 86%, transparent)` : roleConfig.headerHex,
-        borderColor: isScrolled ? `${roleConfig.pastelBorderHex}cc` : roleConfig.pastelBorderHex,
-      }}
+        '--workspace-header-color': roleConfig.headerHex,
+        '--workspace-header-border': roleConfig.pastelBorderHex,
+      } as React.CSSProperties}
     >
       <div className="grid h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-2.5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
