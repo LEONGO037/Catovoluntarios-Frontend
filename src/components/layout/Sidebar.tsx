@@ -48,6 +48,7 @@ interface NavGroup {
 }
 
 interface SidebarProps {
+  mobile?: boolean;
   isCollapsed: boolean;
   onToggleCollapse: () => void;
   selectedSemestre: string;
@@ -56,6 +57,7 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
+  mobile = false,
   isCollapsed,
   onToggleCollapse,
   selectedSemestre,
@@ -302,7 +304,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside
       style={{ borderLeft: `4px solid ${roleConfig.pastelStripHex}` }}
       className={cn(
-        'h-screen bg-cato-navy text-white flex flex-col justify-between shrink-0 transition-all duration-300 border-r border-cato-navy-dark shadow-xl z-30 select-none sticky top-0',
+        'h-dvh bg-cato-navy text-white flex flex-col justify-between shrink-0 transition-all duration-300 border-r border-cato-navy-dark shadow-xl z-30 select-none sticky top-0',
         isCollapsed ? 'w-[72px]' : 'w-[260px]',
       )}
     >
@@ -327,7 +329,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={onToggleCollapse}
             type="button"
             className="p-1 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition-colors"
-            title={isCollapsed ? 'Expandir menú' : 'Colapsar menú'}
+            title={mobile ? 'Cerrar menú' : isCollapsed ? 'Expandir menú' : 'Colapsar menú'}
           >
             {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
           </button>

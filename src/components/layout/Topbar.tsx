@@ -1,11 +1,12 @@
 import React from 'react';
-import { Bell, CalendarDays } from 'lucide-react';
+import { Bell, CalendarDays, Menu } from 'lucide-react';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 import { RoleBadge } from '../feedback/RoleBadge';
 import { ROLE_CONFIGS } from '../../constants/roles';
 import { Link } from 'react-router-dom';
 
 interface TopbarProps {
+  onOpenMenu: () => void;
   selectedSemestre: string;
   semestres: string[];
   onSelectSemestre: (semestre: string) => void;
@@ -26,6 +27,7 @@ export const Topbar: React.FC<TopbarProps> = ({
   selectedSemestre,
   semestres,
   onSelectSemestre,
+  onOpenMenu,
   urgentCount = 0,
   onOpenNotifications,
 }) => {
@@ -42,7 +44,11 @@ export const Topbar: React.FC<TopbarProps> = ({
         borderBottomColor: roleConfig.pastelBorderHex,
       }}
     >
-      <div className="h-16 px-6 flex items-center justify-end">
+      <div className="h-16 px-4 sm:px-6 flex items-center justify-end">
+        <button type="button" aria-haspopup="dialog" onClick={onOpenMenu}
+          className="mr-auto flex min-h-11 items-center gap-2 rounded-lg px-2 font-semibold text-cato-navy lg:hidden">
+          <Menu aria-hidden="true" size={21} /> Menú
+        </button>
         {/* Acciones Derecha */}
         <div className="flex items-center gap-4">
           {/* Selector de Semestre Rápido */}
@@ -83,7 +89,7 @@ export const Topbar: React.FC<TopbarProps> = ({
           {/* Perfil del Usuario */}
           <Link
             to="/perfil"
-            title="Ver y editar mi perfil"
+            aria-label="Ver y editar mi perfil" title="Ver y editar mi perfil"
             className="flex items-center gap-3 px-2.5 py-1 rounded-xl border bg-white/80 hover:bg-white transition-colors"
             style={{
               borderColor: roleConfig.pastelBorderHex,

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { Modal } from '../ui/Modal';
@@ -26,6 +26,7 @@ export interface AppShellProps {
 
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const { user } = useAuth();
+  const menu = useRef<HTMLDialogElement>(null);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [selectedSemestre, setSelectedSemestre] = useState(
     () => sessionStorage.getItem('catovoluntarios_semestre') || '2/2026',
@@ -94,6 +95,13 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     return () => { vigente = false; window.clearInterval(reloj); };
   }, [puedeVerNotificaciones, selectedSemestre, showNotificationsModal, user?.id]);
 
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const closeMenu = () => { if (desktop.matches) menu.current?.close(); };
+    desktop.addEventListener('change', closeMenu);
+    return () => desktop.removeEventListener('change', closeMenu);
+  }, []);
+
   const elegirSemestre = (semestre: string) => {
     if (semestre === selectedSemestre) return;
     sessionStorage.setItem('catovoluntarios_semestre', semestre);
@@ -129,17 +137,22 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   return (
     <div className="min-h-screen bg-cato-canvas flex text-cato-text">
       {/* Sidebar persistente */}
-      <Sidebar
-        isCollapsed={isCollapsed}
-        onToggleCollapse={() => setIsCollapsed(!isCollapsed)}
-        selectedSemestre={selectedSemestre}
-        semestres={opcionesSemestre}
-        onSelectSemestre={elegirSemestre}
-      />
+      <div className="hidden lg:block">
+        <Sidebar isCollapsed={isCollapsed} onToggleCollapse={() => setIsCollapsed(!isCollapsed)}
+          selectedSemestre={selectedSemestre} semestres={opcionesSemestre} onSelectSemestre={elegirSemestre} />
+      </div>
+      <dialog ref={menu} aria-label="Menú principal" className="m-0 h-dvh max-h-none border-0 p-0 backdrop:bg-cato-navy/60"
+        onClick={(event) => {
+          if (event.target === menu.current || (event.target instanceof Element && event.target.closest('a'))) menu.current?.close();
+        }}>
+        <Sidebar isCollapsed={false} onToggleCollapse={() => menu.current?.close()} mobile
+          selectedSemestre={selectedSemestre} semestres={opcionesSemestre} onSelectSemestre={elegirSemestre} />
+      </dialog>
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         <Topbar
+          onOpenMenu={() => menu.current?.showModal()}
           selectedSemestre={selectedSemestre}
           semestres={opcionesSemestre}
           onSelectSemestre={elegirSemestre}
@@ -147,7 +160,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           onOpenNotifications={puedeVerNotificaciones ? abrirNotificaciones : undefined}
         />
 
-        <main className="flex-1 p-6 sm:p-8 overflow-y-auto">
+        <main className="flex-1 px-4 py-5 sm:p-6 xl:p-8 overflow-y-auto">
           <ActiveSemesterContext.Provider value={selectedSemestre}>
             <UbicacionFinalizadaMapContext.Provider value={ubicacionPorSemestre}>
               <UbicacionFinalizadaContext.Provider value={Boolean(ubicacionPorSemestre[selectedSemestre])}>
