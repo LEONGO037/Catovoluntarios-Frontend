@@ -56,11 +56,11 @@ export const MisPasajesPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full border border-amber-200 inline-flex items-center gap-1.5">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full border border-amber-200 inline-flex items-center gap-1.5">
             <Coins className="w-3.5 h-3.5 text-amber-700" />
             Reposición de Pasajes · Solo Lectura
           </span>
-          <h1 className="text-2xl sm:text-3xl font-black text-cato-navy mt-2">Mi Planilla de Pasajes</h1>
+          <h1 className="page-title mt-2">Mi Planilla de Pasajes</h1>
           <p className="text-sm text-cato-muted mt-0.5">
             Detalle mensual de tus pasajes según los días presenciales validados en{' '}
             <strong className="text-cato-navy">{proyecto}</strong> · Gestión {semestre}.
@@ -99,10 +99,10 @@ export const MisPasajesPage: React.FC = () => {
           <h2 className="font-bold text-base text-cato-navy">Detalle de Mi Planilla Mensual</h2>
           {cargando && <Loader2 className="w-4 h-4 animate-spin text-cato-muted" />}
         </div>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0}>
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-cato-canvas border-b border-cato-border text-[11px] uppercase text-cato-muted font-bold">
+              <tr className="bg-cato-canvas border-b border-cato-border text-xs uppercase text-cato-muted font-bold">
                 <th className="py-3 px-4">Mes</th>
                 <th className="py-3 px-4">Proyecto Receptor</th>
                 <th className="py-3 px-4">Días Validados</th>
@@ -131,7 +131,7 @@ export const MisPasajesPage: React.FC = () => {
                     <td className="py-3 px-4 text-xs text-cato-muted">{row.tarifa} Bs</td>
                     <td className="py-3 px-4 font-black text-cato-navy">{row.monto} Bs</td>
                     <td className="py-3 px-4">
-                      <span className={`inline-flex items-center gap-1 text-[11px] font-bold border px-2.5 py-0.5 rounded-full ${clase}`}>
+                      <span className={`inline-flex items-center gap-1 text-xs font-bold border px-2.5 py-0.5 rounded-full ${clase}`}>
                         <Icono className="w-3 h-3" />
                         {texto}
                       </span>
