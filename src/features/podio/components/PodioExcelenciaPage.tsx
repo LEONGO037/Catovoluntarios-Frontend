@@ -245,7 +245,7 @@ export const PodioExcelenciaPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 bg-amber-100 px-3 py-1 rounded-full border border-amber-200 inline-flex items-center gap-1.5">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-amber-700 bg-amber-100 px-3 py-1 rounded-full border border-amber-200 inline-flex items-center gap-1.5">
               <Trophy className="w-3.5 h-3.5 text-amber-600" />
               Reconocimiento Pastoral UCB · Gestión {semestreActivo}
             </span>
@@ -257,7 +257,7 @@ export const PodioExcelenciaPage: React.FC = () => {
               <RefreshCw className={`w-3.5 h-3.5 ${cargando ? 'animate-spin' : ''}`} />
             </button>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-cato-navy mt-2">
+          <h1 className="page-title mt-2">
             {canAward
               ? 'Podio y Premiación de Catovoluntarios'
               : isCatolider
@@ -299,7 +299,7 @@ export const PodioExcelenciaPage: React.FC = () => {
               #{miRegistro.posicion}
             </div>
             <div>
-              <span className="text-[11px] uppercase font-bold tracking-wider text-cato-gold flex items-center gap-1">
+              <span className="text-xs uppercase font-bold tracking-wider text-cato-gold flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5" />
                 {miRegistro.posicion <= 3
                   ? '¡Felicidades! Estás en el Podio de Excelencia'
@@ -365,7 +365,7 @@ export const PodioExcelenciaPage: React.FC = () => {
                   2°
                 </div>
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
                     Plata · {top3[1].puntaje.toFixed(2)} / 10
                   </span>
                   <h3 className="font-black text-base text-cato-navy mt-1">{top3[1].nombre}</h3>
@@ -378,7 +378,7 @@ export const PodioExcelenciaPage: React.FC = () => {
                 {top3[1].premios.length > 0 && (
                   <div className="flex flex-wrap justify-center gap-1 pt-1">
                     {top3[1].premios.map((pr, i) => (
-                      <span key={i} className="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full font-semibold">
+                      <span key={i} className="text-xs bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full font-semibold">
                         <StatusIcon name="medal" /> {pr}
                       </span>
                     ))}
@@ -394,7 +394,7 @@ export const PodioExcelenciaPage: React.FC = () => {
                   <Trophy className="w-7 h-7" />
                 </div>
                 <div>
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-amber-700">
                     1° Lugar Oro · {top3[0].puntaje.toFixed(2)} / 10
                   </span>
                   <h3 className="font-black text-lg text-cato-navy mt-1">{top3[0].nombre}</h3>
@@ -407,7 +407,7 @@ export const PodioExcelenciaPage: React.FC = () => {
                 {top3[0].premios.length > 0 && (
                   <div className="flex flex-wrap justify-center gap-1 pt-1">
                     {top3[0].premios.map((pr, i) => (
-                      <span key={i} className="text-[10px] bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full font-bold">
+                      <span key={i} className="text-xs bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full font-bold">
                         <StatusIcon name="trophy" /> {pr}
                       </span>
                     ))}
@@ -423,7 +423,7 @@ export const PodioExcelenciaPage: React.FC = () => {
                   3°
                 </div>
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-orange-600">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-orange-600">
                     Bronce · {top3[2].puntaje.toFixed(2)} / 10
                   </span>
                   <h3 className="font-black text-base text-cato-navy mt-1">{top3[2].nombre}</h3>
@@ -436,7 +436,7 @@ export const PodioExcelenciaPage: React.FC = () => {
                 {top3[2].premios.length > 0 && (
                   <div className="flex flex-wrap justify-center gap-1 pt-1">
                     {top3[2].premios.map((pr, i) => (
-                      <span key={i} className="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full font-semibold">
+                      <span key={i} className="text-xs bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full font-semibold">
                         <StatusIcon name="medal" /> {pr}
                       </span>
                     ))}
@@ -476,10 +476,10 @@ export const PodioExcelenciaPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0}>
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-cato-canvas border-b border-cato-border text-[11px] uppercase text-cato-muted font-bold">
+                  <tr className="bg-cato-canvas border-b border-cato-border text-xs uppercase text-cato-muted font-bold">
                     <th className="py-3 px-4">Posición</th>
                     <th className="py-3 px-4">Catovoluntario</th>
                     <th className="py-3 px-4">Proyecto Receptor</th>
@@ -517,7 +517,7 @@ export const PodioExcelenciaPage: React.FC = () => {
                           <div className="font-bold text-cato-navy flex items-center gap-1.5">
                             {v.nombre}
                             {isMe && (
-                              <span className="text-[10px] bg-cato-navy text-white px-2 py-0.5 rounded-full">
+                              <span className="text-xs bg-cato-navy text-white px-2 py-0.5 rounded-full">
                                 Tú
                               </span>
                             )}
@@ -556,24 +556,24 @@ export const PodioExcelenciaPage: React.FC = () => {
                         <td className="py-3 px-4">
                           <div className="flex flex-wrap gap-1 items-center">
                             {v.estadoPostulacion === 'OTORGADO' && (
-                              <span className="text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
+                              <span className="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
                                 <StatusIcon name="check" /> Premiado
                               </span>
                             )}
                             {v.estadoPostulacion === 'NO_OTORGADO' && (
-                              <span className="text-[10px] bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full font-bold">
+                              <span className="text-xs bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full font-bold">
                                 <StatusIcon name="cross" /> No premiado
                               </span>
                             )}
                             {v.estadoPostulacion === 'POSTULADO' && (
-                              <span className="text-[10px] bg-blue-50 text-cato-navy border border-blue-200 px-2 py-0.5 rounded-full font-bold">
+                              <span className="text-xs bg-blue-50 text-cato-navy border border-blue-200 px-2 py-0.5 rounded-full font-bold">
                                 Postulado{v.postuladoPorNombre && canAward ? ` por ${v.postuladoPorNombre}` : ''}
                               </span>
                             )}
                             {v.premios.map((p, i) => (
                               <span
                                 key={i}
-                                className="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full font-semibold"
+                                className="text-xs bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full font-semibold"
                               >
                                 <StatusIcon name="medal" /> {p}
                               </span>
