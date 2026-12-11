@@ -115,7 +115,7 @@ export const ModalAsignarEntrevista: FC<ModalAsignarEntrevistaProps> = ({ franja
               </select>
             )}
             {seleccionado && (
-              <p className="text-[11px] text-cato-muted mt-1">
+              <p className="text-xs text-cato-muted mt-1">
                 CI: {seleccionado.ci}
                 {seleccionado.estadoCitaPrevia &&
                   ` · Cita anterior: ${ESTADO_CITA[seleccionado.estadoCitaPrevia].etiqueta}. Se registrará el nuevo turno sobre la misma cita.`}
@@ -134,7 +134,7 @@ export const ModalAsignarEntrevista: FC<ModalAsignarEntrevistaProps> = ({ franja
             ) : (
               <p className="text-xs text-cato-muted">Elige un bloque en el calendario para ver sus cupos.</p>
             )}
-            <p className="text-[11px] text-cato-muted mt-1">
+            <p className="text-xs text-cato-muted mt-1">
               Cada bloque admite tantas entrevistas como entrevistadores activos haya en la gestión (máximo 4).
             </p>
           </div>

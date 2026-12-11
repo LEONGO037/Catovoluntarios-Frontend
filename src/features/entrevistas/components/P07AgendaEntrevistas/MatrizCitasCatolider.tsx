@@ -26,7 +26,7 @@ function ocupaBloque(cita: CitaVista): boolean {
 const CeldaCita: FC<{ cita: CitaVista }> = ({ cita }) => (
   <div className={cn('space-y-0.5 rounded px-2 py-1', CELDA_POR_ESTADO[cita.estado])}>
     <p className="font-medium text-cato-text truncate">{cita.postulante.nombreCompleto}</p>
-    <p className="text-[11px] text-cato-muted">{ESTADO_CITA[cita.estado].etiqueta}</p>
+    <p className="text-xs text-cato-muted">{ESTADO_CITA[cita.estado].etiqueta}</p>
   </div>
 );
 
@@ -57,7 +57,7 @@ export const MatrizCitasCatolider: FC<MatrizCitasCatoliderProps> = ({ horas, cat
             {catolideres.length} entrevistador(es) activo(s) · hasta {capacidadMaxima} cita(s) por bloque
           </p>
         </div>
-        <ul className="flex flex-wrap gap-2 text-[11px]" aria-label="Leyenda de estados">
+        <ul className="flex flex-wrap gap-2 text-xs" aria-label="Leyenda de estados">
           {(Object.keys(CELDA_POR_ESTADO) as EstadoCita[]).map((estado) => (
             <li key={estado} className="inline-flex items-center gap-1">
               <span className={cn('w-3 h-3 rounded-sm', CELDA_POR_ESTADO[estado])} />
@@ -69,7 +69,7 @@ export const MatrizCitasCatolider: FC<MatrizCitasCatoliderProps> = ({ horas, cat
       {capacidadMaxima === 0 ? (
         <p className="text-sm text-cato-muted">No hay Catolíderes activos asignados en esta gestión.</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0}>
           <table className="w-full text-sm border-collapse">
             <thead>
               <tr className="bg-cato-surface-header">

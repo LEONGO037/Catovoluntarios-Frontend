@@ -112,7 +112,7 @@ export const CalendarioSemanal: FC<CalendarioSemanalProps> = ({
       {dias.length === 0 ? (
         <p className="text-sm text-cato-muted">No hay días de entrevista configurados en esta semana.</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0}>
           <table className="w-full min-w-[640px] border-separate border-spacing-1 text-xs">
             <thead>
               <tr>
@@ -136,7 +136,7 @@ export const CalendarioSemanal: FC<CalendarioSemanalProps> = ({
                       >
                         <span className="block uppercase font-semibold">{nombre}</span>
                         <span className="block text-base font-bold leading-tight">{numero}</span>
-                        <span className={cn('block text-[11px] font-normal', activo ? 'text-cato-gold' : 'text-cato-muted')}>
+                        <span className={cn('block text-xs font-normal', activo ? 'text-cato-gold' : 'text-cato-muted')}>
                           {libres} cupo{libres === 1 ? '' : 's'} libre{libres === 1 ? '' : 's'}
                         </span>
                       </button>
@@ -173,11 +173,11 @@ export const CalendarioSemanal: FC<CalendarioSemanalProps> = ({
                             !seleccionable && 'cursor-default',
                           )}
                         >
-                          <span className="flex items-center justify-between gap-1">
+                          <span className="flex flex-wrap items-center justify-between gap-1">
                             <span className="font-semibold">
                               {franja.ocupadas}/{franja.capacidad}
                             </span>
-                            <span className="text-[10px]">
+                            <span className="text-xs">
                               {estado === 'pasada' ? 'pasada' : `${franja.libres} libre${franja.libres === 1 ? '' : 's'}`}
                             </span>
                           </span>
@@ -202,7 +202,7 @@ export const CalendarioSemanal: FC<CalendarioSemanalProps> = ({
                                 <span
                                   key={e.catoliderId}
                                   title={e.nombreCompleto}
-                                  className="inline-flex items-center justify-center rounded bg-role-catolider-bg text-role-catolider-text px-1 text-[10px] font-bold"
+                                  className="inline-flex items-center justify-center rounded bg-role-catolider-bg text-role-catolider-text px-1 text-xs font-bold"
                                 >
                                   {iniciales(e.nombreCompleto)}
                                 </span>

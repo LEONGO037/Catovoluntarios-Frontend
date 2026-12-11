@@ -14,7 +14,7 @@ export const P07AgendaEntrevistas: FC = () => {
   const contenido = (
     <div className="space-y-6">
       <header>
-        <h1>{esPostulante ? 'Agenda tu entrevista' : 'Turnos de entrevista'}</h1>
+        <h1 className="page-title">{esPostulante ? 'Agenda tu entrevista' : 'Turnos de entrevista'}</h1>
         <p className="text-sm text-cato-muted mt-1">
           {esPostulante
             ? 'Elige la fecha y el turno que mejor se acomoden a tu tiempo libre.'
