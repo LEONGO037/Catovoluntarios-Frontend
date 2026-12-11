@@ -222,7 +222,7 @@ export const ReceptorCertificadosPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-purple-800 bg-purple-100 px-3 py-1 rounded-full border border-purple-200 inline-flex items-center gap-1.5">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-purple-800 bg-purple-100 px-3 py-1 rounded-full border border-purple-200 inline-flex items-center gap-1.5">
               <Building2 className="w-3.5 h-3.5 text-purple-700" />
               {nombreProyecto} · Gestión {semestreActivo}
             </span>
@@ -252,7 +252,7 @@ export const ReceptorCertificadosPage: React.FC = () => {
               <RefreshCw className={`w-3.5 h-3.5 ${cargando ? 'animate-spin' : ''}`} />
             </button>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-cato-navy mt-2">
+          <h1 className="page-title mt-2">
             Certificados de la Institución Externa (PDF)
           </h1>
           <p className="text-sm text-cato-muted mt-0.5">
@@ -261,7 +261,7 @@ export const ReceptorCertificadosPage: React.FC = () => {
         </div>
 
         <div className="bg-white border border-cato-border rounded-xl px-4 py-2.5 shadow-xs text-right">
-          <p className="text-[11px] text-cato-muted font-semibold uppercase">Progreso de Subida</p>
+          <p className="text-xs text-cato-muted font-semibold uppercase">Progreso de Subida</p>
           <p className="text-lg font-black text-cato-navy">
             {subidos} / {lista.length} <span className="text-xs font-medium text-cato-muted">cargados</span>
           </p>
@@ -418,12 +418,12 @@ export const ReceptorCertificadosPage: React.FC = () => {
                   <FileBadge className="w-5 h-5 text-cato-gold" />
                   <h3 className="font-black text-base text-cato-navy">{vol.nombre}</h3>
                   {vol.certificado ? (
-                    <span className="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+                    <span className="text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                       Certificado Subido
                     </span>
                   ) : (
-                    <span className="text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                    <span className="text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full">
                       Pendiente
                     </span>
                   )}
@@ -445,7 +445,7 @@ export const ReceptorCertificadosPage: React.FC = () => {
                       <p className="text-xs font-bold text-emerald-900 truncate max-w-[200px]">
                         {vol.certificado.nombreArchivo}
                       </p>
-                      <p className="text-[10px] text-emerald-700">
+                      <p className="text-xs text-emerald-700">
                         Subido: {new Date(vol.certificado.createdAt).toLocaleDateString()}
                       </p>
                     </div>
