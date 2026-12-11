@@ -23,8 +23,9 @@ import { cierre, type InformeProyecto } from '../services/cierre-semestral.servi
 const campo =
   'mt-1.5 block w-full rounded-xl border border-cato-border bg-white px-3.5 py-2.5 text-sm text-cato-text shadow-2xs focus:border-cato-navy focus:outline-none focus:ring-2 focus:ring-cato-navy/20 transition-colors';
 
-function usarInformes(admin: boolean) {
+function useInformes(admin: boolean) {
   const semestre = useActiveSemester();
+  const [intento, setIntento] = useState(0);
   const [resultado, setResultado] = useState<{ semestre: string; datos: InformeProyecto[]; error?: string }>();
   useEffect(() => {
     let vigente = true;
@@ -33,12 +34,12 @@ function usarInformes(admin: boolean) {
       (err: Error) => { if (vigente) setResultado({ semestre, datos: [], error: err.message }); },
     );
     return () => { vigente = false; };
-  }, [semestre, admin]);
-  return { semestre, ...(resultado?.semestre === semestre ? resultado : {}) };
+  }, [semestre, admin, intento]);
+  return { semestre, reintentar: () => { setResultado(undefined); setIntento((valor) => valor + 1); }, ...(resultado?.semestre === semestre ? resultado : {}) };
 }
 
 export function AdminInformesProyectosPage() {
-  const { semestre, datos, error } = usarInformes(true);
+  const { semestre, datos, error, reintentar } = useInformes(true);
   const [continuidad, setContinuidad] = useState('');
   const [seleccion, setSeleccion] = useState<number>();
   const visibles = datos?.filter(
@@ -128,7 +129,8 @@ export function AdminInformesProyectosPage() {
       )}
       {error && (
         <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-          {error}
+          <p>{error}</p>
+          <Button className="mt-3" variant="outline" onClick={reintentar}>Volver a intentar</Button>
         </div>
       )}
       {!error && visibles?.length === 0 && (
@@ -668,7 +670,7 @@ function FormularioInforme({ proyecto }: { proyecto: InformeProyecto }) {
 }
 
 export function ReceptorInformePage() {
-  const { semestre, datos, error } = usarInformes(false);
+  const { semestre, datos, error, reintentar } = useInformes(false);
   const [seleccion, setSeleccion] = useState<number>();
   const proyecto = datos?.find((p) => p.proyectoId === seleccion) ?? datos?.[0];
 
@@ -694,7 +696,8 @@ export function ReceptorInformePage() {
       )}
       {error && (
         <div role="alert" className="rounded-xl bg-rose-50 border border-rose-200 p-4 text-sm text-rose-800">
-          {error}
+          <p>{error}</p>
+          <Button className="mt-3" variant="outline" onClick={reintentar}>Volver a intentar</Button>
         </div>
       )}
       {!error && datos?.length === 0 && (
