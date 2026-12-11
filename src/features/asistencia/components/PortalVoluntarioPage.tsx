@@ -276,7 +276,7 @@ export const PortalVoluntarioPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full border border-amber-200 inline-flex items-center gap-1.5">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full border border-amber-200 inline-flex items-center gap-1.5">
               <Smile className="w-3.5 h-3.5 text-amber-700" />
               {user?.rol === 'CATOLIDER' ? 'Seguimiento — Catolíder' : 'Portal del Catovoluntario'}
             </span>
@@ -289,7 +289,7 @@ export const PortalVoluntarioPage: React.FC = () => {
               <RefreshCw className={`w-4 h-4 ${cargando ? 'animate-spin' : ''}`} />
             </button>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-cato-navy mt-2">
+          <h1 className="page-title mt-2">
             {user?.rol === 'CATOLIDER' ? 'Seguimiento' : 'Mis Voluntariados y Registro de Horas'}
           </h1>
           <p className="text-sm text-cato-muted mt-0.5">
@@ -350,13 +350,13 @@ export const PortalVoluntarioPage: React.FC = () => {
             </div>
 
             <div className="bg-white rounded-2xl border border-cato-border p-5 shadow-card space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase text-cato-muted tracking-wider flex items-center gap-1.5">
                   <Activity className="w-4 h-4 text-cato-gold" />
                   Rendimiento Actual en el Semáforo
                 </span>
                 {semaforoActual && (
-                  <span className="text-[11px] font-semibold text-cato-muted">
+                  <span className="text-xs font-semibold text-cato-muted">
                     {semaforoActual.mes} {semaforoActual.anio}
                   </span>
                 )}
@@ -394,7 +394,7 @@ export const PortalVoluntarioPage: React.FC = () => {
                   Voluntariado Actual
                 </span>
                 <span
-                  className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                  className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
                     resumen?.asignacion?.habilitadoCampo
                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                       : 'bg-amber-50 text-amber-800 border-amber-200'
@@ -473,7 +473,7 @@ export const PortalVoluntarioPage: React.FC = () => {
               <form onSubmit={handleRegistrarHoras} className="space-y-2.5">
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label htmlFor="asistencia-fecha" className="block text-[11px] font-bold text-cato-slate mb-1">
+                    <label htmlFor="asistencia-fecha" className="block text-xs font-bold text-cato-slate mb-1">
                       Fecha
                     </label>
                     <input
@@ -487,7 +487,7 @@ export const PortalVoluntarioPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label htmlFor="asistencia-tipo" className="block text-[11px] font-bold text-cato-slate mb-1">
+                    <label htmlFor="asistencia-tipo" className="block text-xs font-bold text-cato-slate mb-1">
                       Modalidad
                     </label>
                     <select
@@ -506,7 +506,7 @@ export const PortalVoluntarioPage: React.FC = () => {
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label htmlFor="asistencia-llegada" className="block text-[11px] font-bold text-cato-slate mb-1">
+                    <label htmlFor="asistencia-llegada" className="block text-xs font-bold text-cato-slate mb-1">
                       Hora de llegada
                     </label>
                     <input
@@ -519,7 +519,7 @@ export const PortalVoluntarioPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label htmlFor="asistencia-salida" className="block text-[11px] font-bold text-cato-slate mb-1">
+                    <label htmlFor="asistencia-salida" className="block text-xs font-bold text-cato-slate mb-1">
                       Hora de salida
                     </label>
                     <input
@@ -545,7 +545,7 @@ export const PortalVoluntarioPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label htmlFor="asistencia-actividad" className="block text-[11px] font-bold text-cato-slate mb-1">
+                  <label htmlFor="asistencia-actividad" className="block text-xs font-bold text-cato-slate mb-1">
                     Actividad realizada
                   </label>
                   <input
@@ -587,10 +587,10 @@ export const PortalVoluntarioPage: React.FC = () => {
                 Aún no registraste asistencias en este semestre. Utiliza el formulario superior para marcar tu hora de llegada y salida.
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto" tabIndex={0}>
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-cato-canvas border-b border-cato-border text-[11px] uppercase text-cato-muted font-bold">
+                    <tr className="bg-cato-canvas border-b border-cato-border text-xs uppercase text-cato-muted font-bold">
                       <th className="py-3 px-4">Fecha</th>
                       <th className="py-3 px-4">Proyecto Receptor</th>
                       <th className="py-3 px-4">Horario</th>
@@ -624,7 +624,7 @@ export const PortalVoluntarioPage: React.FC = () => {
                           {r.estado === 'APROBADO_CATOLIDER' ||
                           r.estado === 'CONCILIADO_PASTORAL' ||
                           r.estado === 'APROBADO' ? (
-                            <span className="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                            <span className="text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                               {r.estado === 'CONCILIADO_PASTORAL'
                                 ? 'Conciliado Pastoral'
                                 : 'Validado por Catolíder'}
@@ -632,11 +632,11 @@ export const PortalVoluntarioPage: React.FC = () => {
                           ) : r.estado === 'OBSERVADO_CATOLIDER' ||
                             r.estado === 'RECHAZADO' ||
                             r.estado === 'OBSERVADO' ? (
-                            <span className="text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">
+                            <span className="text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">
                               Observado
                             </span>
                           ) : (
-                            <span className="text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                            <span className="text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full">
                               Pendiente de aprobación
                             </span>
                           )}

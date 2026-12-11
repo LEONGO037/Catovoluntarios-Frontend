@@ -86,7 +86,7 @@ export const ActividadesEmergentesCard: React.FC<Props> = ({ onRegistrada }) => 
               )}
             </div>
             {a.miParticipacion ? (
-              <span className="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full self-start sm:self-center">
+              <span className="text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full self-start sm:self-center">
                 Participación registrada
               </span>
             ) : (
