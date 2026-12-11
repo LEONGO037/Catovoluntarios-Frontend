@@ -104,7 +104,7 @@ function SolicitudesCertificados({ semestre }: { semestre: string }) {
     <header className="flex flex-wrap items-center justify-between gap-4">
       <div>
         <p className="text-sm font-semibold text-cato-muted">Pastoral Universitaria UCB · Gestión {semestre}</p>
-        <h1 className="text-2xl font-black text-cato-navy">Solicitudes de certificados</h1>
+        <h1 className="page-title">Solicitudes de certificados</h1>
         <p className="text-sm text-cato-muted mt-1">Prepara el diploma y entrega el certificado firmado a quienes lo solicitaron.</p>
       </div>
       <Button variant="outline" disabled={cargando || subiendo} onClick={() => setRevision((r) => r + 1)}
@@ -200,7 +200,7 @@ function SolicitudesCertificados({ semestre }: { semestre: string }) {
 
                 {/* Encabezado Institucional */}
                 <div className="space-y-1">
-                  <p className="text-[11px] font-extrabold uppercase tracking-widest text-cato-navy/70">
+                  <p className="text-xs font-extrabold uppercase tracking-widest text-cato-navy/70">
                     UNIVERSIDAD CATÓLICA BOLIVIANA "SAN PABLO"
                   </p>
                   <p className="text-xs font-bold text-amber-700 uppercase tracking-wider">
@@ -255,16 +255,16 @@ function SolicitudesCertificados({ semestre }: { semestre: string }) {
                 <div className="pt-8 grid grid-cols-2 gap-8 max-w-lg mx-auto text-center border-t border-slate-200">
                   <div className="space-y-1">
                     <div className="w-36 h-0.5 bg-slate-400 mx-auto" />
-                    <p className="text-[11px] font-black text-cato-navy">Pbro. Lic. Coordinador</p>
-                    <p className="text-[10px] text-cato-muted">Director de Pastoral Universitaria</p>
-                    <p className="text-[9px] text-slate-400">U.C.B. Regional La Paz</p>
+                    <p className="text-xs font-black text-cato-navy">Pbro. Lic. Coordinador</p>
+                    <p className="text-xs text-cato-muted">Director de Pastoral Universitaria</p>
+                    <p className="text-xs text-slate-400">U.C.B. Regional La Paz</p>
                   </div>
 
                   <div className="space-y-1">
                     <div className="w-36 h-0.5 bg-slate-400 mx-auto" />
-                    <p className="text-[11px] font-black text-cato-navy">Director de Pastoral de Sede La Paz UCB</p>
-                    <p className="text-[10px] text-cato-muted">Programa Catovoluntarios</p>
-                    <p className="text-[9px] text-slate-400">Regional La Paz, {certificadoOficial.fechaEmision}</p>
+                    <p className="text-xs font-black text-cato-navy">Director de Pastoral de Sede La Paz UCB</p>
+                    <p className="text-xs text-cato-muted">Programa Catovoluntarios</p>
+                    <p className="text-xs text-slate-400">Regional La Paz, {certificadoOficial.fechaEmision}</p>
                   </div>
                 </div>
               </div>
