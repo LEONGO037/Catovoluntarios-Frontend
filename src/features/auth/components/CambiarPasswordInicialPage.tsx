@@ -83,7 +83,7 @@ export const CambiarPasswordInicialPage: React.FC = () => {
             >
               <ShieldCheck className="w-7 h-7" />
             </div>
-            <h1 className="text-xl font-extrabold text-cato-navy">
+            <h1 className="page-title">
               Actualiza tu contraseña
             </h1>
             <p className="text-sm text-cato-muted leading-relaxed">

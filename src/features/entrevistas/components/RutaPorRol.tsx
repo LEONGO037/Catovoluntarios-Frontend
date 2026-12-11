@@ -40,7 +40,7 @@ export const RutaPorRol: FC<RutaPorRolProps> = ({
           <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-200">
             <ShieldAlert className="w-8 h-8" />
           </div>
-          <h1 className="text-xl font-black text-cato-navy">Acceso Restringido</h1>
+          <h1 className="page-title">Acceso Restringido</h1>
           <p className="text-sm text-cato-muted leading-relaxed">
             Tu rol actual no tiene permisos habilitados para visualizar o operar este módulo.
           </p>
