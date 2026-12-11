@@ -1,3 +1,4 @@
+import { StatusIcon } from '../../../components/ui/StatusIcon';
 /* oxlint-disable react/set-state-in-effect */
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -378,7 +379,7 @@ export const PodioExcelenciaPage: React.FC = () => {
                   <div className="flex flex-wrap justify-center gap-1 pt-1">
                     {top3[1].premios.map((pr, i) => (
                       <span key={i} className="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full font-semibold">
-                        🏅 {pr}
+                        <StatusIcon name="medal" /> {pr}
                       </span>
                     ))}
                   </div>
@@ -407,7 +408,7 @@ export const PodioExcelenciaPage: React.FC = () => {
                   <div className="flex flex-wrap justify-center gap-1 pt-1">
                     {top3[0].premios.map((pr, i) => (
                       <span key={i} className="text-[10px] bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full font-bold">
-                        🏆 {pr}
+                        <StatusIcon name="trophy" /> {pr}
                       </span>
                     ))}
                   </div>
@@ -436,7 +437,7 @@ export const PodioExcelenciaPage: React.FC = () => {
                   <div className="flex flex-wrap justify-center gap-1 pt-1">
                     {top3[2].premios.map((pr, i) => (
                       <span key={i} className="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full font-semibold">
-                        🏅 {pr}
+                        <StatusIcon name="medal" /> {pr}
                       </span>
                     ))}
                   </div>
@@ -556,12 +557,12 @@ export const PodioExcelenciaPage: React.FC = () => {
                           <div className="flex flex-wrap gap-1 items-center">
                             {v.estadoPostulacion === 'OTORGADO' && (
                               <span className="text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
-                                ✓ Premiado
+                                <StatusIcon name="check" /> Premiado
                               </span>
                             )}
                             {v.estadoPostulacion === 'NO_OTORGADO' && (
                               <span className="text-[10px] bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full font-bold">
-                                ✕ No premiado
+                                <StatusIcon name="cross" /> No premiado
                               </span>
                             )}
                             {v.estadoPostulacion === 'POSTULADO' && (
@@ -574,7 +575,7 @@ export const PodioExcelenciaPage: React.FC = () => {
                                 key={i}
                                 className="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full font-semibold"
                               >
-                                🏅 {p}
+                                <StatusIcon name="medal" /> {p}
                               </span>
                             ))}
                             {!v.estadoPostulacion && v.premios.length === 0 && (

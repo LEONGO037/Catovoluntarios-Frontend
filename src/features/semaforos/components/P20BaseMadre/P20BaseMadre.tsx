@@ -1,3 +1,4 @@
+import { StatusIcon } from '../../../../components/ui/StatusIcon';
 /* oxlint-disable react/set-state-in-effect */
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -470,7 +471,7 @@ export const P20BaseMadre: React.FC = () => {
           {/* Banner de Fórmula Algorítmica RF-22 */}
           <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
             <div className="flex items-start gap-3">
-              <span className="text-3xl">📐</span>
+              <span className="text-3xl"><StatusIcon name="measure" /></span>
               <div>
                 <h3 className="text-xs font-extrabold text-amber-900 uppercase tracking-wider">
                   Fórmula Oficial del Algoritmo de Destacados
@@ -503,11 +504,11 @@ export const P20BaseMadre: React.FC = () => {
             {podio[1] && (
               <div className="cato-card p-5 border-2 border-slate-300 relative overflow-hidden flex flex-col justify-between shadow-sm order-2 md:order-1 h-[270px]">
                 <div className="absolute top-0 right-0 bg-slate-300 text-slate-800 text-[10px] font-black px-3 py-0.5 rounded-bl">
-                  🥈 2° LUGAR PLATA
+                  <StatusIcon name="medal" /> 2° LUGAR PLATA
                 </div>
                 <div>
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-3xl">🥈</span>
+                    <span className="text-3xl"><StatusIcon name="medal" /></span>
                     <div>
                       <h4 className="text-sm font-extrabold text-slate-900">
                         {podio[1].nombreCompleto}
@@ -525,7 +526,7 @@ export const P20BaseMadre: React.FC = () => {
                     </div>
                     <div>
                       <span className="text-slate-400 block text-[9px] font-bold">MORADOS</span>
-                      <strong className="text-purple-700">{podio[1].semaforosMorados} 🟣</strong>
+                      <strong className="text-purple-700">{podio[1].semaforosMorados} <StatusIcon name="dot" /></strong>
                     </div>
                     <div>
                       <span className="text-slate-400 block text-[9px] font-bold">SCORE</span>
@@ -553,11 +554,11 @@ export const P20BaseMadre: React.FC = () => {
             {podio[0] && (
               <div className="bg-gradient-to-b from-amber-50 via-white to-amber-50/40 rounded-2xl border-2 border-cato-gold p-6 relative overflow-hidden flex flex-col justify-between shadow-xl order-1 md:order-2 h-[310px]">
                 <div className="absolute top-0 right-0 bg-cato-gold text-cato-navy text-[11px] font-black px-3.5 py-1 rounded-bl shadow-sm">
-                  🏆 1° LUGAR ORO DESTACADO
+                  <StatusIcon name="trophy" /> 1° LUGAR ORO DESTACADO
                 </div>
                 <div>
                   <div className="flex items-center gap-3 mb-2.5">
-                    <span className="text-4xl">🥇</span>
+                    <span className="text-4xl"><StatusIcon name="medal" /></span>
                     <div>
                       <h4 className="text-base font-black text-cato-navy tracking-tight">
                         {podio[0].nombreCompleto}
@@ -575,7 +576,7 @@ export const P20BaseMadre: React.FC = () => {
                     </div>
                     <div>
                       <span className="text-amber-800 block text-[10px] font-extrabold">MORADOS</span>
-                      <strong className="text-purple-700 text-sm">{podio[0].semaforosMorados} 🟣</strong>
+                      <strong className="text-purple-700 text-sm">{podio[0].semaforosMorados} <StatusIcon name="dot" /></strong>
                     </div>
                     <div>
                       <span className="text-amber-800 block text-[10px] font-extrabold">SCORE</span>
@@ -590,10 +591,10 @@ export const P20BaseMadre: React.FC = () => {
 
                 <div className="pt-2 border-t border-amber-200 flex items-center justify-between text-xs">
                   <span className="text-xs font-black bg-amber-300 text-amber-950 px-2.5 py-0.5 rounded-full border border-amber-400">
-                    ★ Super Pro (84h)
+                    <StatusIcon name="star" /> Super Pro (84h)
                   </span>
                   <span className="text-xs font-black text-amber-800 bg-white/90 px-2.5 py-0.5 rounded-full border border-amber-300 shadow-xs">
-                    Nominado Beca Pastoral ★
+                    Nominado Beca Pastoral <StatusIcon name="star" />
                   </span>
                 </div>
               </div>
@@ -603,11 +604,11 @@ export const P20BaseMadre: React.FC = () => {
             {podio[2] && (
               <div className="cato-card p-5 border-2 border-amber-200 relative overflow-hidden flex flex-col justify-between shadow-sm order-3 h-[270px]">
                 <div className="absolute top-0 right-0 bg-amber-200 text-amber-900 text-[10px] font-black px-3 py-0.5 rounded-bl">
-                  🥉 3° LUGAR BRONCE
+                  <StatusIcon name="medal" /> 3° LUGAR BRONCE
                 </div>
                 <div>
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-3xl">🥉</span>
+                    <span className="text-3xl"><StatusIcon name="medal" /></span>
                     <div>
                       <h4 className="text-sm font-extrabold text-slate-900">
                         {podio[2].nombreCompleto}
@@ -625,7 +626,7 @@ export const P20BaseMadre: React.FC = () => {
                     </div>
                     <div>
                       <span className="text-slate-400 block text-[9px] font-bold">MORADOS</span>
-                      <strong className="text-purple-700">{podio[2].semaforosMorados} 🟣</strong>
+                      <strong className="text-purple-700">{podio[2].semaforosMorados} <StatusIcon name="dot" /></strong>
                     </div>
                     <div>
                       <span className="text-slate-400 block text-[9px] font-bold">SCORE</span>
@@ -690,9 +691,9 @@ export const P20BaseMadre: React.FC = () => {
                       }`}
                     >
                       <td className="py-3 px-3 text-center font-black text-sm">
-                        {item.posicion === 1 && '🥇 1°'}
-                        {item.posicion === 2 && '🥈 2°'}
-                        {item.posicion === 3 && '🥉 3°'}
+                        {item.posicion === 1 && <><StatusIcon name="medal" /> 1°</>}
+                        {item.posicion === 2 && <><StatusIcon name="medal" /> 2°</>}
+                        {item.posicion === 3 && <><StatusIcon name="medal" /> 3°</>}
                         {item.posicion > 3 && `#${item.posicion}`}
                       </td>
                       <td className="py-3 px-4">
@@ -706,7 +707,7 @@ export const P20BaseMadre: React.FC = () => {
                         {item.horasSemestre} h
                       </td>
                       <td className="py-3 px-3 text-center font-bold text-purple-700">
-                        {item.semaforosMorados} 🟣
+                        {item.semaforosMorados} <StatusIcon name="dot" />
                       </td>
                       <td className="py-3 px-3 text-center font-semibold text-slate-700">
                         {item.evaluacionInstitucion} / 5.0
@@ -724,7 +725,7 @@ export const P20BaseMadre: React.FC = () => {
                       <td className="py-3 px-3 text-center">
                         {item.aprobadoRetiro ? (
                           <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                            Aprobado ✓
+                            Aprobado <StatusIcon name="check" />
                           </span>
                         ) : (
                           <span className="text-[11px] text-slate-400 font-medium">Regular</span>

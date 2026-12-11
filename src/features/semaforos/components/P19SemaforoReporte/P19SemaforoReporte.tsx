@@ -1,3 +1,4 @@
+import { StatusIcon } from '../../../../components/ui/StatusIcon';
 /* oxlint-disable react/set-state-in-effect */
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -446,7 +447,7 @@ export const P19SemaforoReporte: React.FC = () => {
                             }`}
                             title="Excelente (10 pts) — Mejor rendimiento mensual"
                           >
-                            🟣 Morado (10)
+                            <StatusIcon name="dot" /> Morado (10)
                           </button>
 
                           {/* Verde */}
@@ -460,7 +461,7 @@ export const P19SemaforoReporte: React.FC = () => {
                             }`}
                             title="Normal (7 pts) — Asistencia y cumplimiento correcto"
                           >
-                            🟢 Verde (7)
+                            <StatusIcon name="dot" /> Verde (7)
                           </button>
 
                           {/* Amarillo */}
@@ -474,7 +475,7 @@ export const P19SemaforoReporte: React.FC = () => {
                             }`}
                             title="Alerta (4 pts) — Atrasos o actitud observada"
                           >
-                            🟡 Amarillo (4)
+                            <StatusIcon name="dot" /> Amarillo (4)
                           </button>
 
                           {/* Rojo */}
@@ -488,7 +489,7 @@ export const P19SemaforoReporte: React.FC = () => {
                             }`}
                             title="Riesgo crítico o abandono (1 pt)"
                           >
-                            🔴 Rojo (1)
+                            <StatusIcon name="dot" /> Rojo (1)
                           </button>
                         </div>
                       </td>

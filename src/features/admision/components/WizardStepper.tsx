@@ -1,3 +1,4 @@
+import { StatusIcon } from '../../../components/ui/StatusIcon';
 import React from 'react';
 
 interface WizardStepperProps {
@@ -30,7 +31,7 @@ export const WizardStepper: React.FC<WizardStepperProps> = ({ pasoActual }) => {
                     : 'bg-slate-200 text-slate-500'
                 }`}
               >
-                {completado ? '✓' : paso.numero}
+                {completado ? <StatusIcon name="check" /> : paso.numero}
               </div>
               <span
                 className={`mt-2 text-xs font-semibold ${
