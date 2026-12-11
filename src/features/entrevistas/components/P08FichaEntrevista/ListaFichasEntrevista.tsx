@@ -9,12 +9,13 @@ import { AccionFicha } from '../AccionFicha';
 import { EstadoCarga } from '../EstadoCarga';
 
 /**
- * P-08 (listado): citas de la gestión por entrevistar y entrevistadas. "Entrevistar"
+ * P-08 (listado): citas de la gestión con la ficha pendiente. "Entrevistar"
  * asigna al usuario actual como entrevistador y abre la ficha directamente.
  */
 export const ListaFichasEntrevista: FC = () => {
   const { datos, cargando, error, recargar, busqueda } = useListaFichas();
   const entrevista = useEntrevistar();
+  const pendientes = datos?.filter((cita) => !cita.fichaFinalizada);
 
   return (
     <div className="space-y-6">
@@ -22,7 +23,7 @@ export const ListaFichasEntrevista: FC = () => {
         <div>
           <h1>Fichas de entrevista</h1>
           <p className="text-sm text-cato-muted mt-1">
-            Pulsa «Entrevistar» para quedar como entrevistador y abrir la ficha del postulante.
+            Entrevistas pendientes de completar. Pulsa «Entrevistar» para abrir la ficha del postulante.
           </p>
         </div>
         <label className="relative w-full sm:w-72">
@@ -46,13 +47,13 @@ export const ListaFichasEntrevista: FC = () => {
 
       <EstadoCarga cargando={cargando && !datos} error={error} onReintentar={recargar} />
 
-      {datos && (
+      {pendientes && (
         <section className="cato-card p-0 overflow-hidden">
-          {datos.length === 0 ? (
+          {pendientes.length === 0 ? (
             <p className="p-6 text-sm text-cato-muted">
               {busqueda.aplicada
                 ? `No hay entrevistas que coincidan con «${busqueda.aplicada}».`
-                : 'Todavía no hay entrevistas agendadas en esta gestión.'}
+                : 'No hay fichas de entrevista pendientes en esta gestión.'}
             </p>
           ) : (
             <div className="overflow-x-auto">
@@ -68,7 +69,7 @@ export const ListaFichasEntrevista: FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-cato-border">
-                  {datos.map((cita) => (
+                  {pendientes.map((cita) => (
                     <tr key={cita.id} data-testid={`ficha-${cita.id}`}>
                       <td className="px-4 py-3">
                         <p className="font-medium text-cato-text">{cita.postulante.nombreCompleto}</p>

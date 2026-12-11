@@ -47,22 +47,38 @@ function renderizar() {
 
 describe('ListaFichasEntrevista — buscador y botón Entrevistar (componente)', () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     api.listarFichas.mockResolvedValue([PENDIENTE, FINALIZADA]);
     api.entrevistar.mockResolvedValue({} as never);
   });
 
-  it('muestra entrevistado, entrevistador (o Pendiente), proyecto sugerido y veredicto', async () => {
+  it('muestra las pendientes y oculta las fichas finalizadas', async () => {
     renderizar();
     const pendiente = await screen.findByTestId('ficha-7');
     expect(within(pendiente).getByText('Carla Flores')).toBeInTheDocument();
     expect(within(pendiente).getByText('Pendiente')).toBeInTheDocument();
     expect(within(pendiente).getByText('Sin veredicto')).toBeInTheDocument();
 
-    const finalizada = screen.getByTestId('ficha-8');
-    expect(within(finalizada).getByText('Bruno Mamani')).toBeInTheDocument();
-    expect(within(finalizada).getByText('Hogar San José')).toBeInTheDocument();
-    expect(within(finalizada).getByText('Observado')).toBeInTheDocument();
-    expect(within(finalizada).getByRole('link', { name: /Ver ficha/ })).toHaveAttribute('href', '/ficha-entrevista/8');
+    expect(screen.queryByTestId('ficha-8')).not.toBeInTheDocument();
+    expect(screen.queryByText('Diego Ríos')).not.toBeInTheDocument();
+  });
+
+  it('permite continuar un borrador aunque ya tenga veredicto', async () => {
+    api.listarFichas.mockResolvedValue([
+      { ...FINALIZADA, fichaFinalizada: false, puedeEditarFicha: true, puedeEntrevistar: false },
+    ]);
+    renderizar();
+    const borrador = await screen.findByTestId('ficha-8');
+    fireEvent.click(within(borrador).getByRole('link', { name: /Continuar ficha/ }));
+    expect(await screen.findByText('Ficha abierta')).toBeInTheDocument();
+    expect(api.entrevistar).not.toHaveBeenCalled();
+  });
+
+  it('muestra el estado vacío cuando todas las fichas están finalizadas', async () => {
+    api.listarFichas.mockResolvedValue([FINALIZADA]);
+    renderizar();
+    expect(await screen.findByText('No hay fichas de entrevista pendientes en esta gestión.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Entrevistar/ })).not.toBeInTheDocument();
   });
 
   it('«Entrevistar» llama al backend y abre la ficha directamente', async () => {
