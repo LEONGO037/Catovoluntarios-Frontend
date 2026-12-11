@@ -45,7 +45,7 @@ export const ListaFichasEntrevista: FC = () => {
       {confirmation}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1>Fichas de entrevista</h1>
+          <h1 className="page-title">Fichas de entrevista</h1>
           <p className="text-sm text-cato-muted mt-1">
             Todos los postulantes con cita, ordenados por fecha y hora. Filtra por día para organizar las entrevistas.
           </p>
@@ -89,7 +89,7 @@ export const ListaFichasEntrevista: FC = () => {
                 : 'No hay citas que coincidan con los filtros en esta gestión.'}
             </p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0}>
               <table className="w-full text-sm">
                 <thead className="bg-cato-surface-header text-left text-xs font-semibold text-cato-slate uppercase">
                   <tr>
@@ -123,7 +123,7 @@ export const ListaFichasEntrevista: FC = () => {
                         ) : (
                           <span className="text-xs text-cato-muted">Sin veredicto</span>
                         )}
-                        {cita.fichaFinalizada && <p className="text-[11px] text-cato-muted mt-1">Finalizada</p>}
+                        {cita.fichaFinalizada && <p className="text-xs text-cato-muted mt-1">Finalizada</p>}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <span className={ESTADO_CITA[cita.estado].clase}>{ESTADO_CITA[cita.estado].etiqueta}</span>

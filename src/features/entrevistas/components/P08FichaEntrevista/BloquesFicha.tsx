@@ -92,7 +92,7 @@ export const EscalaApertura: FC<EscalaAperturaProps> = ({ valor, onCambiar, erro
         </button>
       ))}
     </div>
-    <div className="flex justify-between text-[11px] text-cato-muted max-w-[480px]">
+    <div className="flex justify-between text-xs text-cato-muted max-w-[480px]">
       <span>1 · Baja apertura</span>
       <span>10 · Alta afinidad</span>
     </div>

@@ -99,7 +99,7 @@ export const P08FichaEntrevista: FC = () => {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1>Ficha digital de entrevista</h1>
+          <h1 className="page-title">Ficha digital de entrevista</h1>
           <p className="text-sm text-cato-muted mt-1">Guía de entrevista pastoral digitalizada.</p>
         </div>
         <Link to="/ficha-entrevista" className="btn-outline text-sm">
