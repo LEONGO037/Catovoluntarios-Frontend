@@ -27,7 +27,7 @@ const TIPOS: Record<TipoActividad, { texto: string; clase: string }> = {
 
 export const TipoActividadBadge: React.FC<{ tipo: TipoActividad }> = ({ tipo }) => {
   const { texto, clase } = TIPOS[tipo] ?? TIPOS.PRESENCIAL;
-  return <span className={`inline-block text-[10px] font-bold border px-2 py-0.5 rounded-md ${clase}`}>{texto}</span>;
+  return <span className={`inline-block text-xs font-bold border px-2 py-0.5 rounded-md ${clase}`}>{texto}</span>;
 };
 
 /** Formatea 'AAAA-MM-DD' como 'DD/MM/AAAA' sin desfases de zona horaria. */
