@@ -254,7 +254,7 @@ export const GestionesAdminPage: React.FC = () => {
             <CalendarDays className="w-3.5 h-3.5" />
             <span>Módulo M01 — Administración Pastoral</span>
           </div>
-          <h1 className="text-2xl font-extrabold text-cato-navy tracking-tight">
+          <h1 className="page-title">
             Gestiones y Periodo de Convocatoria
           </h1>
           <p className="text-sm text-cato-muted mt-1">
@@ -309,18 +309,18 @@ export const GestionesAdminPage: React.FC = () => {
                         Gestión {g.codigo}
                       </span>
                       {g.activo && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cato-gold/20 text-cato-navy border border-cato-gold/40">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-cato-gold/20 text-cato-navy border border-cato-gold/40">
                           <Sparkles className="w-3 h-3" />
                           Gestión Activa
                         </span>
                       )}
                       <span
-                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${convBadge.className}`}
+                        className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${convBadge.className}`}
                       >
                         Convocatoria: {convBadge.label}
                       </span>
                       <span
-                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+                        className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
                           g.ubicacionFinalizada
                             ? 'bg-rose-50 text-rose-700 border-rose-200'
                             : 'bg-sky-50 text-sky-700 border-sky-200'
@@ -344,7 +344,7 @@ export const GestionesAdminPage: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 pt-4 border-t border-cato-border text-xs">
                   <div className="p-3 rounded-lg bg-cato-canvas">
-                    <span className="block text-cato-muted font-semibold uppercase tracking-wider text-[10px]">
+                    <span className="block text-cato-muted font-semibold uppercase tracking-wider text-xs">
                       Periodo Académico
                     </span>
                     <span className="font-bold text-cato-text mt-1 block">
@@ -353,7 +353,7 @@ export const GestionesAdminPage: React.FC = () => {
                   </div>
 
                   <div className="p-3 rounded-lg bg-cato-canvas">
-                    <span className="block text-cato-muted font-semibold uppercase tracking-wider text-[10px]">
+                    <span className="block text-cato-muted font-semibold uppercase tracking-wider text-xs">
                       Ventana de Postulación (/postulacion)
                     </span>
                     <span className="font-bold text-cato-text mt-1 block">
