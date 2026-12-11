@@ -61,11 +61,11 @@ export function AdminInformesProyectosPage() {
       {/* Encabezado */}
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-cato-gold bg-cato-navy px-3 py-1 rounded-full">
+          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-cato-gold bg-cato-navy px-3 py-1 rounded-full">
             <ClipboardCheck className="w-3.5 h-3.5" />
             Evaluación de Proyectos Receptores · Gestión {semestre}
           </span>
-          <h1 className="text-2xl sm:text-3xl font-black text-cato-navy tracking-tight">
+          <h1 className="page-title">
             Informes de Proyectos Receptores
           </h1>
           <p className="text-sm text-cato-muted">
@@ -95,25 +95,25 @@ export function AdminInformesProyectosPage() {
       {datos && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="rounded-2xl border border-cato-border bg-white p-4 shadow-2xs">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-cato-muted">
+            <p className="text-xs font-bold uppercase tracking-wider text-cato-muted">
               Proyectos en gestión
             </p>
             <p className="text-2xl font-black text-cato-navy mt-1">{totalProyectos}</p>
           </div>
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 shadow-2xs">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
               Informes enviados
             </p>
             <p className="text-2xl font-black text-emerald-700 mt-1">{totalEnviados}</p>
           </div>
           <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 shadow-2xs">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+            <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
               Pendientes
             </p>
             <p className="text-2xl font-black text-amber-700 mt-1">{totalPendientes}</p>
           </div>
           <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-4 shadow-2xs">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-cato-navy">
+            <p className="text-xs font-bold uppercase tracking-wider text-cato-navy">
               Solicitan continuidad
             </p>
             <p className="text-2xl font-black text-cato-navy mt-1">{totalContinuan}</p>
@@ -139,7 +139,7 @@ export function AdminInformesProyectosPage() {
 
       {!!visibles?.length && (
         <div className="overflow-hidden rounded-2xl border border-cato-border bg-white shadow-card">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="w-full text-left text-sm">
               <thead className="bg-cato-navy text-white text-xs uppercase tracking-wider">
                 <tr>
@@ -226,7 +226,7 @@ export function AdminInformesProyectosPage() {
             {/* Responsable y Fecha */}
             <div className="rounded-xl border border-blue-200/80 bg-blue-50/60 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
               <div>
-                <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cato-muted">
+                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cato-muted">
                   <UserCheck className="w-3.5 h-3.5 text-cato-navy" />
                   Responsable
                 </span>
@@ -235,7 +235,7 @@ export function AdminInformesProyectosPage() {
                 </p>
               </div>
               <div>
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-cato-muted">
+                <span className="block text-xs font-bold uppercase tracking-wider text-cato-muted">
                   Cargo en la institución
                 </span>
                 <p className="font-semibold text-cato-text mt-0.5">
@@ -243,7 +243,7 @@ export function AdminInformesProyectosPage() {
                 </p>
               </div>
               <div>
-                <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cato-muted">
+                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cato-muted">
                   <CalendarDays className="w-3.5 h-3.5 text-cato-navy" />
                   Fecha de envío
                 </span>
@@ -256,7 +256,7 @@ export function AdminInformesProyectosPage() {
             {/* Métricas de Participación y Calificación */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="rounded-xl border border-cato-border bg-cato-canvas p-3.5">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-cato-muted">
+                <span className="block text-xs font-bold uppercase tracking-wider text-cato-muted">
                   Voluntarios recibidos
                 </span>
                 <p className="text-xl font-black text-cato-navy mt-1">
@@ -264,7 +264,7 @@ export function AdminInformesProyectosPage() {
                 </p>
               </div>
               <div className="rounded-xl border border-cato-border bg-cato-canvas p-3.5">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-cato-muted">
+                <span className="block text-xs font-bold uppercase tracking-wider text-cato-muted">
                   Culminaron
                 </span>
                 <p className="text-xl font-black text-cato-navy mt-1">
@@ -272,7 +272,7 @@ export function AdminInformesProyectosPage() {
                 </p>
               </div>
               <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">
-                <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-900">
+                <span className="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-amber-900">
                   <Star className="w-3 h-3 text-amber-600" />
                   Calif. Grupo
                 </span>
@@ -281,7 +281,7 @@ export function AdminInformesProyectosPage() {
                 </p>
               </div>
               <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">
-                <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-900">
+                <span className="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-amber-900">
                   <Star className="w-3 h-3 text-amber-600" />
                   Calif. Catolíder
                 </span>
@@ -294,7 +294,7 @@ export function AdminInformesProyectosPage() {
             {/* Continuidad y Cupos */}
             <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-emerald-900">
+                <span className="block text-xs font-bold uppercase tracking-wider text-emerald-900">
                   ¿Desea continuar el voluntariado el próximo semestre?
                 </span>
                 <div className="mt-1">
@@ -311,7 +311,7 @@ export function AdminInformesProyectosPage() {
                 </div>
               </div>
               <div className="sm:text-right">
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-emerald-900">
+                <span className="block text-xs font-bold uppercase tracking-wider text-emerald-900">
                   Cupos solicitados próximo semestre
                 </span>
                 <p className="text-2xl font-black text-cato-navy">
@@ -403,21 +403,21 @@ function FormularioInforme({ proyecto }: { proyecto: InformeProyecto }) {
 
           <div className="max-w-xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-3 text-left text-xs pt-2">
             <div className="rounded-xl border border-blue-200/80 bg-blue-50/50 p-3">
-              <span className="block text-[10px] font-bold uppercase text-cato-muted">Recibidos</span>
+              <span className="block text-xs font-bold uppercase text-cato-muted">Recibidos</span>
               <span className="text-base font-black text-cato-navy">{informeEnviado.voluntariosRecibidos}</span>
             </div>
             <div className="rounded-xl border border-blue-200/80 bg-blue-50/50 p-3">
-              <span className="block text-[10px] font-bold uppercase text-cato-muted">Culminaron</span>
+              <span className="block text-xs font-bold uppercase text-cato-muted">Culminaron</span>
               <span className="text-base font-black text-cato-navy">{informeEnviado.voluntariosCulminados}</span>
             </div>
             <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-3">
-              <span className="block text-[10px] font-bold uppercase text-cato-muted">Continuidad</span>
+              <span className="block text-xs font-bold uppercase text-cato-muted">Continuidad</span>
               <span className="text-base font-black text-emerald-800">
                 {informeEnviado.solicitaContinuidadConvenio ? 'Sí' : 'No'}
               </span>
             </div>
             <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-3">
-              <span className="block text-[10px] font-bold uppercase text-cato-muted">Cupos prox.</span>
+              <span className="block text-xs font-bold uppercase text-cato-muted">Cupos prox.</span>
               <span className="text-base font-black text-amber-900">
                 {informeEnviado.cuposSolicitadosProximoSemestre}
               </span>
@@ -675,11 +675,11 @@ export function ReceptorInformePage() {
   return (
     <div className="space-y-6">
       <header className="space-y-1.5">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-purple-800 bg-purple-100 px-3 py-1 rounded-full border border-purple-200">
+        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-purple-800 bg-purple-100 px-3 py-1 rounded-full border border-purple-200">
           <Building2 className="w-3.5 h-3.5 text-purple-700" />
           Portal Encargado Externo · Gestión {semestre}
         </span>
-        <h1 className="text-2xl sm:text-3xl font-black text-cato-navy tracking-tight">
+        <h1 className="page-title">
           Informe del Proyecto Receptor
         </h1>
         <p className="text-sm text-cato-muted">
