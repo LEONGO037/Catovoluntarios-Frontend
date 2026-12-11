@@ -23,7 +23,7 @@ export const FiltrosPostulantes: React.FC<FiltrosProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Buscador Rápido */}
         <div className="lg:col-span-1">
-          <label className="block text-[11px] font-bold text-cato-slate uppercase mb-1">
+          <label className="block text-xs font-bold text-cato-slate uppercase mb-1">
             Búsqueda (Nombre, CI o Código)
           </label>
           <div className="relative">
@@ -40,7 +40,7 @@ export const FiltrosPostulantes: React.FC<FiltrosProps> = ({
 
         {/* Filtro por Carrera */}
         <div>
-          <label className="block text-[11px] font-bold text-cato-slate uppercase mb-1">
+          <label className="block text-xs font-bold text-cato-slate uppercase mb-1">
             Carrera
           </label>
           <select
@@ -59,7 +59,7 @@ export const FiltrosPostulantes: React.FC<FiltrosProps> = ({
 
         {/* Filtro por Zona */}
         <div>
-          <label className="block text-[11px] font-bold text-cato-slate uppercase mb-1">
+          <label className="block text-xs font-bold text-cato-slate uppercase mb-1">
             Zona de Residencia
           </label>
           <select
@@ -78,7 +78,7 @@ export const FiltrosPostulantes: React.FC<FiltrosProps> = ({
 
         {/* Filtro por Estado */}
         <div>
-          <label className="block text-[11px] font-bold text-cato-slate uppercase mb-1">
+          <label className="block text-xs font-bold text-cato-slate uppercase mb-1">
             Estado de Postulación
           </label>
           <select

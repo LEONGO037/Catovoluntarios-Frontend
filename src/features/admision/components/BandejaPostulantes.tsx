@@ -96,7 +96,7 @@ export const BandejaPostulantes: React.FC = () => {
               Gestión Semestre {activeSemester}
             </span>
           </div>
-          <h1 className="text-2xl font-black text-cato-navy mt-1">
+          <h1 className="page-title mt-1">
             Bandeja Central de Postulantes
           </h1>
           <p className="text-xs text-cato-muted">

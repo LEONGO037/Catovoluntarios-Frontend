@@ -283,11 +283,11 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">Relación UCB</span>
+                    <span className="text-slate-400 block text-xs uppercase font-bold">Relación UCB</span>
                     <span className="font-semibold text-slate-900">{postulacion.tipoRelacionUcb}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">
+                    <span className="text-slate-400 block text-xs uppercase font-bold">
                       {postulacion.unidadTrabajo ? 'Unidad donde trabaja' : 'Carrera'}
                     </span>
                     <span className="font-semibold text-slate-900">
@@ -295,13 +295,13 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">Fecha de Nacimiento</span>
+                    <span className="text-slate-400 block text-xs uppercase font-bold">Fecha de Nacimiento</span>
                     <span className="font-semibold text-slate-900">
                       {postulacion.fechaNacimiento} ({edadReal} años)
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">Celular / WhatsApp</span>
+                    <span className="text-slate-400 block text-xs uppercase font-bold">Celular / WhatsApp</span>
                     <a
                       href={waUrl}
                       target="_blank"
@@ -313,11 +313,11 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
                     </a>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">Correo Electrónico</span>
+                    <span className="text-slate-400 block text-xs uppercase font-bold">Correo Electrónico</span>
                     <span className="font-semibold text-slate-900">{postulacion.correoElectronico}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">Zona de Residencia</span>
+                    <span className="text-slate-400 block text-xs uppercase font-bold">Zona de Residencia</span>
                     <span className="font-semibold text-slate-900">{postulacion.zonaResidencia}</span>
                   </div>
                 </div>
@@ -417,7 +417,7 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
                 </div>
                 {postulacion.habilidadesOtras && (
                   <div className="mt-3 pt-3 border-t border-slate-200">
-                    <span className="text-[11px] font-bold text-cato-slate uppercase block mb-1">
+                    <span className="text-xs font-bold text-cato-slate uppercase block mb-1">
                       Otras habilidades especificadas:
                     </span>
                     <p className="text-xs text-slate-800 bg-white p-3 rounded-xl border border-slate-200">
@@ -552,7 +552,7 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
                         }`}
                       />
                     </div>
-                    <span className="text-[11px] text-slate-500 mt-1">
+                    <span className="text-xs text-slate-500 mt-1">
                       Habilita al aspirante para la entrevista presencial.
                     </span>
                   </button>
@@ -575,7 +575,7 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
                         }`}
                       />
                     </div>
-                    <span className="text-[11px] text-slate-500 mt-1">
+                    <span className="text-xs text-slate-500 mt-1">
                       Carga elevada o requiere acuerdo de ajuste horario.
                     </span>
                   </button>
@@ -598,7 +598,7 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
                         }`}
                       />
                     </div>
-                    <span className="text-[11px] text-slate-500 mt-1">
+                    <span className="text-xs text-slate-500 mt-1">
                       No cumple requisitos mínimos institucionales.
                     </span>
                   </button>
@@ -607,7 +607,7 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
 
               {/* Observaciones Internas */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 uppercase mb-1">
+                <label className="block text-xs font-semibold text-slate-600 uppercase mb-1">
                   Observaciones internas de Pastoral:
                 </label>
                 <textarea

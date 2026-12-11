@@ -65,7 +65,7 @@ export const KpiBandejaCards: React.FC<KpiBandejaCardsProps> = ({
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">
                 {c.titulo}
               </span>
               <div className="p-1.5 rounded-lg bg-white/80 shadow-xs">
@@ -75,7 +75,7 @@ export const KpiBandejaCards: React.FC<KpiBandejaCardsProps> = ({
             <div className={`text-2xl font-black mt-2 tracking-tight ${c.colorText}`}>
               {c.valor}
             </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">
+            <div className="text-xs text-slate-500 mt-0.5">
               Gestión Semestre 2/2026
             </div>
           </div>
