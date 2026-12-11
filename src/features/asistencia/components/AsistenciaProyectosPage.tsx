@@ -76,11 +76,11 @@ export const AsistenciaProyectosPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-red-800 bg-red-100 px-3 py-1 rounded-full border border-red-200 inline-flex items-center gap-1.5">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-red-800 bg-red-100 px-3 py-1 rounded-full border border-red-200 inline-flex items-center gap-1.5">
             <UserCheck className="w-3.5 h-3.5 text-red-700" />
             Catolíder · {proyectoNombre}
           </span>
-          <h1 className="text-2xl sm:text-3xl font-black text-cato-navy mt-2">Asistencia de Mis Proyectos</h1>
+          <h1 className="page-title mt-2">Asistencia de Mis Proyectos</h1>
           <p className="text-sm text-cato-muted mt-0.5">
             {puedeValidar
               ? `Supervisa y valida los registros de horas de los Catovoluntarios asignados · Gestión ${semestre}.`
@@ -172,10 +172,10 @@ export const AsistenciaProyectosPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0}>
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-cato-canvas border-b border-cato-border text-[11px] uppercase text-cato-muted font-bold">
+                  <tr className="bg-cato-canvas border-b border-cato-border text-xs uppercase text-cato-muted font-bold">
                     <th className="py-3 px-4">Catovoluntario</th>
                     <th className="py-3 px-4">Fecha</th>
                     <th className="py-3 px-4">Horario</th>
@@ -254,10 +254,10 @@ export const AsistenciaProyectosPage: React.FC = () => {
               <h2 className="font-bold text-base text-cato-navy">Avance por Catovoluntario</h2>
               <span className="text-xs text-cato-muted">· {datos.proyecto.nombre}</span>
             </div>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0}>
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-cato-canvas border-b border-cato-border text-[11px] uppercase text-cato-muted font-bold">
+                  <tr className="bg-cato-canvas border-b border-cato-border text-xs uppercase text-cato-muted font-bold">
                     <th className="py-3 px-4">Catovoluntario</th>
                     <th className="py-3 px-4">Habilitado</th>
                     <th className="py-3 px-4">Días del mes</th>
