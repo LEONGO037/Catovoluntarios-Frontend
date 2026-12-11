@@ -91,3 +91,12 @@ body:has(.cato-workspace dialog[open]) { overflow: hidden; }
   from { opacity: 0; transform: translateY(-4px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .notification-arrived { animation: notification-arrive 420ms ease-in-out; transform-origin: top center; }
+}
+@keyframes notification-arrive {
+  0%, 100% { transform: rotate(0); }
+  22% { transform: rotate(14deg); }
+  48% { transform: rotate(-12deg); }
+  72% { transform: rotate(7deg); }
+}

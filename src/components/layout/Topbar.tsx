@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Bell, CalendarDays, Menu } from 'lucide-react';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 import { RoleBadge } from '../feedback/RoleBadge';
@@ -26,8 +26,17 @@ export const Topbar: React.FC<TopbarProps> = ({
 }) => {
   const { user } = useAuth();
   const profileMenu = useRef<HTMLDetailsElement>(null);
+  const previousUrgentCount = useRef(urgentCount);
+  const [notificationPulse, setNotificationPulse] = useState(0);
   const activeRole = user?.rol || 'ADMIN_PASTORAL';
   const roleConfig = ROLE_CONFIGS[activeRole] || ROLE_CONFIGS.ADMIN_PASTORAL;
+
+  useEffect(() => {
+    if (urgentCount > previousUrgentCount.current) {
+      setNotificationPulse((pulse) => pulse + 1);
+    }
+    previousUrgentCount.current = urgentCount;
+  }, [urgentCount]);
   return (
     <header className={`workspace-topbar sticky top-0 z-20 border-b border-cato-border transition-[background-color,backdrop-filter,box-shadow] duration-200 ${isScrolled ? 'bg-white/95 shadow-sm backdrop-blur-md' : 'bg-white/80 shadow-xs backdrop-blur-sm'}`}>
       <div className="h-16 px-4 sm:px-6 flex items-center justify-end">
@@ -61,9 +70,9 @@ export const Topbar: React.FC<TopbarProps> = ({
             title="Notificaciones"
             aria-label={urgentCount ? `Notificaciones, ${urgentCount} sin leer` : 'Notificaciones'}
           >
-            <Bell className="w-5 h-5" />
+            <Bell key={notificationPulse} className={`w-5 h-5 ${notificationPulse ? 'notification-arrived' : ''}`} aria-hidden="true" />
             {urgentCount > 0 && (
-              <span className="absolute top-1 right-1 w-4 h-4 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center animate-pulse">
+              <span aria-hidden="true" className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
                 {urgentCount > 9 ? '9+' : urgentCount}
               </span>
             )}
