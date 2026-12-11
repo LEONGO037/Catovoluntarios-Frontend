@@ -108,11 +108,11 @@ export const ReceptorAsistenciaPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-purple-800 bg-purple-100 px-3 py-1 rounded-full border border-purple-200 inline-flex items-center gap-1.5">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-purple-800 bg-purple-100 px-3 py-1 rounded-full border border-purple-200 inline-flex items-center gap-1.5">
             <Building2 className="w-3.5 h-3.5 text-purple-700" />
             {datos?.proyecto.nombre ?? 'Proyecto receptor'} · Validación de Horas
           </span>
-          <h1 className="text-2xl sm:text-3xl font-black text-cato-navy mt-2">
+          <h1 className="page-title mt-2">
             Control y Aprobación de Asistencia
           </h1>
           <p className="text-sm text-cato-muted mt-0.5">
@@ -203,10 +203,10 @@ export const ReceptorAsistenciaPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0}>
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-cato-canvas border-b border-cato-border text-[11px] uppercase text-cato-muted font-bold">
+              <tr className="bg-cato-canvas border-b border-cato-border text-xs uppercase text-cato-muted font-bold">
                 <th className="py-3 px-4">Catovoluntario</th>
                 <th className="py-3 px-4">Fecha</th>
                 <th className="py-3 px-4">Horario</th>
