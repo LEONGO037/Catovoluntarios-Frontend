@@ -21,8 +21,15 @@ export const ModalExitoPostulacion: React.FC<ModalExitoProps> = ({
 }) => {
   const [copiado, setCopiado] = useState(false);
 
-  const copiarCodigo = () => {
-    navigator.clipboard.writeText(codigoPostulacion);
+  const [errorCopia, setErrorCopia] = useState(false);
+  const copiarCodigo = async () => {
+    try {
+      await navigator.clipboard.writeText(codigoPostulacion);
+    } catch {
+      setErrorCopia(true);
+      return;
+    }
+    setErrorCopia(false);
     setCopiado(true);
     setTimeout(() => setCopiado(false), 2000);
   };
@@ -69,6 +76,9 @@ export const ModalExitoPostulacion: React.FC<ModalExitoProps> = ({
               )}
             </button>
           </div>
+          {errorCopia && <p role="status" className="mt-2 text-sm text-cato-slate">
+            Selecciona el código y cópialo manualmente.
+          </p>}
           <p className="text-xs text-slate-400 mt-2">
             Conserva este código para el seguimiento de tu postulación y entrevista presencial.
           </p>
