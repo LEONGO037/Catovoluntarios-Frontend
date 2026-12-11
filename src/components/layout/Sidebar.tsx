@@ -351,11 +351,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
               />
             </div>
             {!isEffectivelyCollapsed && (
-              <div className="flex flex-col truncate animate-in fade-in slide-in-from-left-1 duration-150">
-                <span className="truncate font-extrabold text-[13px] tracking-wide leading-tight text-white">
-                  CATOVOLUNTARIOS
-                </span>
-                <span className="text-[10px] text-blue-200/80">Pastoral UCB</span>
+              <div className="min-w-0 flex-1 animate-in fade-in slide-in-from-left-1 duration-150">
+                <img
+                  src="/images/brand/catovoluntarios.png"
+                  alt="Catovoluntarios"
+                  draggable={false}
+                  className="h-[60px] w-[136px] max-w-full object-contain object-left"
+                />
               </div>
             )}
           </div>

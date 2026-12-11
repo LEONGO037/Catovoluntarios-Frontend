@@ -5,7 +5,7 @@ import { CicloEtapasSection } from './CicloEtapasSection';
 import { GaleriaComunitariaSection } from './GaleriaComunitariaSection';
 import { PoblacionesSection } from './PoblacionesSection';
 import { VideoSecradModal } from './VideoSecradModal';
-import { Heart, Mail, Phone, MapPin, Sparkles, ArrowRight, Play } from 'lucide-react';
+import { Mail, Phone, MapPin, Sparkles, ArrowRight, Play } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button';
 
@@ -102,12 +102,19 @@ export const LandingPage: React.FC = () => {
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-cato-gold flex items-center justify-center text-cato-navy">
-                <Heart className="w-5 h-5 fill-cato-navy" />
-              </div>
-              <span className="font-extrabold text-base tracking-wide text-white">
-                CATOVOLUNTARIOS UCB
-              </span>
+              <img
+                src="/images/brand/logo_catovoluntarios.png"
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className="h-8 w-8 shrink-0 object-contain"
+              />
+              <img
+                src="/images/brand/catovoluntarios.png"
+                alt="Catovoluntarios"
+                draggable={false}
+                className="h-[50px] w-[104px] object-contain object-left"
+              />
             </div>
             <p className="text-xs text-blue-200/80 leading-relaxed max-w-sm">
               Programa oficial de voluntariado universitario dependiente de la Pastoral Universitaria San Pablo, Regional La Paz.
