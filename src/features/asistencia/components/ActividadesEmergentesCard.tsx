@@ -6,6 +6,7 @@ import type { ActividadEmergente } from '../types/asistencia.types';
 import { formatoFecha } from './EstadoAsistenciaBadge';
 
 interface Props {
+  habilitado: boolean;
   /** Se llama cuando el voluntario registra su participación, para refrescar sus horas. */
   onRegistrada?: () => void;
 }
@@ -14,7 +15,7 @@ interface Props {
  * P-18 · Actividades emergentes habilitadas por Pastoral (conciertos, ferias, ceremonias).
  * Suman horas al semestre; solo generan pasaje si Pastoral activa la excepción.
  */
-export const ActividadesEmergentesCard: React.FC<Props> = ({ onRegistrada }) => {
+export const ActividadesEmergentesCard: React.FC<Props> = ({ habilitado, onRegistrada }) => {
   const [actividades, setActividades] = useState<ActividadEmergente[]>([]);
   const [mensaje, setMensaje] = useState<{ ok: boolean; texto: string } | null>(null);
   const [enviando, setEnviando] = useState<number | null>(null);
@@ -32,6 +33,7 @@ export const ActividadesEmergentesCard: React.FC<Props> = ({ onRegistrada }) => 
   }, [cargar]);
 
   const participar = async (a: ActividadEmergente) => {
+    if (!habilitado || enviando !== null) return;
     setEnviando(a.id);
     setMensaje(null);
     try {
@@ -90,7 +92,7 @@ export const ActividadesEmergentesCard: React.FC<Props> = ({ onRegistrada }) => 
                 Participación registrada
               </span>
             ) : (
-              <Button size="sm" variant="cta" isLoading={enviando === a.id} onClick={() => void participar(a)}>
+              <Button size="sm" variant="cta" disabled={!habilitado || enviando !== null} isLoading={enviando === a.id} onClick={() => void participar(a)}>
                 Registrar mi participación
               </Button>
             )}

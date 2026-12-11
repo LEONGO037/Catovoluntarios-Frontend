@@ -584,7 +584,7 @@ export const PortalVoluntarioPage: React.FC = () => {
             </div>
           </div>
 
-          <ActividadesEmergentesCard onRegistrada={() => void cargarResumen()} />
+          <ActividadesEmergentesCard habilitado={Boolean(habilitado && !cargando)} onRegistrada={() => void cargarResumen()} />
 
           {/* Historial de Jornadas */}
           <div className="bg-white rounded-2xl border border-cato-border shadow-card overflow-hidden">
