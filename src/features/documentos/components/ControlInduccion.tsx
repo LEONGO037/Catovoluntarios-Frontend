@@ -273,7 +273,7 @@ function ControlPorSemestre({ semestre }: { semestre: string }) {
     <div className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-cato-navy">Control de inducción</h1>
+          <h1 className="page-title">Control de inducción</h1>
           <p className="text-sm text-cato-muted">Gestión {semestre} · Sesiones de inducción y capacitación</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -315,7 +315,7 @@ function ControlPorSemestre({ semestre }: { semestre: string }) {
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-1">
                       <span className="font-semibold text-sm text-cato-navy">{sesion.titulo}</span>
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${sesion.modalidad === 'VIRTUAL' ? 'bg-sky-100 text-sky-900' : 'bg-indigo-100 text-indigo-900'}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${sesion.modalidad === 'VIRTUAL' ? 'bg-sky-100 text-sky-900' : 'bg-indigo-100 text-indigo-900'}`}>
                         {sesion.modalidad === 'VIRTUAL' ? 'Virtual' : 'Presencial'}
                       </span>
                     </div>
@@ -369,7 +369,7 @@ function ControlPorSemestre({ semestre }: { semestre: string }) {
             </label>
             <Button variant="outline" disabled={!participantes.length} onClick={exportar}>Exportar lista</Button>
           </div>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="min-w-[640px] w-full border-collapse text-left text-sm">
               <thead className="bg-slate-50 text-cato-navy">
                 <tr>{['Voluntario', 'Proyecto', 'Documentos', 'Sesiones', 'Estado', 'Acción'].map((label) =>
