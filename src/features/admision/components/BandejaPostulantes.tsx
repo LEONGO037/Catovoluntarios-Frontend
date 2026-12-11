@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { AlertBanner } from '../../../components/feedback/AlertBanner';
+import { Button } from '../../../components/ui/Button';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import type {
   Postulacion,
   PostulacionKpis,
@@ -40,7 +42,11 @@ export const BandejaPostulantes: React.FC = () => {
   const [postulacionSeleccionada, setPostulacionSeleccionada] = useState<Postulacion | null>(null);
   const [drawerAbierto, setDrawerAbierto] = useState(false);
 
+  const [errorConsulta, setErrorConsulta] = useState('');
+  const ultimaConsulta = useRef(0);
   const cargarDatos = useCallback(async () => {
+    const consulta = ++ultimaConsulta.current;
+    setErrorConsulta('');
     setCargando(true);
     try {
       const [kpiRes, listRes] = await Promise.all([
@@ -50,28 +56,23 @@ export const BandejaPostulantes: React.FC = () => {
           userRol,
         ),
       ]);
+      if (consulta !== ultimaConsulta.current) return;
       setKpis(kpiRes);
       setPostulaciones(listRes.items);
       setTotal(listRes.total);
       setTotalPages(listRes.totalPages);
-    } catch {
-      setPostulaciones([]);
-      setKpis({
-        total: 0,
-        aptos: 0,
-        observadosSobrecarga: 0,
-        descartados: 0,
-        pendientes: 0,
-      });
-      setTotal(0);
-      setTotalPages(1);
+    } catch (error: unknown) {
+      if (consulta === ultimaConsulta.current) {
+        setErrorConsulta(error instanceof Error ? error.message : 'No se pudo cargar la bandeja.');
+      }
     } finally {
-      setCargando(false);
+      if (consulta === ultimaConsulta.current) setCargando(false);
     }
   }, [filtros, userRol, activeSemester]);
 
   useEffect(() => {
-    cargarDatos();
+    void cargarDatos();
+    return () => { ultimaConsulta.current += 1; };
   }, [cargarDatos]);
 
   const handleActualizarEstado = async (
@@ -121,7 +122,7 @@ export const BandejaPostulantes: React.FC = () => {
       </div>
 
       {/* Tarjetas KPI */}
-      <KpiBandejaCards
+      {!errorConsulta && !cargando && <KpiBandejaCards
         kpis={kpis}
         filtroActivo={filtros.estado || ''}
         onSelectFiltro={(estado) =>
@@ -131,7 +132,7 @@ export const BandejaPostulantes: React.FC = () => {
             page: 1,
           }))
         }
-      />
+      />}
 
       {/* Barra de Filtros */}
       <FiltrosPostulantes
@@ -141,7 +142,8 @@ export const BandejaPostulantes: React.FC = () => {
       />
 
       {/* Tabla de Postulantes */}
-      <TablaPostulantes
+      {errorConsulta ? <AlertBanner type="danger" title="No se pudo cargar la bandeja" message={errorConsulta}
+        action={<Button variant="outline" onClick={() => void cargarDatos()}>Volver a intentar</Button>} /> : <TablaPostulantes
         postulaciones={postulaciones}
         cargando={cargando}
         page={filtros.page || 1}
@@ -152,7 +154,7 @@ export const BandejaPostulantes: React.FC = () => {
           setPostulacionSeleccionada(postulacion);
           setDrawerAbierto(true);
         }}
-      />
+      />}
 
       {/* Drawer de Expediente */}
       <ExpedientePostulanteDrawer
