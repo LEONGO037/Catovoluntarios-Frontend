@@ -11,9 +11,12 @@
   max-width: 96rem;
 }
 
+.cato-workspace main .page-title {
+  @apply relative pt-3;
+}
 .cato-workspace main .page-title::before {
   content: "";
-  @apply mb-2 block h-1 w-9 rounded-full bg-cato-gold;
+  @apply absolute left-0 top-0 block h-1 w-9 rounded-full bg-cato-gold;
 }
 
 .cato-workspace :is(button, a, input, select, textarea, summary):focus-visible {
@@ -22,7 +25,17 @@
 .cato-workspace aside :focus-visible {
   @apply outline-cato-gold;
 }
+/* Keep dense records scannable across projects, attendance and admission. */
+.cato-workspace main thead th {
+  @apply text-xs font-semibold leading-snug;
+  letter-spacing: 0.025em;
+}
+.cato-workspace main tbody td { font-variant-numeric: tabular-nums; }
 .cato-workspace :is(td, th) { overflow-wrap: break-word; }
+.cato-workspace main tbody tr:focus-within { @apply bg-cato-canvas; }
+.cato-workspace main :is(.cato-card, .shadow-card) { @apply rounded-2xl; }
+.cato-workspace :is(.btn-primary, .btn-cta, .btn-outline) { @apply rounded-xl; }
+.cato-workspace main :is(input, textarea, select) { accent-color: theme('colors.cato.navy'); }
 .cato-workspace .overflow-x-auto { overscroll-behavior-x: contain; }
 
 @media (max-width: 639px) {
