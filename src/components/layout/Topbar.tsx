@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Bell, CalendarDays, Menu } from 'lucide-react';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 import { RoleBadge } from '../feedback/RoleBadge';
@@ -23,6 +23,7 @@ export const Topbar: React.FC<TopbarProps> = ({
   onOpenNotifications,
 }) => {
   const { user } = useAuth();
+  const profileMenu = useRef<HTMLDetailsElement>(null);
   const activeRole = user?.rol || 'ADMIN_PASTORAL';
   const roleConfig = ROLE_CONFIGS[activeRole] || ROLE_CONFIGS.ADMIN_PASTORAL;
   return (
@@ -70,30 +71,61 @@ export const Topbar: React.FC<TopbarProps> = ({
           <div className="h-6 w-px bg-black/10 hidden sm:block" />
 
           {/* Perfil del Usuario */}
-          <Link
-            to="/perfil"
-            aria-label="Ver y editar mi perfil" title="Ver y editar mi perfil"
-            className="flex items-center gap-3 rounded-xl border border-cato-border bg-white px-2.5 py-1.5 transition-colors hover:bg-cato-canvas"
+          <details
+            ref={profileMenu}
+            className="workspace-profile relative"
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                event.currentTarget.open = false;
+              }
+            }}
           >
-            <div
-              className="w-8 h-8 rounded-full font-bold text-xs flex items-center justify-center shadow-xs border"
-              style={{
-                backgroundColor: roleConfig.pastelSurfaceHex,
-                borderColor: roleConfig.pastelBorderHex,
-                color: roleConfig.textHex,
+            <summary
+              aria-label="Abrir menú de perfil"
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') profileMenu.current?.removeAttribute('open');
               }}
+              className="flex cursor-pointer list-none items-center gap-2 rounded-xl border border-cato-border bg-white px-2 py-1.5 transition-colors hover:bg-cato-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-cato-navy sm:gap-3 sm:px-2.5"
             >
-              {user ? user.nombres.charAt(0) : 'U'}
-            </div>
-            <div className="hidden sm:flex flex-col text-left">
-              <span className="text-xs font-bold text-cato-text leading-tight">
-                {user ? `${user.nombres} ${user.primerApellido}` : 'Usuario'}
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-xs font-bold"
+                style={{
+                  backgroundColor: roleConfig.pastelSurfaceHex,
+                  borderColor: roleConfig.pastelBorderHex,
+                  color: roleConfig.textHex,
+                }}
+              >
+                {user ? user.nombres.charAt(0) : 'U'}
               </span>
-              <div className="mt-0.5">
-                <RoleBadge rol={user?.rol || 'ADMIN_PASTORAL'} showDot={false} />
+              <span className="hidden min-w-0 flex-col text-left sm:flex">
+                <span className="max-w-40 truncate text-xs font-bold leading-tight text-cato-text">
+                  {user?.nombres} {user?.primerApellido}
+                </span>
+                <RoleBadge
+                  rol={activeRole}
+                  showDot={false}
+                  className="mt-1 max-w-44 truncate"
+                />
+              </span>
+            </summary>
+            <div className="workspace-profile-panel absolute right-0 top-[calc(100%+0.5rem)] z-30 w-64 rounded-2xl border border-cato-border bg-white p-4 shadow-xl">
+              <p className="truncate text-sm font-bold text-cato-text">
+                {user?.nombres} {user?.primerApellido}
+              </p>
+              <p className="mt-0.5 truncate text-xs text-cato-muted">{user?.email}</p>
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <RoleBadge rol={activeRole} showDot={false} />
+                <Link
+                  to="/perfil"
+                  onClick={() => { profileMenu.current?.removeAttribute('open'); }}
+                  className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-cato-navy transition-colors hover:bg-cato-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-cato-navy"
+                >
+                  Mi perfil
+                </Link>
               </div>
             </div>
-          </Link>
+          </details>
         </div>
       </div>
     </header>

@@ -83,3 +83,11 @@ body:has(.cato-workspace dialog[open]) { overflow: hidden; }
 .cato-workspace .sidebar-navigation::-webkit-scrollbar-thumb:hover {
   background: rgb(255 255 255 / 55%);
 }
+
+.workspace-profile summary::-webkit-details-marker { display: none; }
+.workspace-profile-panel { transform-origin: top right; }
+.workspace-profile[open] .workspace-profile-panel { animation: workspace-profile-enter 160ms ease-out both; }
+@keyframes workspace-profile-enter {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
