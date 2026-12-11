@@ -7,7 +7,7 @@ import { entrevistasApi } from '../../../src/services/entrevistas.service';
 import { crearCita } from '../dobles/fixtures';
 
 vi.mock('../../../src/services/entrevistas.service', () => ({
-  entrevistasApi: { listarFichas: vi.fn(), entrevistar: vi.fn() },
+  entrevistasApi: { listarFichas: vi.fn(), entrevistar: vi.fn(), cambiarEstado: vi.fn() },
 }));
 
 const api = vi.mocked(entrevistasApi);
@@ -52,13 +52,15 @@ describe('ListaFichasEntrevista — buscador y botón Entrevistar (componente)',
     api.entrevistar.mockResolvedValue({} as never);
   });
 
-  it('muestra las pendientes y oculta las fichas finalizadas', async () => {
+  it('muestra todas las citas y permite ocultar las finalizadas', async () => {
     renderizar();
     const pendiente = await screen.findByTestId('ficha-7');
     expect(within(pendiente).getByText('Carla Flores')).toBeInTheDocument();
     expect(within(pendiente).getByText('Pendiente')).toBeInTheDocument();
     expect(within(pendiente).getByText('Sin veredicto')).toBeInTheDocument();
 
+    expect(screen.getByTestId('ficha-8')).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Solo fichas pendientes'));
     expect(screen.queryByTestId('ficha-8')).not.toBeInTheDocument();
     expect(screen.queryByText('Diego Ríos')).not.toBeInTheDocument();
   });
@@ -77,7 +79,9 @@ describe('ListaFichasEntrevista — buscador y botón Entrevistar (componente)',
   it('muestra el estado vacío cuando todas las fichas están finalizadas', async () => {
     api.listarFichas.mockResolvedValue([FINALIZADA]);
     renderizar();
-    expect(await screen.findByText('No hay fichas de entrevista pendientes en esta gestión.')).toBeInTheDocument();
+    await screen.findByTestId('ficha-8');
+    fireEvent.click(screen.getByLabelText('Solo fichas pendientes'));
+    expect(await screen.findByText('No hay citas que coincidan con los filtros en esta gestión.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Entrevistar/ })).not.toBeInTheDocument();
   });
 
@@ -101,5 +105,31 @@ describe('ListaFichasEntrevista — buscador y botón Entrevistar (componente)',
     await screen.findByTestId('ficha-7');
     fireEvent.change(screen.getByPlaceholderText('Buscar por nombre o CI'), { target: { value: 'diego' } });
     await waitFor(() => expect(api.listarFichas).toHaveBeenLastCalledWith('2/2026', 'diego'));
+  });
+
+  it('ordena por fecha y hora y filtra por el día local', async () => {
+    api.listarFichas.mockResolvedValue([
+      crearCita({ id: 9, fecha: '2026-11-24', fechaHora: '2026-11-24T16:00:00Z' }),
+      crearCita({ id: 8, fechaHora: '2026-11-23T17:00:00Z' }), PENDIENTE,
+    ]);
+    renderizar();
+    await screen.findByTestId('ficha-9');
+    expect(screen.getAllByTestId(/ficha-/).map((fila) => fila.dataset.testid)).toEqual(['ficha-7', 'ficha-8', 'ficha-9']);
+    fireEvent.change(screen.getByLabelText('Día de entrevista'), { target: { value: '2026-11-24' } });
+    expect(screen.getAllByTestId(/ficha-/)).toHaveLength(1);
+    expect(screen.getByTestId('ficha-9')).toBeInTheDocument();
+  });
+
+  it('marca la inasistencia sobre la misma cita y muestra el acceso a un nuevo turno', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    api.listarFichas.mockResolvedValueOnce([PENDIENTE]).mockResolvedValue([
+      { ...PENDIENTE, estado: 'NO_ASISTIO', puedeEntrevistar: false },
+    ]);
+    api.cambiarEstado.mockResolvedValue({ ...PENDIENTE, estado: 'NO_ASISTIO' });
+    renderizar();
+    fireEvent.click(await screen.findByRole('button', { name: 'No asistió · Reasignar turno' }));
+    await waitFor(() => expect(api.cambiarEstado).toHaveBeenCalledWith(7, 'NO_ASISTIO'));
+    expect(await screen.findByRole('link', { name: 'Asignar nuevo turno' })).toHaveAttribute('href', '/entrevistas');
+    expect(screen.getByTestId('ficha-7')).toBeInTheDocument();
   });
 });

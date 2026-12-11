@@ -18,7 +18,7 @@ export const P07AgendaEntrevistas: FC = () => {
         <p className="text-sm text-cato-muted mt-1">
           {esPostulante
             ? 'Elige la fecha y el turno que mejor se acomoden a tu tiempo libre.'
-            : 'Calendario semanal, lista diaria de postulantes citados y matriz por Catolíder entrevistador.'}
+            : 'Selecciona un horario de media hora y agrega un postulante directamente desde el calendario.'}
         </p>
       </header>
       <CicloStepper />

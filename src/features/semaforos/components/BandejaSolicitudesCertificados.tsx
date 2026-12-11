@@ -35,8 +35,6 @@ export function BandejaSolicitudesCertificados({ semestre }: { semestre: string 
         <div className="flex flex-wrap items-center gap-2">
           <Button type="button" size="sm" variant="outline" disabled={ocupada}
             onClick={() => void operar(() => cierre.descargarWord(c.usuarioId, semestre, c.proyectoId))}>Descargar Word</Button>
-          {c.estado === 'EMITIDO' && <Button type="button" size="sm" variant="outline" disabled={ocupada}
-            onClick={() => void operar(() => cierre.descargarPdf(c.id))}>Descargar PDF firmado</Button>}
           <label className="max-w-56 text-xs font-medium text-cato-navy">
             {c.estado === 'EMITIDO' ? 'Reemplazar PDF firmado' : 'Subir PDF firmado'}
             <input className="block w-full" type="file" accept="application/pdf,.pdf" disabled={ocupada} onChange={(e) => {

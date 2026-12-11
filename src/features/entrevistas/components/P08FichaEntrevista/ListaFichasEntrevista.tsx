@@ -1,7 +1,11 @@
-import type { FC } from 'react';
+import { useState, type FC } from 'react';
+import { Link } from 'react-router-dom';
+import { entrevistasApi } from '../../../../services/entrevistas.service';
+import { Button } from '../../../../components/ui/Button';
+import type { CitaVista } from '../../types/entrevistas.types';
 import { Search } from 'lucide-react';
 import { AlertBanner } from '../../../../components/feedback/AlertBanner';
-import { DICTAMEN_ENTREVISTA } from '../../constants/entrevistas.constants';
+import { DICTAMEN_ENTREVISTA, ESTADO_CITA } from '../../constants/entrevistas.constants';
 import { useEntrevistar } from '../../hooks/useEntrevistar';
 import { useListaFichas } from '../../hooks/useFichaEntrevista';
 import { formatearFechaHora } from '../../utils/fechas';
@@ -15,7 +19,24 @@ import { EstadoCarga } from '../EstadoCarga';
 export const ListaFichasEntrevista: FC = () => {
   const { datos, cargando, error, recargar, busqueda } = useListaFichas();
   const entrevista = useEntrevistar();
-  const pendientes = datos?.filter((cita) => !cita.fichaFinalizada);
+  const [dia, setDia] = useState('');
+  const [soloPendientes, setSoloPendientes] = useState(false);
+  const [procesando, setProcesando] = useState<number | null>(null);
+  const [aviso, setAviso] = useState('');
+  const [errorAccion, setErrorAccion] = useState('');
+  const pendientes = datos?.filter((cita) => (!dia || cita.fecha === dia) && (!soloPendientes || !cita.fichaFinalizada))
+    .sort((a, b) => a.fechaHora.localeCompare(b.fechaHora) || a.id - b.id);
+  async function liberarTurno(cita: CitaVista) {
+    if (!window.confirm(`¿Marcar que ${cita.postulante.nombreCompleto} no asistió y dejarlo disponible para otro turno?`)) return;
+    setProcesando(cita.id);
+    setErrorAccion('');
+    try {
+      await entrevistasApi.cambiarEstado(cita.id, 'NO_ASISTIO');
+      setAviso('El postulante está disponible para elegir otro turno en Agendar citas. Se conserva su registro de entrevista.');
+      await recargar();
+    } catch (e) { setErrorAccion(e instanceof Error ? e.message : 'No se pudo liberar el turno.'); }
+    finally { setProcesando(null); }
+  }
 
   return (
     <div className="space-y-6">
@@ -23,7 +44,7 @@ export const ListaFichasEntrevista: FC = () => {
         <div>
           <h1>Fichas de entrevista</h1>
           <p className="text-sm text-cato-muted mt-1">
-            Entrevistas pendientes de completar. Pulsa «Entrevistar» para abrir la ficha del postulante.
+            Todos los postulantes con cita, ordenados por fecha y hora. Filtra por día para organizar las entrevistas.
           </p>
         </div>
         <label className="relative w-full sm:w-72">
@@ -38,6 +59,15 @@ export const ListaFichasEntrevista: FC = () => {
           />
         </label>
       </header>
+      <div className="cato-card flex flex-wrap items-end gap-4">
+        <label className="text-sm text-cato-navy">Día de entrevista
+          <input type="date" aria-label="Día de entrevista" className="cato-input block mt-1" value={dia} onChange={(e) => setDia(e.target.value)} />
+        </label>
+        <Button variant="outline" onClick={() => setDia('')}>Todos los días</Button>
+        <label className="text-sm text-cato-muted flex gap-2 items-center"><input type="checkbox" checked={soloPendientes} onChange={(e) => setSoloPendientes(e.target.checked)} />Solo fichas pendientes</label>
+      </div>
+      {aviso && <AlertBanner type="success">{aviso} <Link to="/entrevistas" className="underline">Agendar nuevo turno</Link></AlertBanner>}
+      {errorAccion && <AlertBanner type="danger">{errorAccion}</AlertBanner>}
 
       {entrevista.error && (
         <AlertBanner type="danger" onClose={entrevista.limpiarError}>
@@ -53,7 +83,7 @@ export const ListaFichasEntrevista: FC = () => {
             <p className="p-6 text-sm text-cato-muted">
               {busqueda.aplicada
                 ? `No hay entrevistas que coincidan con «${busqueda.aplicada}».`
-                : 'No hay fichas de entrevista pendientes en esta gestión.'}
+                : 'No hay citas que coincidan con los filtros en esta gestión.'}
             </p>
           ) : (
             <div className="overflow-x-auto">
@@ -93,11 +123,18 @@ export const ListaFichasEntrevista: FC = () => {
                         {cita.fichaFinalizada && <p className="text-[11px] text-cato-muted mt-1">Finalizada</p>}
                       </td>
                       <td className="px-4 py-3 text-right">
+                        <span className={ESTADO_CITA[cita.estado].clase}>{ESTADO_CITA[cita.estado].etiqueta}</span>
+                        <div className="flex flex-wrap justify-end gap-2 mt-2">
                         <AccionFicha
                           cita={cita}
                           procesandoId={entrevista.procesandoId}
                           onEntrevistar={(id) => void entrevista.entrevistar(id)}
                         />
+                        {cita.puedeGestionar && !cita.fichaRegistrada && !cita.fichaFinalizada && cita.estado === 'PROGRAMADA' && (
+                          <Button variant="outline" size="sm" disabled={procesando !== null} onClick={() => void liberarTurno(cita)}>No asistió · Reasignar turno</Button>
+                        )}
+                        {(cita.estado === 'NO_ASISTIO' || cita.estado === 'REPROGRAMADA') && <Link className="btn-outline text-xs" to="/entrevistas">Asignar nuevo turno</Link>}
+                        </div>
                       </td>
                     </tr>
                   ))}

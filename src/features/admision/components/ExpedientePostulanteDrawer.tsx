@@ -33,6 +33,8 @@ const toArraySafe = (val: unknown): string[] => {
 };
 
 interface ExpedienteDrawerProps {
+  soloLectura?: boolean;
+  contenidoEntrevista?: React.ReactNode;
   postulacion: Postulacion | null;
   abierto: boolean;
   onCerrar: () => void;
@@ -49,8 +51,10 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
   abierto,
   onCerrar,
   onActualizarEstado,
+  soloLectura = false,
+  contenidoEntrevista,
 }) => {
-  const [tabActiva, setTabActiva] = useState<'datos' | 'perfil' | 'compromiso'>('datos');
+  const [tabActiva, setTabActiva] = useState<'datos' | 'perfil' | 'compromiso' | 'entrevista'>('datos');
   const [nuevoEstado, setNuevoEstado] = useState<EstadoPostulacion>(
     postulacion?.estado || 'PENDIENTE',
   );
@@ -220,7 +224,12 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
           </div>
         </div>
 
+        {contenidoEntrevista && <div className="flex gap-2 px-6 py-3 border-b border-cato-border" role="tablist" aria-label="Expediente">
+          <button type="button" role="tab" aria-selected={tabActiva !== 'entrevista'} className={tabActiva !== 'entrevista' ? 'btn-primary' : 'btn-outline'} onClick={() => setTabActiva('datos')}>Datos de postulación</button>
+          <button type="button" role="tab" aria-selected={tabActiva === 'entrevista'} className={tabActiva === 'entrevista' ? 'btn-primary' : 'btn-outline'} onClick={() => setTabActiva('entrevista')}>Datos de entrevista</button>
+        </div>}
         {/* Pestañas de Navegación del Drawer */}
+        {tabActiva !== 'entrevista' && (
         <div className="flex border-b border-cato-border bg-white text-xs font-bold text-slate-600">
           <button
             type="button"
@@ -260,8 +269,10 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
           </button>
         </div>
 
+        )}
         {/* Contenido de la Ficha */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6 text-xs text-slate-700">
+          {tabActiva === 'entrevista' && contenidoEntrevista}
           {tabActiva === 'datos' && (
             <div className="space-y-5">
               {/* Bloque de Información Personal */}
@@ -516,7 +527,7 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
         </div>
 
         {/* Panel Inferior: Decisiones de Admisión en 1 Clic (Admin Pastoral y Catolíder) */}
-        <div className="p-6 border-t border-cato-border bg-slate-50">
+        {!soloLectura && <div className="p-6 border-t border-cato-border bg-slate-50">
             <div className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-cato-slate uppercase mb-2">
@@ -651,7 +662,7 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
                 </button>
               </div>
             </div>
-        </div>
+        </div>}
       </div>
     </div>
   );

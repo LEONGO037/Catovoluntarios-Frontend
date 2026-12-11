@@ -2,6 +2,7 @@ import { useState, type FC } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Mic, Save } from 'lucide-react';
+import { ExpedienteConsulta } from '../../../../components/ExpedienteConsulta';
 import { AlertBanner } from '../../../../components/feedback/AlertBanner';
 import { Button } from '../../../../components/ui/Button';
 import { Input } from '../../../../components/ui/Input';
@@ -71,6 +72,7 @@ export const P08FichaEntrevista: FC = () => {
   const proyectos = useProyectosReceptores();
   const [aviso, setAviso] = useState<Aviso>(null);
   const [tomando, setTomando] = useState(false);
+  const [verExpediente, setVerExpediente] = useState(false);
 
   if (!Number.isInteger(entrevistaId)) {
     return <AlertBanner type="danger">Entrevista no válida.</AlertBanner>;
@@ -105,6 +107,12 @@ export const P08FichaEntrevista: FC = () => {
         </Link>
       </header>
 
+      {detalle.datos && <Button variant="outline" onClick={() => setVerExpediente(true)}>Ver datos de postulación</Button>}
+      {verExpediente && detalle.datos && <ExpedienteConsulta
+        postulacionId={detalle.datos.cita.postulante.postulacionId}
+        entrevistaId={entrevistaId}
+        onCerrar={() => setVerExpediente(false)}
+      />}
       {aviso && (
         <AlertBanner type={aviso.tipo} onClose={() => setAviso(null)}>
           {aviso.texto}

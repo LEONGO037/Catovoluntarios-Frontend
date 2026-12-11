@@ -108,27 +108,33 @@ describe('P-09 · Informes y Dictamen (componente)', () => {
       target: { files: [new File(['contenido'], nombre)] },
     });
 
-  it('ofrece Aprobado / Observado / Rechazado y avisa que Observado sí se acepta con alerta', async () => {
+  const abrirInforme = async () => fireEvent.click(await screen.findByRole('button', { name: /informe y dictamen/ }));
+
+  it('abre el popup con tres resultados y muestra sus consecuencias antes de guardar', async () => {
     conGestion(<TabInformesDictamen />);
-    const select = await screen.findByLabelText(/Dictamen de Carla Flores/);
-    expect(within(select).getByRole('option', { name: 'Aprobado' })).toBeInTheDocument();
-    expect(within(select).getByRole('option', { name: 'Rechazado' })).toBeInTheDocument();
-    fireEvent.change(select, { target: { value: 'OBSERVADO' } });
+    await abrirInforme();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Apto' }));
+    expect(screen.getByText(/Al guardar se activará su cuenta/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'No apto' }));
+    expect(screen.getByText(/no recibirá acceso/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Observado' }));
     expect(screen.getByText(/sí se acepta como Catovoluntario/)).toBeInTheDocument();
+    expect(api.guardarInforme).not.toHaveBeenCalled();
   });
 
   it('rechaza un archivo que no es Word ni PDF', async () => {
     conGestion(<TabInformesDictamen />);
-    await screen.findByLabelText(/Dictamen de Carla Flores/);
+    await abrirInforme();
     elegirArchivo('foto.png');
     expect(screen.getByText(/Word \(.doc, .docx\) o PDF/)).toBeInTheDocument();
   });
 
-  it('sube un .docx con el dictamen y muestra el resultado del alta', async () => {
+  it('sube un PDF solo al guardar y muestra el resultado del alta', async () => {
     conGestion(<TabInformesDictamen />);
-    const select = await screen.findByLabelText(/Dictamen de Carla Flores/);
-    elegirArchivo('Informe Ana.docx');
-    fireEvent.change(select, { target: { value: 'APROBADO' } });
+    await abrirInforme();
+    elegirArchivo('Informe Ana.pdf');
+    fireEvent.click(screen.getByRole('button', { name: 'Apto' }));
     fireEvent.click(screen.getByRole('button', { name: /Guardar/ }));
 
     await waitFor(() => expect(api.guardarInforme).toHaveBeenCalledWith(10, 'APROBADO', expect.any(File)));
@@ -137,11 +143,12 @@ describe('P-09 · Informes y Dictamen (componente)', () => {
 
   it('sin informe previo no se puede guardar solo el dictamen', async () => {
     conGestion(<TabInformesDictamen />);
-    fireEvent.change(await screen.findByLabelText(/Dictamen de Carla Flores/), { target: { value: 'APROBADO' } });
+    await abrirInforme();
+    fireEvent.click(screen.getByRole('button', { name: 'Apto' }));
     expect(screen.getByRole('button', { name: /Guardar/ })).toBeDisabled();
   });
 
-  it('tras el alta ya no se ofrece Rechazado', async () => {
+  it('tras el alta deshabilita No apto', async () => {
     api.listarPostulantes.mockResolvedValue([
       apto({
         evaluacion: {
@@ -158,8 +165,8 @@ describe('P-09 · Informes y Dictamen (componente)', () => {
       }),
     ]);
     conGestion(<TabInformesDictamen />);
-    const select = await screen.findByLabelText(/Dictamen de Carla Flores/);
-    expect(within(select).queryByRole('option', { name: 'Rechazado' })).not.toBeInTheDocument();
+    await abrirInforme();
+    expect(screen.getByRole('button', { name: 'No apto' })).toBeDisabled();
     expect(screen.getByRole('button', { name: /Ver informe/ })).toBeInTheDocument();
   });
 });

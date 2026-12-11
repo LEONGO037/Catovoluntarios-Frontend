@@ -6,7 +6,6 @@ import {
   ArrowRight,
   ShieldCheck,
   AlertTriangle,
-  ClipboardList,
   FileText,
   Building2,
 } from 'lucide-react';
@@ -25,7 +24,6 @@ export interface VolunteerCardProps {
 export const VolunteerCard: React.FC<VolunteerCardProps> = ({
   volunteer,
   onAssignClick,
-  onViewEntrevista,
   onViewPostulacion,
   canAssign = true,
   matchesCurrentProjectPopulation = false,
@@ -129,29 +127,9 @@ export const VolunteerCard: React.FC<VolunteerCardProps> = ({
         )}
       </div>
 
-      {/* Accesos rápidos a Entrevista y Postulación */}
-      <div className="grid grid-cols-2 gap-1.5 mb-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => onViewEntrevista(volunteer)}
-          className="text-[11px] h-7 px-2"
-        >
-          <ClipboardList className="w-3 h-3" />
-          <span>Ver Entrevista</span>
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => onViewPostulacion(volunteer)}
-          className="text-[11px] h-7 px-2"
-        >
-          <FileText className="w-3 h-3" />
-          <span>Ver Postulación</span>
-        </Button>
-      </div>
+      <Button type="button" variant="outline" size="sm" onClick={() => onViewPostulacion(volunteer)} className="w-full mb-2">
+        <FileText className="w-4 h-4" /> Ver expediente
+      </Button>
 
       {/* Action */}
       <Button

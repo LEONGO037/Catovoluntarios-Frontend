@@ -21,10 +21,7 @@ import { UnassignedVolunteers } from './UnassignedVolunteers';
 import { DemographicBalance } from './DemographicBalance';
 import { AssignedTable } from './AssignedTable';
 import { QuickAssignModal } from './QuickAssignModal';
-import {
-  VolunteerEntrevistaModal,
-  VolunteerPostulacionModal,
-} from './QuickViewModals';
+import { ExpedienteConsulta } from '../../../../components/ExpedienteConsulta';
 import { AlertBanner } from '../../../../components/feedback/AlertBanner';
 import { Button } from '../../../../components/ui/Button';
 
@@ -98,7 +95,6 @@ export const P14MatchingBoard: React.FC<P14MatchingBoardProps> = ({
   } = useMatching(proyectosActivos, activeProjectId, activeSemester);
 
   const [assignCandidate, setAssignCandidate] = useState<VoluntarioAdmitido | null>(null);
-  const [entrevistaVolunteer, setEntrevistaVolunteer] = useState<VoluntarioAdmitido | null>(null);
   const [postulacionVolunteer, setPostulacionVolunteer] = useState<VoluntarioAdmitido | null>(null);
   const [actionError, setActionError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -318,7 +314,7 @@ export const P14MatchingBoard: React.FC<P14MatchingBoardProps> = ({
             filtros={filtros}
             onFiltrosChange={setFiltros}
             onAssignClick={handleOpenAssignModal}
-            onViewEntrevista={setEntrevistaVolunteer}
+            onViewEntrevista={setPostulacionVolunteer}
             onViewPostulacion={setPostulacionVolunteer}
             canAssign={puedeEditarUbicacion}
             currentProject={currentProyecto}
@@ -381,7 +377,7 @@ export const P14MatchingBoard: React.FC<P14MatchingBoardProps> = ({
                   volunteers={assignedVolunteers}
                   onUnassign={handleUnassign}
                   onAbandon={handleAbandon}
-                  onViewEntrevista={setEntrevistaVolunteer}
+                  onViewEntrevista={setPostulacionVolunteer}
                   onViewPostulacion={setPostulacionVolunteer}
                   canUnassign={puedeEditarUbicacion}
                   canAbandon={isAdmin}
@@ -407,20 +403,12 @@ export const P14MatchingBoard: React.FC<P14MatchingBoardProps> = ({
         assignedCounts={assignedCounts}
       />
 
-      <VolunteerEntrevistaModal
-        isOpen={Boolean(entrevistaVolunteer)}
-        onClose={() => setEntrevistaVolunteer(null)}
-        volunteer={entrevistaVolunteer}
-        semestre={activeSemester}
-      />
-
-      <VolunteerPostulacionModal
-        isOpen={Boolean(postulacionVolunteer)}
-        onClose={() => setPostulacionVolunteer(null)}
-        volunteer={postulacionVolunteer}
-        semestre={activeSemester}
-        userRol={effectiveRole}
-      />
+      {postulacionVolunteer && <ExpedienteConsulta
+        key={postulacionVolunteer.id}
+        postulacionId={postulacionVolunteer.postulacionId}
+        entrevistaId={postulacionVolunteer.entrevistaId}
+        onCerrar={() => setPostulacionVolunteer(null)}
+      />}
     </div>
   );
 };

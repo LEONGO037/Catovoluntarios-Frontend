@@ -2,6 +2,7 @@ import { useRef, useState, type FC } from 'react';
 import { Download, FileUp, Save } from 'lucide-react';
 import { AlertBanner } from '../../../../components/feedback/AlertBanner';
 import { Button } from '../../../../components/ui/Button';
+import { Modal } from '../../../../components/ui/Modal';
 import { psicologiaApi } from '../../../../services/psicologia.service';
 import { cn } from '../../../../utils/cn';
 import {
@@ -20,6 +21,12 @@ interface FilaInformeProps {
 
 type Aviso = { tipo: 'success' | 'warning' | 'danger'; texto: string } | null;
 
+const RESULTADOS = {
+  APROBADO: { titulo: 'Apto', color: 'border-green-600 bg-green-50 text-green-800', mensaje: 'Apto: el postulante se acepta como Catovoluntario. Al guardar se activará su cuenta y se enviarán sus datos de acceso.' },
+  OBSERVADO: { titulo: 'Observado', color: 'border-amber-500 bg-amber-50 text-amber-800', mensaje: 'Observado: el postulante sí se acepta como Catovoluntario, con una alerta visible para su ubicación.' },
+  NO_HABILITADO: { titulo: 'No apto', color: 'border-red-600 bg-red-50 text-red-800', mensaje: 'Rechazado: el postulante no recibirá acceso de Catovoluntario.' },
+} as const;
+
 /** Un postulante Apto: subir informe (Word o PDF), verlo/descargarlo y registrar el dictamen. */
 export const FilaInforme: FC<FilaInformeProps> = ({ postulante, onGuardado }) => {
   const evaluacion = postulante.evaluacion;
@@ -28,12 +35,10 @@ export const FilaInforme: FC<FilaInformeProps> = ({ postulante, onGuardado }) =>
   const [guardando, setGuardando] = useState(false);
   const [descargando, setDescargando] = useState(false);
   const [aviso, setAviso] = useState<Aviso>(null);
+  const [abierto, setAbierto] = useState(false);
   const entrada = useRef<HTMLInputElement>(null);
 
   // Tras el alta no se permite pasar a Rechazado (el backend también lo bloquea).
-  const opciones = evaluacion?.altaNotificada
-    ? OPCIONES_DICTAMEN_PSICOLOGICO.filter((d) => d !== 'NO_HABILITADO')
-    : OPCIONES_DICTAMEN_PSICOLOGICO;
   const hayCambios = archivo !== null || (dictamen !== '' && dictamen !== evaluacion?.dictamen);
   const puedeGuardar = dictamen !== '' && (evaluacion !== null || archivo !== null) && hayCambios;
 
@@ -51,7 +56,7 @@ export const FilaInforme: FC<FilaInformeProps> = ({ postulante, onGuardado }) =>
   };
 
   const guardar = async () => {
-    if (dictamen === '') return;
+    if (dictamen === '' || !puedeGuardar || guardando) return;
     setGuardando(true);
     setAviso(null);
     try {
@@ -59,6 +64,7 @@ export const FilaInforme: FC<FilaInformeProps> = ({ postulante, onGuardado }) =>
       setArchivo(null);
       if (entrada.current) entrada.current.value = '';
       setAviso({ tipo: alta === 'PENDIENTE_NOTIFICACION' ? 'warning' : 'success', texto: MENSAJE_ALTA[alta] });
+      setAbierto(false);
       await onGuardado();
     } catch (e) {
       setAviso({ tipo: 'danger', texto: e instanceof Error ? e.message : 'No se pudo guardar el dictamen' });
@@ -100,21 +106,14 @@ export const FilaInforme: FC<FilaInformeProps> = ({ postulante, onGuardado }) =>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <input
-            ref={entrada}
-            id={`informe-archivo-${postulante.postulacionId}`}
-            type="file"
-            accept={ACCEPT_INFORME}
-            className="sr-only"
-            onChange={(e) => elegirArchivo(e.target.files?.[0] ?? null)}
-          />
-          <label
-            htmlFor={`informe-archivo-${postulante.postulacionId}`}
-            className="btn-outline text-xs px-2.5 py-1.5 inline-flex items-center gap-1 cursor-pointer"
-          >
-            <FileUp className="w-3.5 h-3.5" />
-            {archivo ? 'Cambiar archivo' : evaluacion ? 'Reemplazar informe' : 'Subir informe'}
-          </label>
+          <Button size="sm" variant="primary" leftIcon={<FileUp className="w-4 h-4" />} onClick={() => {
+            setDictamen(evaluacion?.dictamen ?? '');
+            setArchivo(null);
+            setAviso(null);
+            setAbierto(true);
+          }}>
+            {evaluacion ? 'Editar informe y dictamen' : 'Registrar informe y dictamen'}
+          </Button>
           {evaluacion && (
             <Button
               size="sm"
@@ -127,51 +126,55 @@ export const FilaInforme: FC<FilaInformeProps> = ({ postulante, onGuardado }) =>
               Ver informe
             </Button>
           )}
-          <label className="sr-only" htmlFor={`dictamen-${postulante.postulacionId}`}>
-            Dictamen de {postulante.nombreCompleto}
-          </label>
-          <select
-            id={`dictamen-${postulante.postulacionId}`}
-            value={dictamen}
-            onChange={(e) => setDictamen(e.target.value as DictamenPsicologico | '')}
-            className={cn(
-              'text-xs font-semibold p-2 rounded-lg border border-cato-border bg-white text-cato-text',
-              'focus:ring-2 focus:ring-cato-navy focus:outline-none',
-            )}
-          >
-            <option value="">Dictamen…</option>
-            {opciones.map((d) => (
-              <option key={d} value={d}>
-                {DICTAMEN_PSICOLOGICO[d].etiqueta}
-              </option>
-            ))}
-          </select>
-          <Button
-            size="sm"
-            variant="primary"
-            leftIcon={<Save className="w-3.5 h-3.5" />}
-            disabled={!puedeGuardar || guardando}
-            isLoading={guardando}
-            onClick={() => void guardar()}
-          >
-            Guardar
-          </Button>
         </div>
       </div>
 
-      {archivo && <p className="text-xs text-cato-slate">Archivo seleccionado: {archivo.name}</p>}
-      {!evaluacion && dictamen !== '' && !archivo && (
-        <p className="text-xs text-cato-muted">Adjunta el informe (Word o PDF) para registrar el dictamen.</p>
-      )}
-      {dictamen === 'OBSERVADO' && (
-        <AlertBanner type="warning">
-          Observado: el postulante sí se acepta como Catovoluntario, con una alerta visible para su ubicación.
-        </AlertBanner>
-      )}
-      {dictamen === 'NO_HABILITADO' && (
-        <AlertBanner type="info">Rechazado: el postulante no recibirá acceso de Catovoluntario.</AlertBanner>
-      )}
-      {aviso && (
+      <Modal isOpen={abierto} onClose={() => { if (!guardando) setAbierto(false); }}
+        title="Informe y dictamen psicológico" subtitle={postulante.nombreCompleto} maxWidth="xl"
+        footer={<>
+          <Button variant="outline" disabled={guardando} onClick={() => setAbierto(false)}>Cancelar</Button>
+          <Button variant="primary" leftIcon={<Save className="w-4 h-4" />} disabled={!puedeGuardar || guardando}
+            isLoading={guardando} onClick={() => void guardar()}>Guardar</Button>
+        </>}>
+        <div className="space-y-6">
+          <div className="rounded-xl border-2 border-dashed border-cato-navy/20 bg-cato-navy/5 p-5 text-center space-y-3">
+            <FileUp className="w-8 h-8 mx-auto text-cato-navy" aria-hidden="true" />
+            <div>
+              <p className="font-semibold text-cato-navy">Informe psicológico</p>
+              <p className="text-xs text-cato-muted mt-1">PDF o Word · Máximo 10 MB</p>
+            </div>
+            <input ref={entrada} type="file" accept={ACCEPT_INFORME} className="sr-only" aria-label="Subir informe"
+              disabled={guardando} onChange={(e) => elegirArchivo(e.target.files?.[0] ?? null)} />
+            <Button variant="cta" disabled={guardando} onClick={() => entrada.current?.click()}>
+              {archivo ? 'Cambiar archivo' : evaluacion ? 'Reemplazar informe' : 'Seleccionar archivo'}
+            </Button>
+            <p className="text-sm text-cato-slate break-all">
+              {archivo ? `Archivo seleccionado: ${archivo.name}` : evaluacion ? `Informe actual: ${evaluacion.informeNombre}` : 'Adjunta el informe para registrar el dictamen.'}
+            </p>
+          </div>
+          <fieldset disabled={guardando} className="space-y-3">
+            <legend className="text-sm font-semibold text-cato-navy mb-3">Selecciona el dictamen</legend>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {OPCIONES_DICTAMEN_PSICOLOGICO.map((d) => (
+                <button key={d} type="button" aria-pressed={dictamen === d}
+                  disabled={guardando || (d === 'NO_HABILITADO' && evaluacion?.altaNotificada)}
+                  onClick={() => setDictamen(d)}
+                  className={cn('rounded-xl border-2 px-3 py-4 font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cato-navy focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed',
+                    RESULTADOS[d].color, dictamen === d ? 'ring-2 ring-cato-navy ring-offset-2 shadow-sm' : 'opacity-75 hover:opacity-100')}>
+                  {RESULTADOS[d].titulo}
+                  {dictamen === d && <span className="block text-xs mt-1">Seleccionado</span>}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          {evaluacion?.altaNotificada && <p className="text-xs text-cato-muted">No se puede seleccionar No apto porque el alta ya fue enviada.</p>}
+          {dictamen && <div aria-live="polite"><AlertBanner type={dictamen === 'APROBADO' ? 'success' : dictamen === 'OBSERVADO' ? 'warning' : 'danger'}>
+            {RESULTADOS[dictamen].mensaje}
+          </AlertBanner></div>}
+          {aviso && <AlertBanner type={aviso.tipo} onClose={() => setAviso(null)}>{aviso.texto}</AlertBanner>}
+        </div>
+      </Modal>
+      {!abierto && aviso && (
         <AlertBanner type={aviso.tipo} onClose={() => setAviso(null)}>
           {aviso.texto}
         </AlertBanner>

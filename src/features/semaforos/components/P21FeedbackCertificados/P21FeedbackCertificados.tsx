@@ -1,384 +1,181 @@
 /* oxlint-disable react/set-state-in-effect */
-import { useSearchParams } from 'react-router-dom';
-import { BandejaSolicitudesCertificados } from '../BandejaSolicitudesCertificados';
-import { cierre } from '../../services/cierre-semestral.service';
-import React, { useState, useEffect, useCallback } from 'react';
-import {
-  FileBadge,
-  Building2,
-  CheckCircle2,
-  Copy,
-  Printer,
-  Download,
-  AlertCircle,
-  FileText,
-  ExternalLink,
-  Trophy,
-  Sparkles,
-  Search,
-  RefreshCw,
-  Loader2,
-  Medal,
-} from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { FileBadge, Upload, Download, Search, RefreshCw, Loader2, Sparkles, CheckCircle2 } from 'lucide-react';
 import { useActiveSemester } from '../../../../components/layout/active-semester';
 import { Button } from '../../../../components/ui/Button';
+import { cierre, type Solicitud } from '../../services/cierre-semestral.service';
 import { semaforosService } from '../../services/semaforos.service';
-import type {
-  PlantillaCertificado,
-  CertificadoFundacionItem,
-  CertificadoLote,
-} from '../../types/semaforo.types';
+import type { PlantillaCertificado } from '../../types/semaforo.types';
 
-export const P21FeedbackCertificados: React.FC = () => {
-  const semestreActivo = useActiveSemester();
+export function P21FeedbackCertificados() {
+  const semestre = useActiveSemester();
+  return <SolicitudesCertificados key={semestre} semestre={semestre} />;
+}
 
-  // Pestañas principales
-  const [params, setParams] = useSearchParams();
-  const activeTab = params.get('tab') ?? 'oficial';
-  const setActiveTab = (tab: string) => setParams({ tab });
+function SolicitudesCertificados({ semestre }: { semestre: string }) {
+  const [solicitudes, setSolicitudes] = useState<Solicitud[]>([]);
+  const [seleccion, setSeleccion] = useState<number>();
+  const [busqueda, setBusqueda] = useState('');
+  const [proyecto, setProyecto] = useState('TODOS');
+  const [revision, setRevision] = useState(0);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
+  const [mensaje, setMensaje] = useState('');
+  const [subiendo, setSubiendo] = useState(false);
+  const [descargando, setDescargando] = useState(false);
+  const archivoInput = useRef<HTMLInputElement>(null);
+  const [vista, setVista] = useState<{ id: number; datos: PlantillaCertificado }>();
+  const word = useRef<{ id: number; promesa: Promise<Blob> } | undefined>(undefined);
+  const [errorVista, setErrorVista] = useState(false);
 
-  // Filtros de selección
-  const semestre = semestreActivo;
-  const [proyectoFiltro, setProyectoFiltro] = useState<string>('TODOS');
-  const [busquedaVoluntario, setBusquedaVoluntario] = useState<string>('');
-
-  // Voluntarios disponibles
-  const [voluntarios, setVoluntarios] = useState<CertificadoLote[]>([]);
-  const [seleccion, setSeleccion] = useState('');
-  const clave = (item: CertificadoLote) => item.idUsuario + ':' + item.proyectoId;
-
-  // Certificado Oficial Seleccionado
-  const [certificadoOficial, setCertificadoOficial] = useState<PlantillaCertificado | null>(null);
-  const [cargandoCertificado, setCargandoCertificado] = useState<boolean>(false);
-  const [copiado, setCopiado] = useState<boolean>(false);
-
-  // Certificados de Fundación
-  const [certsFundacion, setCertsFundacion] = useState<CertificadoFundacionItem[]>([]);
-
-  const [notificacion, setNotificacion] = useState<{
-    tipo: 'success' | 'warning' | 'error';
-    mensaje: string;
-  } | null>(null);
-
-  const cargarDatosIniciales = useCallback(async () => {
-    try {
-      const [asignados, fundaciones] = await Promise.all([
-        semaforosService.obtenerCertificadosLote(undefined, semestre),
-        semaforosService.listarTodosCertificadosFundacion(semestre),
-      ]);
-      setVoluntarios(asignados);
-      setCertsFundacion(fundaciones);
-    } catch (error) {
-      setNotificacion({ tipo: 'error', mensaje: error instanceof Error ? error.message : 'No se pudo cargar la gestión.' });
-    }
-  }, [semestre]);
-
-  useEffect(() => { void cargarDatosIniciales(); }, [cargarDatosIniciales]);
-
-  const proyectos = [...new Map(voluntarios.map((v) => [v.proyectoId, v.proyectoReceptor])).entries()]
-    .map(([id, nombre]) => ({ id, nombre }));
-  const busqueda = busquedaVoluntario.trim().toLowerCase();
-  const voluntariosFiltrados = voluntarios.filter((v) =>
-    (proyectoFiltro === 'TODOS' || String(v.proyectoId) === proyectoFiltro) &&
-    [v.nombreCompleto, v.ci, v.carrera].some((texto) => texto.toLowerCase().includes(busqueda)),
-  );
-  const seleccionado = voluntariosFiltrados.find((v) => clave(v) === seleccion) ?? voluntariosFiltrados[0];
-  const idSeleccionado = seleccionado?.idUsuario;
-  const proyectoSeleccionado = seleccionado?.proyectoId;
   useEffect(() => {
     let vigente = true;
-    setCertificadoOficial(null);
-    if (!idSeleccionado) {
-      setCargandoCertificado(false);
-      return;
-    }
-    setCargandoCertificado(true);
-    semaforosService.generarPlantillaCertificado(idSeleccionado, semestre, proyectoSeleccionado).then(
-      (data) => { if (vigente) setCertificadoOficial(data); },
-      (error: Error) => { if (vigente) setNotificacion({ tipo: 'error', mensaje: error.message }); },
-    ).finally(() => { if (vigente) setCargandoCertificado(false); });
+    setCargando(true);
+    setError('');
+    cierre.solicitudes(semestre).then(
+      (datos) => { if (vigente) setSolicitudes(datos); },
+      (e: Error) => { if (vigente) { setSolicitudes([]); setError(e.message); } },
+    ).finally(() => { if (vigente) setCargando(false); });
     return () => { vigente = false; };
-  }, [idSeleccionado, semestre, proyectoSeleccionado]);
+  }, [semestre, revision]);
 
-  // Copiar plantilla textual al portapapeles
-  const handleCopiarPlantilla = async () => {
-    if (!certificadoOficial?.textoPreformateadoCopiar) return;
+  const proyectos = [...new Map(solicitudes.map((s) => [s.proyectoId, s.proyectoNombre])).entries()];
+  const filtradas = solicitudes.filter((s) =>
+    (proyecto === 'TODOS' || String(s.proyectoId) === proyecto) &&
+    [s.nombreCompleto ?? '', s.proyectoNombre].some((texto) => texto.toLowerCase().includes(busqueda.trim().toLowerCase())),
+  );
+  const elegida = filtradas.find((s) => s.id === seleccion) ?? filtradas[0];
+  const solicitudId = elegida?.id;
+  const usuarioId = elegida?.usuarioId;
+  const proyectoId = elegida?.proyectoId;
+  const certificadoOficial = vista?.id === solicitudId ? vista?.datos : undefined;
+
+  useEffect(() => {
+    let vigente = true;
+    setVista(undefined);
+    setErrorVista(false);
+    word.current = undefined;
+    if (solicitudId === undefined || usuarioId === undefined) return;
+    // Iniciar ambas solicitudes juntas evita esperar a la vista previa para preparar el Word.
+    const promesa = cierre.prepararWord(usuarioId, semestre, proyectoId);
+    word.current = { id: solicitudId, promesa };
+    void promesa.catch(() => {
+      if (word.current?.promesa === promesa) word.current = undefined;
+    });
+    semaforosService.generarPlantillaCertificado(usuarioId, semestre, proyectoId).then(
+      (datos) => { if (vigente) setVista({ id: solicitudId, datos }); },
+      (e: Error) => { if (vigente) { setError(e.message); setErrorVista(true); } },
+    );
+    return () => { vigente = false; };
+  }, [solicitudId, usuarioId, proyectoId, semestre, revision]);
+
+  async function descargar() {
+    if (!elegida || descargando) return;
+    setDescargando(true);
+    setError('');
     try {
-      await navigator.clipboard.writeText(certificadoOficial.textoPreformateadoCopiar);
-      setCopiado(true);
-      setTimeout(() => setCopiado(false), 3000);
-    } catch {
-      // Fallback si clipboard API no está permitida
-    }
-  };
-
-  // Imprimir / Guardar en PDF oficial mediante ventana de impresión
-  const handleImprimirPDF = () => {
-    window.print();
-  };
-
-  async function handleDescargarWord() {
-    if (!certificadoOficial) return;
-    try {
-      await cierre.descargarWord(certificadoOficial.usuarioId, semestre, proyectoSeleccionado);
-    } catch (error) {
-      setNotificacion({ tipo: 'error', mensaje: error instanceof Error ? error.message : 'No se pudo descargar el Word.' });
-    }
+      await cierre.descargarWord(elegida.usuarioId, semestre, elegida.proyectoId,
+        word.current?.id === elegida.id ? word.current.promesa : undefined);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo descargar el Word.');
+    } finally { setDescargando(false); }
   }
 
-  return (
-    <div className="space-y-6">
-      {/* 1. Encabezado Oficial */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full border border-amber-200 inline-flex items-center gap-1.5">
-              <Trophy className="w-3.5 h-3.5 text-amber-600" />
-              Pastoral Universitaria UCB · Gestión {semestre}
-            </span>
-            <span className="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
-              Panel Exclusivo Admin
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-cato-navy mt-2">
-            Centro de Certificados y Cierre Semestral
-          </h1>
-          <p className="text-sm text-cato-muted mt-0.5">
-            Genera e imprime los diplomas oficiales universitarios en PDF, fiscaliza los certificados emitidos por fundaciones y entrega los certificados firmados.
-          </p>
-        </div>
+  async function subir(archivo: File) {
+    if (!elegida || subiendo) return;
+    setError('');
+    setMensaje('');
+    if (!archivo.name.toLowerCase().endsWith('.pdf') || archivo.size > 10 * 1024 * 1024) {
+      setError('Selecciona un certificado firmado en PDF de hasta 10 MB.');
+      return;
+    }
+    const destinatario = elegida;
+    setSubiendo(true);
+    try {
+      await cierre.subirPdf(destinatario.id, archivo);
+      setSolicitudes((actuales) => actuales.map((s) => s.id === destinatario.id ? { ...s, estado: 'EMITIDO' } : s));
+      setMensaje('Certificado entregado a ' + (destinatario.nombreCompleto ?? 'la persona solicitante') + '.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo subir el certificado.');
+    } finally { setSubiendo(false); }
+  }
 
-        <button
-          onClick={() => void cargarDatosIniciales()}
-          className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-cato-navy bg-white border border-cato-border rounded-xl shadow-xs hover:bg-slate-50 transition-colors"
-        >
-          <RefreshCw className="w-3.5 h-3.5 text-cato-gold" />
-          <span>Sincronizar Datos</span>
-        </button>
+  return <div className="space-y-6">
+    <header className="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p className="text-sm font-semibold text-cato-muted">Pastoral Universitaria UCB · Gestión {semestre}</p>
+        <h1 className="text-2xl font-black text-cato-navy">Solicitudes de certificados</h1>
+        <p className="text-sm text-cato-muted mt-1">Prepara el diploma y entrega el certificado firmado a quienes lo solicitaron.</p>
       </div>
-
-      {/* 2. Barra de Filtros y Selección Rápida */}
-      <div className="bg-white rounded-2xl border border-cato-border p-4 shadow-card grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {/* Selector de Proyecto */}
-        <div>
-          <label className="block text-[11px] font-bold uppercase text-cato-muted mb-1">
-            Proyecto Receptor
-          </label>
-          <select
-            value={proyectoFiltro}
-            onChange={(e) => setProyectoFiltro(e.target.value)}
-            className="w-full text-xs font-semibold border border-cato-border rounded-xl px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-cato-navy/20"
-          >
-            <option value="TODOS">Todos los Proyectos Receptores</option>
-            {proyectos.map((p) => (
-              <option key={p.id} value={String(p.id)}>
-                {p.nombre}
-              </option>
-            ))}
-          </select>
+      <Button variant="outline" disabled={cargando || subiendo} onClick={() => setRevision((r) => r + 1)}
+        leftIcon={<RefreshCw className="w-4 h-4" />}>Actualizar solicitudes</Button>
+    </header>
+    {error && <p role="alert" className="rounded-xl border border-cato-border bg-cato-canvas p-4 text-cato-navy">{error}</p>}
+    {mensaje && <p role="status" className="badge-semaforo-green p-3 rounded-xl">{mensaje}</p>}
+    <div className="cato-card flex flex-wrap gap-4">
+      <label className="flex-1 min-w-48 text-xs font-semibold text-cato-muted">Proyecto receptor
+        <select className="cato-input mt-1 w-full" value={proyecto} onChange={(e) => setProyecto(e.target.value)}>
+          <option value="TODOS">Todos los proyectos</option>
+          {proyectos.map(([id, nombre]) => <option key={id} value={String(id)}>{nombre}</option>)}
+        </select>
+      </label>
+      <label className="flex-1 min-w-48 text-xs font-semibold text-cato-muted">Buscar solicitante
+        <div className="relative mt-1">
+          <Search className="w-4 h-4 absolute left-3 top-3" />
+          <input className="cato-input pl-9 w-full" placeholder="Nombre o proyecto..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
         </div>
-
-        {/* Buscador de Voluntario */}
-        <div>
-          <label className="block text-[11px] font-bold uppercase text-cato-muted mb-1">
-            Buscar Catovoluntario
-          </label>
-          <div className="relative">
-            <Search className="w-4 h-4 text-cato-muted absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={busquedaVoluntario}
-              onChange={(e) => setBusquedaVoluntario(e.target.value)}
-              placeholder="Nombre, CI o carrera..."
-              className="w-full text-xs pl-9 pr-3 py-2 border border-cato-border rounded-xl focus:outline-none focus:ring-2 focus:ring-cato-navy/20"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Navegación por Pestañas */}
-      <div className="flex border-b border-cato-border gap-2">
-        <button
-          onClick={() => setActiveTab('oficial')}
-          className={`pb-3 px-4 text-sm font-bold flex items-center gap-2 border-b-2 transition-all ${
-            activeTab === 'oficial'
-              ? 'border-cato-gold text-cato-navy'
-              : 'border-transparent text-cato-muted hover:text-cato-navy'
-          }`}
-        >
-          <FileBadge className="w-4 h-4 text-cato-gold" />
-          <span>Certificado Oficial UCB (PDF)</span>
-          <span className="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-extrabold">
-            {voluntariosFiltrados.length}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('fundacion')}
-          className={`pb-3 px-4 text-sm font-bold flex items-center gap-2 border-b-2 transition-all ${
-            activeTab === 'fundacion'
-              ? 'border-cato-gold text-cato-navy'
-              : 'border-transparent text-cato-muted hover:text-cato-navy'
-          }`}
-        >
-          <Building2 className="w-4 h-4 text-purple-600" />
-          <span>Certificados de Fundaciones</span>
-          <span className="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-extrabold">
-            {certsFundacion.length} subidos
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('solicitudes')}
-          className={`pb-3 px-4 text-sm font-bold flex items-center gap-2 border-b-2 transition-all ${
-            activeTab === 'solicitudes'
-              ? 'border-cato-gold text-cato-navy'
-              : 'border-transparent text-cato-muted hover:text-cato-navy'
-          }`}
-        >
-          <FileText className="w-4 h-4 text-emerald-600" />
-          <span>Solicitudes</span>
-        </button>
-      </div>
-
-      {notificacion && (
-        <div
-          className={`px-4 py-3 rounded-xl flex items-center gap-2 text-sm font-semibold shadow-sm ${
-            notificacion.tipo === 'success'
-              ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
-              : notificacion.tipo === 'warning'
-              ? 'bg-amber-50 border border-amber-200 text-amber-800'
-              : 'bg-rose-50 border border-rose-200 text-rose-800'
-          }`}
-        >
-          {notificacion.tipo === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          ) : (
-            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-          )}
-          <span>{notificacion.mensaje}</span>
-        </div>
-      )}
-
-      {/* ==================================================================== */}
-      {/* PESTAÑA 1: CERTIFICADO OFICIAL PASTORAL UCB */}
-      {/* ==================================================================== */}
-      {activeTab === 'oficial' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Panel Izquierdo: Lista de Voluntarios Elegibles (Col 4) */}
-          <div className="lg:col-span-4 bg-white rounded-2xl border border-cato-border shadow-card p-4 space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-cato-border">
-              <h3 className="font-extrabold text-sm text-cato-navy flex items-center gap-1.5">
-                <Medal className="w-4 h-4 text-cato-gold" />
-                Catovoluntarios Acreditados
-              </h3>
-              <span className="text-[11px] font-semibold text-cato-muted">
-                {voluntariosFiltrados.length} elegibles
-              </span>
-            </div>
-
-            <div className="max-h-[560px] overflow-y-auto space-y-2 pr-1">
-              {voluntariosFiltrados.length === 0 ? (
-                <div className="py-8 text-center text-xs text-cato-muted">
-                  No se encontraron voluntarios con los filtros aplicados.
-                </div>
-              ) : (
-                voluntariosFiltrados.map((v) => {
-                  const isSelected = Boolean(seleccionado && clave(seleccionado) === clave(v));
-                  return (
-                    <button
-                      key={clave(v)}
-                      type="button"
-                      onClick={() => setSeleccion(clave(v))}
-                      className={`w-full text-left p-3 rounded-xl border transition-all flex items-start justify-between gap-2 ${
-                        isSelected
-                          ? 'bg-amber-50/80 border-cato-gold shadow-xs'
-                          : 'bg-slate-50/60 border-cato-border hover:bg-slate-100/70'
-                      }`}
-                    >
-                      <div className="space-y-0.5">
-                        <p className="font-extrabold text-xs text-cato-navy leading-snug">
-                          {v.nombreCompleto}
-                        </p>
-                        <p className="text-[11px] text-cato-muted">
-                          CI: <strong>{v.ci}</strong> · {v.carrera}
-                        </p>
-                        <p className="text-[10px] text-cato-slate truncate max-w-[200px]">
-                          {v.proyectoReceptor}
-                        </p>
-                      </div>
-
-                      <div className="text-right shrink-0">
-                        <span className="text-[11px] font-black text-cato-navy bg-white border border-cato-border px-2 py-0.5 rounded-md inline-block">
-                          {v.horasCumplidas} hrs
-                        </span>
-                        {v.horasCumplidas >= 60 && (
-                          <span className="block text-[9px] font-extrabold text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded mt-1">
-                            SUPER PRO
-                          </span>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })
-              )}
-            </div>
-          </div>
-
-          {/* Panel Derecho: Vista Previa Realista del Diploma UCB (Col 8) */}
-          <div className="lg:col-span-8 space-y-4">
-            {/* Barra de Acciones del Certificado */}
-            <div className="bg-white rounded-2xl border border-cato-border p-3.5 shadow-card flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <FileBadge className="w-5 h-5 text-cato-gold" />
-                <span className="text-xs font-bold text-cato-navy">
-                  Vista Previa del Diploma Oficial UCB
+      </label>
+    </div>
+    <div className="border-b border-cato-border pb-3 flex gap-2 items-center text-cato-navy font-bold">
+      <FileBadge className="w-5 h-5 text-cato-gold" /> Solicitudes de certificado
+      <span className="rounded-full bg-cato-gold/20 px-2 text-xs">{filtradas.length}</span>
+    </div>
+    {cargando ? <p role="status" className="text-cato-muted">Cargando solicitudes…</p> :
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <aside className="lg:col-span-4 space-y-4">
+          <section className="cato-card space-y-3">
+            <h2 className="font-bold text-cato-navy">Personas solicitantes</h2>
+            {filtradas.length === 0 && <p className="text-sm text-cato-muted">
+              {solicitudes.length === 0 ? 'Todavía no hay solicitudes de certificados en esta gestión.' : 'No hay solicitudes que coincidan con los filtros.'}
+            </p>}
+            <div className="max-h-[400px] overflow-y-auto space-y-2">
+              {filtradas.map((s) => <button key={s.id} type="button" onClick={() => setSeleccion(s.id)}
+                className={'w-full rounded-xl border p-3 text-left transition-colors ' + (s.id === solicitudId ? 'border-cato-gold bg-cato-gold/10' : 'border-cato-border hover:bg-cato-canvas')}>
+                <p className="text-sm font-bold text-cato-navy">{s.nombreCompleto}</p>
+                <p className="text-xs text-cato-muted my-1">{s.proyectoNombre}</p>
+                <span className={s.estado === 'EMITIDO' ? 'badge-semaforo-green' : 'badge-semaforo-amber'}>
+                  {s.estado === 'EMITIDO' ? 'Certificado entregado' : 'Pendiente de entrega'}
                 </span>
-              </div>
-
-              <div className="flex items-center gap-2 flex-wrap">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleCopiarPlantilla}
-                  leftIcon={<Copy className="w-4 h-4" />}
-                >
-                  {copiado ? '¡Copiado!' : 'Copiar Texto'}
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleDescargarWord}
-                  leftIcon={<Download className="w-4 h-4" />}
-                >
-                  Descargar Word (.docx)
-                </Button>
-
-                <Button
-                  variant="cta"
-                  size="sm"
-                  onClick={handleImprimirPDF}
-                  leftIcon={<Printer className="w-4 h-4" />}
-                >
-                  Imprimir / Guardar en PDF
-                </Button>
-              </div>
+              </button>)}
             </div>
-
-            {/* Hoja de Certificado imprimible con diseño de gala */}
-            {cargandoCertificado ? (
-              <div className="bg-white rounded-2xl border border-cato-border p-16 text-center shadow-card">
-                <Loader2 className="w-8 h-8 text-cato-gold animate-spin mx-auto mb-3" />
-                <p className="text-sm font-semibold text-cato-navy">
-                  Generando vista previa del certificado oficial...
-                </p>
-              </div>
-            ) : !certificadoOficial ? (
-              <div className="bg-white rounded-2xl border border-cato-border p-16 text-center shadow-card text-cato-muted">
-                Selecciona un voluntario de la lista para visualizar su certificado oficial.
-              </div>
-            ) : (
+          </section>
+          {elegida && <section className="cato-card border-t-4 border-t-cato-gold space-y-3">
+            <div className="flex items-center gap-2 text-cato-navy font-bold">
+              <CheckCircle2 className="w-5 h-5 text-cato-gold" /> Entregar certificado
+            </div>
+            <p className="text-sm text-cato-muted">Adjunta el diploma firmado de <strong className="text-cato-navy">{elegida.nombreCompleto}</strong>. Estará disponible en su portal.</p>
+            <input ref={archivoInput} aria-label="Certificado firmado" type="file" accept=".pdf,application/pdf" className="hidden"
+              disabled={subiendo} onChange={(e) => {
+                const archivo = e.currentTarget.files?.[0];
+                e.currentTarget.value = '';
+                if (archivo) void subir(archivo);
+              }} />
+            <Button variant="cta" className="w-full" isLoading={subiendo} onClick={() => archivoInput.current?.click()}
+              leftIcon={<Upload className="w-4 h-4" />}>
+              {elegida.estado === 'EMITIDO' ? 'Reemplazar certificado firmado' : 'Subir certificado firmado'}
+            </Button>
+            <p className="text-xs text-cato-muted">PDF · Máximo 10 MB</p>
+          </section>}
+        </aside>
+        <section className="lg:col-span-8 space-y-4">
+          {elegida && <div className="cato-card flex flex-wrap items-center justify-between gap-3">
+            <span className="font-bold text-sm text-cato-navy">Vista previa del diploma</span>
+            <Button variant="outline" disabled={descargando} isLoading={descargando} onClick={() => void descargar()}
+              leftIcon={<Download className="w-4 h-4" />}>Descargar Word (.docx)</Button>
+          </div>}
+          {!elegida ? <div className="cato-card text-center text-cato-muted py-16">Cuando se reciba una solicitud, podrás preparar y entregar su certificado aquí.</div> :
+            errorVista ? <div className="cato-card text-cato-muted">No se pudo cargar la vista previa. Pulsa Actualizar solicitudes para reintentar.</div> :
+            !certificadoOficial ? <div className="cato-card text-center py-16"><Loader2 className="w-7 h-7 animate-spin text-cato-gold mx-auto" /><p className="text-cato-muted mt-3">Cargando vista previa…</p></div> : (
               <div
                 id="area-imprimible-certificado"
                 className="bg-white rounded-2xl border-4 border-double border-amber-300 p-8 sm:p-12 shadow-xl relative overflow-hidden text-center space-y-6"
@@ -472,97 +269,7 @@ export const P21FeedbackCertificados: React.FC = () => {
                 </div>
               </div>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* ==================================================================== */}
-      {/* PESTAÑA 2: CERTIFICADOS DE FUNDACIONES (Subidos por Centros) */}
-      {/* ==================================================================== */}
-      {activeTab === 'fundacion' && (
-        <div className="bg-white rounded-2xl border border-cato-border shadow-card overflow-hidden">
-          <div className="p-4 border-b border-cato-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
-            <div>
-              <h3 className="font-extrabold text-sm text-cato-navy flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-purple-700" />
-                Certificados Emitidos por Instituciones Aliadas
-              </h3>
-              <p className="text-xs text-cato-muted mt-0.5">
-                Archivos PDF o diplomas propios que cada centro receptor subió desde su portal como respaldo institucional del voluntario.
-              </p>
-            </div>
-
-            <div className="text-right">
-              <span className="text-xs font-bold text-purple-800 bg-purple-100 border border-purple-200 px-3 py-1 rounded-full">
-                {certsFundacion.length} certificados registrados en BD
-              </span>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-cato-canvas border-b border-cato-border text-[11px] uppercase text-cato-muted font-bold">
-                  <th className="py-3 px-4">Voluntario</th>
-                  <th className="py-3 px-4">CI / Carrera</th>
-                  <th className="py-3 px-4">Proyecto Receptor</th>
-                  <th className="py-3 px-4">Archivo PDF Subido</th>
-                  <th className="py-3 px-4">Fecha de Carga</th>
-                  <th className="py-3 px-4 text-right">Acción</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-cato-border">
-                {certsFundacion.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="py-12 text-center text-cato-muted">
-                      Aún no hay certificados subidos por las fundaciones para la gestión {semestre}.
-                    </td>
-                  </tr>
-                ) : (
-                  certsFundacion.map((cf) => (
-                    <tr key={cf.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 px-4 font-bold text-cato-navy">
-                        {cf.usuario
-                          ? `${cf.usuario.nombres} ${cf.usuario.primerApellido}`
-                          : `Voluntario #${cf.idUsuario}`}
-                      </td>
-                      <td className="py-3 px-4 text-cato-muted">
-                        {cf.usuario?.ci || 'N/D'} · {cf.usuario?.carrera || 'Carrera UCB'}
-                      </td>
-                      <td className="py-3 px-4 text-cato-slate font-semibold">
-                        {cf.proyecto?.nombreProyecto || `Proyecto #${cf.idProyecto}`}
-                      </td>
-                      <td className="py-3 px-4">
-                        <span className="inline-flex items-center gap-1.5 text-purple-900 bg-purple-50 border border-purple-200 px-2.5 py-1 rounded-lg font-mono">
-                          <FileText className="w-3.5 h-3.5 text-purple-700 shrink-0" />
-                          <span className="truncate max-w-[180px]">{cf.nombreArchivo}</span>
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-cato-muted">
-                        {new Date(cf.createdAt).toLocaleDateString()}
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <a
-                          href={cf.urlPdf}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-cato-navy text-white text-xs font-bold rounded-lg hover:bg-cato-navy-dark transition-colors"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          <span>Ver / Descargar PDF</span>
-                        </a>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* ==================================================================== */}
-      {activeTab === 'solicitudes' && <BandejaSolicitudesCertificados key={semestre} semestre={semestre} />}
-    </div>
-  );
-};
+        </section>
+      </div>}
+  </div>;
+}

@@ -5,7 +5,6 @@ import {
   ExternalLink,
   Calendar,
   AlertTriangle,
-  ClipboardList,
   FileText,
   UserX,
 } from 'lucide-react';
@@ -27,7 +26,6 @@ export const AssignedTable: React.FC<AssignedTableProps> = ({
   volunteers,
   onUnassign,
   onAbandon,
-  onViewEntrevista,
   onViewPostulacion,
   canUnassign = false,
   canAbandon = false,
@@ -135,20 +133,7 @@ export const AssignedTable: React.FC<AssignedTableProps> = ({
 
                 {/* Acciones y consulta rápida */}
                 <td className="px-3.5 py-3 text-right">
-                  <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
-                    {onViewEntrevista && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onViewEntrevista(vol)}
-                        className="text-[11px] h-7 px-2"
-                        title="Ver ficha de entrevista"
-                      >
-                        <ClipboardList className="w-3.5 h-3.5" />
-                        <span>Ver Entrevista</span>
-                      </Button>
-                    )}
+                  <div className="flex flex-col items-end gap-2 min-w-36">
                     {onViewPostulacion && (
                       <Button
                         type="button"
@@ -156,12 +141,15 @@ export const AssignedTable: React.FC<AssignedTableProps> = ({
                         size="sm"
                         onClick={() => onViewPostulacion(vol)}
                         className="text-[11px] h-7 px-2"
-                        title="Ver ficha de postulación"
+                        title="Consultar postulación y entrevista"
                       >
                         <FileText className="w-3.5 h-3.5" />
-                        <span>Ver Postulación</span>
+                        <span>Ver expediente</span>
                       </Button>
                     )}
+                    {(canUnassign || (canAbandon && onAbandon)) && <details className="text-left w-full rounded-lg border border-cato-border bg-cato-canvas p-2">
+                      <summary className="cursor-pointer text-xs font-semibold text-cato-slate">Gestionar asignación</summary>
+                      <div className="flex flex-col items-stretch gap-2 pt-2">
                     {canUnassign && (
                       <Button
                         type="button"
@@ -188,6 +176,8 @@ export const AssignedTable: React.FC<AssignedTableProps> = ({
                         <span>Dar de baja por abandono</span>
                       </Button>
                     )}
+                      </div>
+                    </details>}
                   </div>
                 </td>
               </tr>
