@@ -1,3 +1,4 @@
+import { useConfirmation } from '../../../../components/feedback/useConfirmation';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Users2,
@@ -36,6 +37,7 @@ export const P14MatchingBoard: React.FC<P14MatchingBoardProps> = ({
   const { user } = useAuth();
   const activeSemester = useActiveSemester();
   const ubicacionFinalizadaContext = useUbicacionFinalizada();
+  const { confirm, confirmation } = useConfirmation();
   const [gestionActivaId, setGestionActivaId] = useState<number | null>(null);
   const [ubicacionFinalizadaServer, setUbicacionFinalizadaServer] = useState<boolean | null>(null);
   const [finalizandoUbicacion, setFinalizandoUbicacion] = useState(false);
@@ -133,7 +135,7 @@ export const P14MatchingBoard: React.FC<P14MatchingBoardProps> = ({
       setActionError('La ubicación está finalizada. Solo Administración Pastoral puede retirar voluntarios.');
       return;
     }
-    if (window.confirm('¿Está seguro de desasignar este voluntario del Proyecto Receptor?')) {
+    if (await confirm('¿Está seguro de desasignar este voluntario del Proyecto Receptor?')) {
       setActionError('');
       setSuccessMessage('');
       try {
@@ -154,7 +156,7 @@ export const P14MatchingBoard: React.FC<P14MatchingBoardProps> = ({
       return;
     }
     if (
-      window.confirm(
+      await confirm(
         `¿Confirmar baja por abandono para ${vol.nombre_completo}? Se liberará su cupo en el Proyecto Receptor.`
       )
     ) {
@@ -175,7 +177,7 @@ export const P14MatchingBoard: React.FC<P14MatchingBoardProps> = ({
 
   const handleFinalizarUbicacion = async () => {
     if (!isAdmin || ubicacionFinalizada) return;
-    const confirmed = window.confirm(
+    const confirmed = await confirm(
       `¿Está seguro de finalizar el proceso de ubicación y asignaciones para la gestión ${activeSemester}? Los Catolíderes pasarán a modo solo lectura.`
     );
     if (!confirmed) return;
@@ -231,6 +233,7 @@ export const P14MatchingBoard: React.FC<P14MatchingBoardProps> = ({
 
   return (
     <div className="space-y-6">
+      {confirmation}
       {ubicacionFinalizada && (
         <AlertBanner
           type={isAdmin ? 'info' : 'warning'}

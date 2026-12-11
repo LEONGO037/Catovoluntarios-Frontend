@@ -121,13 +121,14 @@ describe('ListaFichasEntrevista — buscador y botón Entrevistar (componente)',
   });
 
   it('marca la inasistencia sobre la misma cita y muestra el acceso a un nuevo turno', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     api.listarFichas.mockResolvedValueOnce([PENDIENTE]).mockResolvedValue([
       { ...PENDIENTE, estado: 'NO_ASISTIO', puedeEntrevistar: false },
     ]);
     api.cambiarEstado.mockResolvedValue({ ...PENDIENTE, estado: 'NO_ASISTIO' });
     renderizar();
     fireEvent.click(await screen.findByRole('button', { name: 'No asistió · Reasignar turno' }));
+    expect(api.cambiarEstado).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirmar' }));
     await waitFor(() => expect(api.cambiarEstado).toHaveBeenCalledWith(7, 'NO_ASISTIO'));
     expect(await screen.findByRole('link', { name: 'Asignar nuevo turno' })).toHaveAttribute('href', '/entrevistas');
     expect(screen.getByTestId('ficha-7')).toBeInTheDocument();

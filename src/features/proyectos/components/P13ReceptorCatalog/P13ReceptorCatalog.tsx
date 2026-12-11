@@ -1,3 +1,4 @@
+import { useConfirmation } from '../../../../components/feedback/useConfirmation';
 import React, { useState, useMemo } from 'react';
 import {
   Plus,
@@ -59,6 +60,7 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
     [fetchedCounts, externalCounts]
   );
 
+  const { confirm, confirmation } = useConfirmation();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedZona, setSelectedZona] = useState('Todas');
   const [showInactives, setShowInactives] = useState(false);
@@ -152,7 +154,7 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
         ? `El Proyecto Receptor "${project.nombre_proyecto}" tiene ${count} voluntarios asignados. ¿Está seguro de eliminarlo? Sus voluntarios quedarán sin ubicar.`
         : `¿Está seguro de eliminar el Proyecto Receptor "${project.nombre_proyecto}"?`;
 
-    if (window.confirm(confirmMessage)) {
+    if (await confirm(confirmMessage)) {
       setActionError('');
       try {
         await deleteProyecto(project.id);
@@ -178,6 +180,7 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
 
   return (
     <div className="space-y-6">
+      {confirmation}
       {(error || actionError) && (
         <AlertBanner
           type="danger"

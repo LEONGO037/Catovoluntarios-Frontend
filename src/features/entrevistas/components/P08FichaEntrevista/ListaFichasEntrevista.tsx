@@ -1,3 +1,4 @@
+import { useConfirmation } from '../../../../components/feedback/useConfirmation';
 import { useState, type FC } from 'react';
 import { Link } from 'react-router-dom';
 import { entrevistasApi } from '../../../../services/entrevistas.service';
@@ -19,6 +20,7 @@ import { EstadoCarga } from '../EstadoCarga';
 export const ListaFichasEntrevista: FC = () => {
   const { datos, cargando, error, recargar, busqueda } = useListaFichas();
   const entrevista = useEntrevistar();
+  const { confirm, confirmation } = useConfirmation();
   const [dia, setDia] = useState('');
   const [soloPendientes, setSoloPendientes] = useState(false);
   const [procesando, setProcesando] = useState<number | null>(null);
@@ -27,7 +29,7 @@ export const ListaFichasEntrevista: FC = () => {
   const pendientes = datos?.filter((cita) => (!dia || cita.fecha === dia) && (!soloPendientes || !cita.fichaFinalizada))
     .sort((a, b) => a.fechaHora.localeCompare(b.fechaHora) || a.id - b.id);
   async function liberarTurno(cita: CitaVista) {
-    if (!window.confirm(`¿Marcar que ${cita.postulante.nombreCompleto} no asistió y dejarlo disponible para otro turno?`)) return;
+    if (!await confirm(`¿Marcar que ${cita.postulante.nombreCompleto} no asistió y dejarlo disponible para otro turno?`)) return;
     setProcesando(cita.id);
     setErrorAccion('');
     try {
@@ -40,6 +42,7 @@ export const ListaFichasEntrevista: FC = () => {
 
   return (
     <div className="space-y-6">
+      {confirmation}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1>Fichas de entrevista</h1>

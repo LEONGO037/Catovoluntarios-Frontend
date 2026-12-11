@@ -1,3 +1,4 @@
+import { useConfirmation } from '../../../components/feedback/useConfirmation';
 import { QueryState } from '../../../components/feedback/QueryState';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -18,6 +19,7 @@ export function PortalCargaDocumental() {
 }
 
 function PortalExpediente({ semestre }: { semestre: string }) {
+  const { confirm, confirmation } = useConfirmation();
   const [expediente, setExpediente] = useState<VoluntarioExpediente>();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -94,8 +96,8 @@ function PortalExpediente({ semestre }: { semestre: string }) {
     });
   }
 
-  function eliminar(documento: DocumentoVoluntario) {
-    if (!window.confirm(`¿Eliminar «${documento.nombreArchivoOriginal}» del expediente?`)) return;
+  async function eliminar(documento: DocumentoVoluntario) {
+    if (!await confirm(`¿Eliminar «${documento.nombreArchivoOriginal}» del expediente?`)) return;
     void ejecutar(async () => {
       await documentosService.eliminarDocumento(semestre, documento.id);
       setExpediente((actual) => actual && {
@@ -130,6 +132,7 @@ function PortalExpediente({ semestre }: { semestre: string }) {
 
   return (
     <div className="space-y-5">
+      {confirmation}
       <header>
         <h1 className="text-2xl font-bold text-cato-navy">Mis documentos</h1>
         <p className="text-sm text-cato-muted">Gestión {semestre} · {expediente.nombreCompleto}</p>

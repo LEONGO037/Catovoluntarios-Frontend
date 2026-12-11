@@ -1,3 +1,4 @@
+import { useConfirmation } from '../../../components/feedback/useConfirmation';
 /* oxlint-disable react/set-state-in-effect */
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
@@ -32,6 +33,7 @@ interface VoluntarioItem {
 export const ReceptorCertificadosPage: React.FC = () => {
   const { user } = useAuth();
   const semestreActivo = useActiveSemester();
+  const { confirm, confirmation } = useConfirmation();
   const [proyectoId, setProyectoId] = useState<number>(user?.proyectoAsignadoId || 0);
   const [nombreProyecto, setNombreProyecto] = useState<string>(
     user?.proyectoNombre || 'Centro / Proyecto Receptor',
@@ -190,7 +192,7 @@ export const ReceptorCertificadosPage: React.FC = () => {
 
   const handleRemoveFile = async (volId: number, certId?: number) => {
     if (!certId) return;
-    if (!window.confirm('¿Estás seguro de eliminar este certificado PDF de la fundación?')) return;
+    if (!await confirm('¿Estás seguro de eliminar este certificado PDF de la fundación?')) return;
 
     try {
       await semaforosService.eliminarCertificadoFundacion(certId);
@@ -215,6 +217,7 @@ export const ReceptorCertificadosPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      {confirmation}
       {/* Encabezado */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
