@@ -108,7 +108,7 @@ export const P15TransferManager: React.FC<P15TransferManagerProps> = ({
             Gestión de Reasignaciones y Traslados entre Proyectos
           </h1>
           <p className="text-xs text-cato-muted mt-0.5">
-            Procedimiento formal de reubicación justificada y emisión de alertas cruzadas (RF-13).
+            Procedimiento formal de reubicación justificada y emisión de alertas cruzadas.
           </p>
         </div>
 

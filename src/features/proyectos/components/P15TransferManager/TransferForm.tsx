@@ -127,7 +127,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({
     <div className="bg-white rounded-xl border border-cato-border p-6 shadow-card space-y-5">
       <div className="border-b border-cato-border pb-3">
         <h3 className="text-base font-bold text-cato-navy">
-          Formulario Oficial de Reasignación y Traslado (RF-13)
+          Formulario Oficial de Reasignación y Traslado
         </h3>
         <p className="text-xs text-cato-muted mt-0.5">
           Autorización pastoral para cambio de Proyecto Receptor en la Gestión {semestre}.

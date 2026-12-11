@@ -133,51 +133,55 @@ export const AssignedTable: React.FC<AssignedTableProps> = ({
 
                 {/* Acciones y consulta rápida */}
                 <td className="px-3.5 py-3 text-right">
-                  <div className="flex flex-col items-end gap-2 min-w-36">
+                  <div className="flex flex-col items-stretch gap-2 w-52 ml-auto">
                     {onViewPostulacion && (
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
                         onClick={() => onViewPostulacion(vol)}
-                        className="text-xs h-7 px-2"
+                        className="w-full justify-center text-xs min-h-8 h-auto py-1.5 px-3 rounded-lg whitespace-nowrap"
                         title="Consultar postulación y entrevista"
                       >
-                        <FileText className="w-3.5 h-3.5" />
+                        <FileText className="w-3.5 h-3.5 shrink-0" />
                         <span>Ver expediente</span>
                       </Button>
                     )}
-                    {(canUnassign || (canAbandon && onAbandon)) && <details className="text-left w-full rounded-lg border border-cato-border bg-cato-canvas p-2">
-                      <summary className="cursor-pointer text-xs font-semibold text-cato-slate">Gestionar asignación</summary>
-                      <div className="flex flex-col items-stretch gap-2 pt-2">
-                    {canUnassign && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onUnassign(vol.id)}
-                        className="text-xs h-7 px-2 text-slate-700 hover:bg-slate-100"
-                        title="Desasignar del proyecto"
-                      >
-                        <UserMinus className="w-3.5 h-3.5" />
-                        <span>Desasignar</span>
-                      </Button>
+                    {(canUnassign || (canAbandon && onAbandon)) && (
+                      <details className="text-left w-full rounded-lg border border-cato-border bg-cato-canvas/80 px-3 py-1.5">
+                        <summary className="cursor-pointer text-xs font-semibold text-cato-slate whitespace-nowrap select-none text-center">
+                          Gestionar asignación
+                        </summary>
+                        <div className="flex flex-col items-stretch gap-2 pt-2 mt-2 border-t border-cato-border/70">
+                          {canUnassign && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => onUnassign(vol.id)}
+                              className="w-full justify-center text-xs min-h-8 h-auto py-1.5 px-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+                              title="Desasignar del proyecto"
+                            >
+                              <UserMinus className="w-3.5 h-3.5 shrink-0" />
+                              <span>Desasignar</span>
+                            </Button>
+                          )}
+                          {canAbandon && onAbandon && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => onAbandon(vol)}
+                              className="w-full justify-center text-xs min-h-8 h-auto py-1.5 px-2.5 rounded-lg border border-red-200 bg-white text-red-600 hover:bg-red-50 hover:border-red-300 whitespace-nowrap"
+                              title="Dar de baja por abandono (Solo Admin)"
+                            >
+                              <UserX className="w-3.5 h-3.5 shrink-0" />
+                              <span>Dar de baja por abandono</span>
+                            </Button>
+                          )}
+                        </div>
+                      </details>
                     )}
-                    {canAbandon && onAbandon && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onAbandon(vol)}
-                        className="text-xs h-7 px-2 text-red-600 hover:bg-red-50 hover:border-red-300"
-                        title="Dar de baja por abandono (Solo Admin)"
-                      >
-                        <UserX className="w-3.5 h-3.5" />
-                        <span>Dar de baja por abandono</span>
-                      </Button>
-                    )}
-                      </div>
-                    </details>}
                   </div>
                 </td>
               </tr>
