@@ -77,9 +77,9 @@ export const ResetPasswordPage: React.FC = () => {
             </div>
             <span className="font-extrabold text-base text-cato-navy">CATOVOLUNTARIOS</span>
           </Link>
-          <h2 className="text-2xl font-black text-cato-navy pt-2">
+          <h1 className="page-title pt-2">
             Restablecer Contraseña
-          </h2>
+          </h1>
           <p className="text-xs text-cato-muted">
             Ingresa tu nueva clave de acceso para tu cuenta.
           </p>

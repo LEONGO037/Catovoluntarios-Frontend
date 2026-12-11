@@ -110,9 +110,9 @@ export const LoginPage: React.FC = () => {
             <span>Comunidad de Servicio y Formación Humana</span>
           </div>
 
-          <h1 className="text-3xl xl:text-4xl font-black text-white leading-tight">
+          <blockquote className="text-3xl xl:text-4xl font-black text-white leading-tight">
             "No nos cansemos de hacer el bien; quien siembra esperanza recoge dignidad."
-          </h1>
+          </blockquote>
 
           <p className="text-sm text-blue-100/80 leading-relaxed">
             Plataforma integral de gestión pastoral, registro de jornadas, habilitación documental y acompañamiento fraterno para más de 120 jóvenes universitarios en acción solidaria.
@@ -123,9 +123,9 @@ export const LoginPage: React.FC = () => {
             <p className="text-xs italic text-blue-100">
               «Hacer voluntariado en el Hogar San Ramón me cambió la perspectiva de mi carrera en Psicología. No solo doy mi tiempo, recibo amor incondicional cada sábado.»
             </p>
-            <div className="flex items-center justify-between text-[11px] text-cato-gold font-semibold pt-1">
+            <div className="flex items-center justify-between text-xs text-cato-gold font-semibold pt-1">
               <span>María Belén Flores — 5to Semestre</span>
-              <span className="bg-cato-gold/20 text-cato-gold px-2 py-0.5 rounded text-[10px]">
+              <span className="bg-cato-gold/20 text-cato-gold px-2 py-0.5 rounded text-xs">
                 Nivel Pro
               </span>
             </div>
@@ -164,7 +164,7 @@ export const LoginPage: React.FC = () => {
               <span className="font-extrabold text-base text-cato-navy">CATOVOLUNTARIOS</span>
             </div>
 
-            <h2 className="text-2xl font-black text-cato-navy">Iniciar Sesión</h2>
+            <h1 className="page-title">Iniciar Sesión</h1>
             <p className="text-xs text-cato-muted">
               Ingresa tus credenciales para acceder a la plataforma.
             </p>
@@ -203,7 +203,7 @@ export const LoginPage: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input
               label="Correo Electrónico"
-              type="email"
+              type="email" autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="usuario@ucb.edu.bo"
@@ -214,7 +214,7 @@ export const LoginPage: React.FC = () => {
             <div className="space-y-1">
               <Input
                 label="Contraseña"
-                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password" type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
