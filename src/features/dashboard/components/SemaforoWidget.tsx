@@ -2,21 +2,22 @@ import React from 'react';
 import type { SemaforoOperativoResponse } from '../../../services/dashboard.service';
 import { Activity, ArrowUpRight, Award, AlertTriangle, CheckCircle, Ban } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { DashboardSectionState } from './DashboardSectionState';
 
 interface SemaforoWidgetProps {
   data: SemaforoOperativoResponse | null;
   isLoading?: boolean;
+  hasError?: boolean;
 }
 
-export const SemaforoWidget: React.FC<SemaforoWidgetProps> = ({ data, isLoading }) => {
-  if (isLoading || !data) {
-    return (
-      <div className="bg-white rounded-2xl border border-cato-border p-6 shadow-card animate-pulse space-y-4">
-        <div className="h-5 bg-gray-200 rounded w-1/3" />
-        <div className="h-24 bg-gray-100 rounded w-full" />
-      </div>
-    );
-  }
+export const SemaforoWidget: React.FC<SemaforoWidgetProps> = ({ data, isLoading, hasError }) => {
+  if (isLoading && !data) return <DashboardSectionState title="Cargando semáforo operativo" message="Estamos consultando las evaluaciones del mes." isLoading />;
+  if (!data) return (
+    <DashboardSectionState
+      title={hasError ? 'No se pudo cargar el semáforo operativo' : 'Semáforo operativo no disponible'}
+      message={hasError ? 'Selecciona Actualizar para volver a intentarlo.' : 'Todavía no hay información para mostrar este mes.'}
+    />
+  );
 
   const { mes, totalEvaluados, distribucion } = data;
 

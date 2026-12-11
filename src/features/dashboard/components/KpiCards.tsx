@@ -5,10 +5,12 @@ import type { DashboardMetricsResponse } from '../../../services/dashboard.servi
 interface KpiCardsProps {
   metrics: DashboardMetricsResponse | null;
   isLoading?: boolean;
+  hasError?: boolean;
 }
 
-export const KpiCards: React.FC<KpiCardsProps> = ({ metrics, isLoading }) => {
+export const KpiCards: React.FC<KpiCardsProps> = ({ metrics, isLoading, hasError }) => {
   const kpis = metrics?.kpis;
+  const metricsUnavailable = hasError && !metrics;
 
   const cards = [
     {
@@ -69,12 +71,12 @@ export const KpiCards: React.FC<KpiCardsProps> = ({ metrics, isLoading }) => {
 
           <div className="mt-4">
             <h3 className="text-3xl font-black text-cato-navy tracking-tight">
-              {isLoading ? '...' : card.value}
+              {isLoading && !metrics ? '...' : metricsUnavailable ? '—' : card.value}
             </h3>
             <div className="flex items-center gap-1.5 mt-1.5 text-xs">
               <span className="text-cato-slate font-semibold flex items-center gap-0.5">
                 <TrendingUp className="w-3.5 h-3.5 text-cato-navy" />
-                {card.sub}
+                {metricsUnavailable ? 'Datos no disponibles' : card.sub}
               </span>
             </div>
             <p className="text-xs text-cato-muted mt-1">{card.desc}</p>

@@ -8,6 +8,7 @@ import {
   PinOff,
   X,
   ChevronDown,
+  ChevronsUp,
 } from 'lucide-react';
 import { SquaresFourIcon } from '@phosphor-icons/react/dist/csr/SquaresFour';
 import { CalendarDotsIcon } from '@phosphor-icons/react/dist/csr/CalendarDots';
@@ -379,8 +380,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* 2. Lista de Navegación Dinámica por Rol */}
-      <nav aria-label="Secciones" className="sidebar-navigation relative z-10 min-h-0 flex-1 overflow-y-auto px-2.5 py-3">
-        <div className="space-y-1.5">
+      <nav aria-label="Secciones" className="sidebar-navigation relative z-10 min-h-0 flex-1 overflow-y-auto px-2.5 py-2">
+        {!isEffectivelyCollapsed && expandedGroups.length > 0 && (
+          <div className="mb-1 flex justify-end">
+            <button
+              type="button"
+              onClick={() => setExpandedGroups([])}
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2 text-[10px] font-semibold text-blue-200/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cato-gold"
+              title="Contraer todas las secciones"
+            >
+              <ChevronsUp aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>Contraer todas</span>
+            </button>
+          </div>
+        )}
+        <div className="space-y-1">
         {navGroups
           .filter((g) => g.roles.includes(userRole))
           .map((group, groupIndex) => {
@@ -404,15 +418,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       : [...current, group.group],
                   )}
                   className={cn(
-                    'group flex min-h-10 w-full items-center gap-2 rounded-xl text-left text-[10px] font-bold uppercase tracking-[0.12em] transition-[background-color,color,transform] duration-150 hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cato-gold',
-                    isEffectivelyCollapsed ? 'mx-auto h-11 w-11 justify-center px-0 hover:scale-105' : 'justify-between px-2.5',
+                    'group flex min-h-9 w-full items-center gap-2 rounded-xl text-left text-[9px] font-bold uppercase tracking-[0.06em] transition-[background-color,color,transform] duration-150 hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cato-gold',
+                    isEffectivelyCollapsed ? 'mx-auto h-10 w-10 justify-center px-0 hover:scale-105' : 'justify-between px-2',
                     isGroupExpanded ? 'bg-white/[0.08] text-white' : 'text-blue-200/75 hover:text-white',
                   )}
                 >
-                  <span className={cn('flex min-w-0 items-center', isEffectivelyCollapsed ? 'justify-center' : 'gap-2')}>
+                  <span className={cn('flex min-w-0 items-center', isEffectivelyCollapsed ? 'justify-center' : 'flex-1 gap-1.5')}>
                     <span
                       className={cn(
-                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-[background-color,color,transform] duration-150',
+                        'flex h-7 w-7 shrink-0 items-center justify-center rounded-xl transition-[background-color,color,transform] duration-150',
                         isGroupExpanded
                           ? 'bg-white/10 text-blue-50'
                           : 'text-blue-200/80 group-hover:scale-110 group-hover:bg-white/10 group-hover:text-white',
@@ -420,10 +434,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     >
                       <group.icon aria-hidden="true" className="h-[18px] w-[18px]" weight="duotone" />
                     </span>
-                    {!isEffectivelyCollapsed && <span className="truncate">{group.group}</span>}
+                    {!isEffectivelyCollapsed && <span className="min-w-0 flex-1 truncate" title={group.group}>{group.group}</span>}
                   </span>
                   {!isEffectivelyCollapsed && (
-                    <ChevronDown aria-hidden="true" className={cn('h-3.5 w-3.5 shrink-0 transition-transform duration-200', isGroupExpanded && 'rotate-180 text-blue-100')} />
+                      <ChevronDown aria-hidden="true" className={cn('h-3.5 w-3.5 shrink-0 transition-transform duration-200', isGroupExpanded && 'rotate-180 text-blue-100')} />
                   )}
                 </button>
                 <div
@@ -434,7 +448,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   )}
                   aria-hidden={!isGroupExpanded}
                 >
-                  <div className="min-h-0 overflow-hidden space-y-1 px-0.5">
+                  <div className="min-h-0 overflow-hidden space-y-0.5 px-0.5">
                     {visibleItems.map((item) => (
                       <NavLink
                         key={item.to}
@@ -444,7 +458,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         tabIndex={isGroupExpanded ? undefined : -1}
                         className={({ isActive }) =>
                           cn(
-                            'group relative flex min-h-10 items-center gap-3 rounded-2xl border border-transparent px-3 text-[13px] font-medium transition-[background-color,color,transform,box-shadow,border-color] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cato-gold',
+                            'group relative flex min-h-9 items-center gap-2.5 rounded-2xl border border-transparent px-3 text-xs font-medium transition-[background-color,color,transform,box-shadow,border-color] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cato-gold',
                             isActive
                               ? 'border-cato-gold/50 bg-cato-gold text-cato-navy font-bold shadow-[0_6px_18px_-9px_rgba(255,204,0,0.85)]'
                               : 'text-blue-100/90 hover:translate-x-1 hover:border-white/10 hover:bg-white/10 hover:text-white',
