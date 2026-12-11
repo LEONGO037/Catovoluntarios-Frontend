@@ -49,18 +49,12 @@ interface SidebarProps {
   mobile?: boolean;
   isCollapsed: boolean;
   onToggleCollapse: () => void;
-  selectedSemestre: string;
-  semestres: string[];
-  onSelectSemestre: (semestre: string) => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
   mobile = false,
   isCollapsed,
   onToggleCollapse,
-  selectedSemestre,
-  semestres,
-  onSelectSemestre,
 }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -334,21 +328,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Selector de Semestre Activo */}
-        {!isCollapsed && (
-          <label className="mt-4 block border-t border-white/10 pt-3 text-[11px] font-semibold tracking-wide text-blue-100">
-            Gestión activa
-            <select
-              aria-label="Gestión en el menú lateral"
-              value={selectedSemestre}
-              onChange={(e) => onSelectSemestre(e.target.value)}
-              className="mt-2 h-10 w-full rounded-lg border border-white/20 bg-cato-navy-dark px-3 text-sm font-semibold text-white transition-colors hover:border-cato-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-cato-gold cursor-pointer"
-            >
-              {semestres.map((semestre) => (
-                <option key={semestre} value={semestre}>Gestión {semestre}</option>
-              ))}
-            </select>
-          </label>
-        )}
       </div>
 
       {/* 2. Lista de Navegación Dinámica por Rol */}

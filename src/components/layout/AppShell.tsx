@@ -138,15 +138,13 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     <div className="min-h-screen bg-cato-canvas flex text-cato-text">
       {/* Sidebar persistente */}
       <div className="hidden lg:block">
-        <Sidebar isCollapsed={isCollapsed} onToggleCollapse={() => setIsCollapsed(!isCollapsed)}
-          selectedSemestre={selectedSemestre} semestres={opcionesSemestre} onSelectSemestre={elegirSemestre} />
+        <Sidebar isCollapsed={isCollapsed} onToggleCollapse={() => setIsCollapsed(!isCollapsed)} />
       </div>
       <dialog ref={menu} aria-label="Menú principal" className="m-0 h-dvh max-h-none border-0 p-0 backdrop:bg-cato-navy/60"
         onClick={(event) => {
           if (event.target === menu.current || (event.target instanceof Element && event.target.closest('a'))) menu.current?.close();
         }}>
-        <Sidebar isCollapsed={false} onToggleCollapse={() => menu.current?.close()} mobile
-          selectedSemestre={selectedSemestre} semestres={opcionesSemestre} onSelectSemestre={elegirSemestre} />
+        <Sidebar isCollapsed={false} onToggleCollapse={() => menu.current?.close()} mobile />
       </dialog>
 
       {/* Main Content Area */}

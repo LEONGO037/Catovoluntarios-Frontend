@@ -35,17 +35,17 @@ export const Topbar: React.FC<TopbarProps> = ({
         {/* Acciones Derecha */}
         <div className="flex items-center gap-4">
           {/* Selector de Semestre Rápido */}
-          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-white/80 border border-black/10 rounded-lg text-xs">
-            <CalendarDays className="w-3.5 h-3.5 text-cato-navy shrink-0" />
-            <span className="text-[11px] font-medium text-cato-slate">Período:</span>
+          <div className="flex h-10 min-w-0 items-center gap-1.5 rounded-lg border border-cato-border bg-white px-2 sm:px-3">
+            <CalendarDays className="h-4 w-4 shrink-0 text-cato-navy" aria-hidden="true" />
+            <span className="hidden text-xs font-medium text-cato-slate sm:inline">Gestión</span>
             <select
               aria-label="Gestión en la barra superior"
               value={selectedSemestre}
               onChange={(e) => onSelectSemestre(e.target.value)}
-              className="bg-transparent font-bold text-cato-navy text-xs focus:outline-none cursor-pointer"
+              className="min-w-0 max-w-[100px] cursor-pointer bg-transparent text-xs font-bold text-cato-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-cato-navy sm:max-w-none sm:text-sm"
             >
               {semestres.map((semestre) => (
-                <option key={semestre} value={semestre}>Gestión {semestre}</option>
+                <option key={semestre} value={semestre}>{semestre}</option>
               ))}
             </select>
           </div>
