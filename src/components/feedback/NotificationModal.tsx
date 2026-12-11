@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React from 'react';
+import { WorkspaceDialog } from '../ui/WorkspaceDialog';
 import { AlertTriangle, CheckCircle2, XCircle, Info, X } from 'lucide-react';
 
 export type NotificationType = 'error' | 'warning' | 'success' | 'info';
@@ -22,16 +23,6 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   onCerrar,
   onConfirmar,
 }) => {
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && abierto) {
-        onCerrar();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [abierto, onCerrar]);
-
   if (!abierto) return null;
 
   const config = {
@@ -62,10 +53,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   }[tipo];
 
   return (
-    <div
-      onClick={onCerrar}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 transition-all duration-200"
-    >
+    <WorkspaceDialog label={titulo} onClose={onCerrar} dismissOnBackdrop className="items-center justify-center p-4">
       <div
         onClick={(e) => e.stopPropagation()}
         className={`bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border ${config.borde} relative animate-in fade-in zoom-in-95 duration-150`}
@@ -107,6 +95,6 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </WorkspaceDialog>
   );
 };

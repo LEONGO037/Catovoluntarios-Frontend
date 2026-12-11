@@ -1,3 +1,4 @@
+import { WorkspaceDialog } from '../../../components/ui/WorkspaceDialog';
 import React, { useState } from 'react';
 import {
   CheckCircle2,
@@ -27,7 +28,7 @@ export const ModalExitoPostulacion: React.FC<ModalExitoProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+    <WorkspaceDialog label="Postulación enviada" onClose={onCerrar} className="items-center justify-center p-4">
       <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl text-center border border-slate-100 animate-in zoom-in-95 duration-200">
         {/* Ícono Superior de Confirmación */}
         <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4 shadow-sm">
@@ -103,6 +104,6 @@ export const ModalExitoPostulacion: React.FC<ModalExitoProps> = ({
           Volver a la Página Principal
         </button>
       </div>
-    </div>
+    </WorkspaceDialog>
   );
 };

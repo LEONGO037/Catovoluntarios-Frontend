@@ -1,3 +1,4 @@
+import { WorkspaceDialog } from '../../../components/ui/WorkspaceDialog';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { postulacionesApi } from '../../../services/postulaciones.service';
 import { proyectosService } from '../../proyectos/services/proyectos.service';
@@ -711,7 +712,7 @@ export const SeleccionCatolideres: React.FC = () => {
 
       {/* Modal de Confirmación de Revocación Individual */}
       {liderARevocar && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+        <WorkspaceDialog label="Revocar liderazgo" onClose={() => { if (!revocando) setLiderARevocar(null); }} className="items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150">
             <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
               <UserMinus className="w-6 h-6" />
@@ -741,12 +742,12 @@ export const SeleccionCatolideres: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
+        </WorkspaceDialog>
       )}
 
       {/* Modal de Confirmación de Reseteo Semestral */}
       {modalResetAbierto && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+        <WorkspaceDialog label="Reiniciar liderazgos" onClose={() => { if (!reseteando) setModalResetAbierto(false); }} className="items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-200 animate-in zoom-in-95 duration-150">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
               <AlertTriangle className="w-7 h-7" />
@@ -789,7 +790,7 @@ export const SeleccionCatolideres: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
+        </WorkspaceDialog>
       )}
 
       {/* Modal de Notificación */}

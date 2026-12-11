@@ -1,3 +1,4 @@
+import { WorkspaceDialog } from '../../../components/ui/WorkspaceDialog';
 import { StatusIcon } from '../../../components/ui/StatusIcon';
 /* oxlint-disable react/set-state-in-effect */
 import React, { useState, useEffect, useCallback } from 'react';
@@ -661,7 +662,7 @@ export const PodioExcelenciaPage: React.FC = () => {
 
       {/* Modal Otorgar Premio (Solo Admin / Catolider) */}
       {showPremioModal && selectedVol && canAward && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <WorkspaceDialog label="Otorgar reconocimiento oficial" onClose={() => setShowPremioModal(false)} className="items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-cato-border">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-black text-cato-navy flex items-center gap-2">
@@ -748,7 +749,7 @@ export const PodioExcelenciaPage: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+        </WorkspaceDialog>
       )}
     </div>
   );

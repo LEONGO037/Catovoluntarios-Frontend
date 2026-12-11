@@ -1,3 +1,4 @@
+import { WorkspaceDialog } from '../../../../components/ui/WorkspaceDialog';
 import { StatusIcon } from '../../../../components/ui/StatusIcon';
 /* oxlint-disable react/set-state-in-effect */
 import React, { useState, useEffect, useCallback } from 'react';
@@ -746,7 +747,7 @@ export const P20BaseMadre: React.FC = () => {
       {/* MODAL 1: DESGLOSE HISTÓRICO DE PREMIOS DEL VOLUNTARIO */}
       {/* ==================================================================== */}
       {voluntarioPremiosModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <WorkspaceDialog label="Historial de premios" onClose={() => setVoluntarioPremiosModal(null)} className="items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div className="flex items-center gap-2">
@@ -813,14 +814,14 @@ export const P20BaseMadre: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
+        </WorkspaceDialog>
       )}
 
       {/* ==================================================================== */}
       {/* MODAL 2: ASIGNAR NUEVO PREMIO / RECONOCIMIENTO */}
       {/* ==================================================================== */}
       {showNuevoPremioModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <WorkspaceDialog label="Asignar reconocimiento pastoral" onClose={() => setShowNuevoPremioModal(false)} className="items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div className="flex items-center gap-2">
@@ -927,7 +928,7 @@ export const P20BaseMadre: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+        </WorkspaceDialog>
       )}
     </div>
   );

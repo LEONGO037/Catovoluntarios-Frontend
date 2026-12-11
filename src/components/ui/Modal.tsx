@@ -1,3 +1,4 @@
+import { WorkspaceDialog } from './WorkspaceDialog';
 import React, { useContext, useEffect, useId, useRef } from 'react';
 import { WorkspaceContext } from '../layout/WorkspaceContext';
 import { X } from 'lucide-react';
@@ -26,21 +27,6 @@ export const Modal: React.FC<ModalProps> = ({
 }) => {
   const workspace = useContext(WorkspaceContext);
   const titleId = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const element = dialog.current;
-    if (!workspace || !isOpen || !element) return;
-    const trigger = document.activeElement;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    element.showModal();
-    return () => {
-      element.close();
-      document.body.style.overflow = previous;
-      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
-    };
-  }, [isOpen, workspace]);
-
   const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -120,12 +106,10 @@ export const Modal: React.FC<ModalProps> = ({
   );
 
   if (workspace) return (
-    <dialog ref={dialog} aria-labelledby={title ? titleId : undefined} aria-label={title ? undefined : 'Diálogo'}
-      onCancel={(event) => { event.preventDefault(); onClose(); }}
-      onClick={(event) => { if (event.target === dialog.current) onClose(); }}
-      className="m-auto w-full max-w-none border-0 bg-transparent p-4 backdrop:bg-cato-navy/60 open:flex open:justify-center">
+    <WorkspaceDialog labelledBy={title ? titleId : undefined} label={title ? undefined : 'Diálogo'}
+      onClose={onClose} dismissOnBackdrop className="items-center justify-center p-4">
       {panel}
-    </dialog>
+    </WorkspaceDialog>
   );
 
   return (

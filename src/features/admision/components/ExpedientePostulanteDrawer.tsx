@@ -1,3 +1,4 @@
+import { WorkspaceDialog } from '../../../components/ui/WorkspaceDialog';
 import React, { useState } from 'react';
 import type {
   Postulacion,
@@ -119,7 +120,7 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
   }`;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/60 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
+    <WorkspaceDialog label="Expediente del postulante" onClose={onCerrar} className="justify-end">
       <div className="w-full max-w-4xl bg-white h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
         {/* Cabecera Principal */}
         <div className="p-6 border-b border-cato-border bg-gradient-to-r from-cato-navy via-slate-900 to-cato-navy text-white flex items-start justify-between">
@@ -664,6 +665,6 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
             </div>
         </div>}
       </div>
-    </div>
+    </WorkspaceDialog>
   );
 };
