@@ -109,7 +109,7 @@ export const BandejaPostulantes: React.FC = () => {
           {userRol === 'CATOLIDER' ? (
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-900 border border-rose-200 text-xs font-bold shadow-2xs">
               <ShieldCheck className="w-3.5 h-3.5 text-rose-600" />
-              Catolíder (Preselección Habilitada)
+              Catolíder · Solo consulta
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-bold shadow-2xs">
@@ -163,6 +163,7 @@ export const BandejaPostulantes: React.FC = () => {
           setPostulacionSeleccionada(null);
         }}
         userRol={userRol}
+        soloLectura={userRol === 'CATOLIDER'}
         onActualizarEstado={handleActualizarEstado}
       />
     </div>
