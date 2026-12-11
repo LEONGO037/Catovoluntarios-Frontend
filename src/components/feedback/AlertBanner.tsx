@@ -48,17 +48,17 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
     <div
       role="alert"
       className={cn(
-        'flex items-start gap-3 p-4 rounded-xl border text-sm transition-all duration-150',
+        'flex flex-wrap items-start gap-3 p-4 rounded-xl border text-sm transition-all duration-150',
         styles.container,
         className,
       )}
     >
       {styles.icon}
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         {title && <h4 className="font-semibold text-sm mb-1">{title}</h4>}
         <div className="text-sm leading-relaxed">{content}</div>
       </div>
-      {action && <div className="shrink-0 ml-2">{action}</div>}
+      {action && <div className="order-last w-full sm:order-none sm:ml-2 sm:w-auto">{action}</div>}
       {onClose && (
         <button
           onClick={onClose}
