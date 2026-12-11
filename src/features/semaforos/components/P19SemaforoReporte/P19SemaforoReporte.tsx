@@ -184,7 +184,7 @@ export const P19SemaforoReporte: React.FC = () => {
               Supervisión de Desempeño
             </span>
           </div>
-          <h1 className="text-2xl font-extrabold text-cato-navy mt-1 tracking-tight flex items-center gap-2">
+          <h1 className="page-title mt-1 flex items-center gap-2">
             <Activity className="w-6 h-6 text-cato-steel" />
             Reporte Mensual y Semáforo de Desempeño Operativo
           </h1>
@@ -277,7 +277,7 @@ export const P19SemaforoReporte: React.FC = () => {
               ></span>
               {enviado ? 'Guardado' : 'En edición'}
             </span>
-            <span className="text-[10px] text-slate-500 font-mono">
+            <span className="text-xs text-slate-500 font-mono">
               Límite: 30/{mesSeleccionado.slice(0, 3)}
             </span>
           </div>
@@ -288,7 +288,7 @@ export const P19SemaforoReporte: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div className="cato-card p-3.5 flex items-center justify-between border-t-4 border-t-cato-navy">
           <div>
-            <span className="text-[11px] font-bold text-slate-500 uppercase">Voluntarios</span>
+            <span className="text-xs font-bold text-slate-500 uppercase">Voluntarios</span>
             <div className="text-2xl font-black text-slate-800 mt-0.5">{total}</div>
           </div>
           <div className="w-9 h-9 rounded-lg bg-blue-50 text-cato-navy flex items-center justify-center font-bold text-sm">
@@ -298,7 +298,7 @@ export const P19SemaforoReporte: React.FC = () => {
 
         <div className="bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-200 shadow-sm flex items-center justify-between border-t-4 border-t-emerald-500">
           <div>
-            <span className="text-[11px] font-bold text-emerald-800 uppercase flex items-center gap-1">
+            <span className="text-xs font-bold text-emerald-800 uppercase flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Verdes
             </span>
             <div className="text-2xl font-black text-emerald-700 mt-0.5">{verdes}</div>
@@ -310,7 +310,7 @@ export const P19SemaforoReporte: React.FC = () => {
 
         <div className="bg-amber-50/70 p-3.5 rounded-xl border border-amber-200 shadow-sm flex items-center justify-between border-t-4 border-t-amber-500">
           <div>
-            <span className="text-[11px] font-bold text-amber-800 uppercase flex items-center gap-1">
+            <span className="text-xs font-bold text-amber-800 uppercase flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-amber-500"></span> Amarillos
             </span>
             <div className="text-2xl font-black text-amber-700 mt-0.5">{amarillos}</div>
@@ -322,24 +322,24 @@ export const P19SemaforoReporte: React.FC = () => {
 
         <div className="bg-red-50/70 p-3.5 rounded-xl border border-red-200 shadow-sm flex items-center justify-between border-t-4 border-t-red-500">
           <div>
-            <span className="text-[11px] font-bold text-red-800 uppercase flex items-center gap-1">
+            <span className="text-xs font-bold text-red-800 uppercase flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> Rojos
             </span>
             <div className="text-2xl font-black text-red-700 mt-0.5">{rojos}</div>
           </div>
-          <span className="text-[10px] font-extrabold text-red-700 bg-red-100 px-2 py-0.5 rounded-full border border-red-300 flex items-center gap-0.5">
+          <span className="text-xs font-extrabold text-red-700 bg-red-100 px-2 py-0.5 rounded-full border border-red-300 flex items-center gap-0.5">
             <AlertTriangle className="w-3 h-3" /> Alerta
           </span>
         </div>
 
         <div className="bg-purple-50/70 p-3.5 rounded-xl border border-purple-200 shadow-sm flex items-center justify-between border-t-4 border-t-purple-500">
           <div>
-            <span className="text-[11px] font-bold text-purple-800 uppercase flex items-center gap-1">
+            <span className="text-xs font-bold text-purple-800 uppercase flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-purple-500"></span> Morados
             </span>
             <div className="text-2xl font-black text-purple-700 mt-0.5">{morados}</div>
           </div>
-          <span className="text-[10px] font-extrabold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full border border-purple-300 flex items-center gap-0.5">
+          <span className="text-xs font-extrabold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full border border-purple-300 flex items-center gap-0.5">
             <Sparkles className="w-3 h-3" /> Podio
           </span>
         </div>
@@ -355,7 +355,7 @@ export const P19SemaforoReporte: React.FC = () => {
             </h2>
             <span className="text-xs text-cato-muted">({voluntarios.length} evaluados)</span>
           </div>
-          <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-500">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-500">
             <span className="flex items-center gap-1">
               <span className="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Morado (10 pts)
             </span>
@@ -376,7 +376,7 @@ export const P19SemaforoReporte: React.FC = () => {
             Cargando nómina y semáforos del mes...
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-[#F8FAFC] border-b border-slate-200 text-cato-navy font-bold">
@@ -409,7 +409,7 @@ export const P19SemaforoReporte: React.FC = () => {
                         <div className="font-bold text-slate-800 text-sm">
                           {vol.nombreCompleto}
                         </div>
-                        <div className="text-[11px] text-cato-muted font-mono flex items-center gap-2 mt-0.5">
+                        <div className="text-xs text-cato-muted font-mono flex items-center gap-2 mt-0.5">
                           <span>{vol.ci}</span>
                           <span>•</span>
                           <span className="text-slate-600 font-sans">{vol.carrera}</span>
@@ -419,7 +419,7 @@ export const P19SemaforoReporte: React.FC = () => {
                             href={`https://wa.me/591${vol.telefono.replace(/\D/g, '')}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-[10px] text-emerald-600 font-semibold hover:underline mt-1"
+                            className="inline-flex items-center gap-1 text-xs text-emerald-600 font-semibold hover:underline mt-1"
                           >
                             <Phone className="w-3 h-3" /> {vol.telefono}
                           </a>
@@ -439,8 +439,9 @@ export const P19SemaforoReporte: React.FC = () => {
                           {/* Morado */}
                           <button
                             type="button"
+                            aria-pressed={vol.colorSemaforo === 'Morado'}
                             onClick={() => handleColorChange(vol.idAsignacion, 'Morado')}
-                            className={`px-2 py-1 rounded text-[11px] font-bold flex items-center gap-1 transition-all ${
+                            className={`px-2 py-1 rounded text-xs font-bold flex items-center gap-1 transition-all ${
                               vol.colorSemaforo === 'Morado'
                                 ? 'bg-purple-600 text-white shadow-sm ring-1 ring-purple-600'
                                 : 'text-purple-700 hover:bg-purple-100'
@@ -453,8 +454,9 @@ export const P19SemaforoReporte: React.FC = () => {
                           {/* Verde */}
                           <button
                             type="button"
+                            aria-pressed={vol.colorSemaforo === 'Verde'}
                             onClick={() => handleColorChange(vol.idAsignacion, 'Verde')}
-                            className={`px-2 py-1 rounded text-[11px] font-bold flex items-center gap-1 transition-all ${
+                            className={`px-2 py-1 rounded text-xs font-bold flex items-center gap-1 transition-all ${
                               vol.colorSemaforo === 'Verde'
                                 ? 'bg-emerald-600 text-white shadow-sm ring-1 ring-emerald-600'
                                 : 'text-emerald-700 hover:bg-emerald-100'
@@ -467,8 +469,9 @@ export const P19SemaforoReporte: React.FC = () => {
                           {/* Amarillo */}
                           <button
                             type="button"
+                            aria-pressed={vol.colorSemaforo === 'Amarillo'}
                             onClick={() => handleColorChange(vol.idAsignacion, 'Amarillo')}
-                            className={`px-2 py-1 rounded text-[11px] font-bold flex items-center gap-1 transition-all ${
+                            className={`px-2 py-1 rounded text-xs font-bold flex items-center gap-1 transition-all ${
                               vol.colorSemaforo === 'Amarillo'
                                 ? 'bg-amber-500 text-white shadow-sm ring-1 ring-amber-500'
                                 : 'text-amber-700 hover:bg-amber-100'
@@ -481,8 +484,9 @@ export const P19SemaforoReporte: React.FC = () => {
                           {/* Rojo */}
                           <button
                             type="button"
+                            aria-pressed={vol.colorSemaforo === 'Rojo'}
                             onClick={() => handleColorChange(vol.idAsignacion, 'Rojo')}
-                            className={`px-2 py-1 rounded text-[11px] font-bold flex items-center gap-1 transition-all ${
+                            className={`px-2 py-1 rounded text-xs font-bold flex items-center gap-1 transition-all ${
                               vol.colorSemaforo === 'Rojo'
                                 ? 'bg-red-600 text-white shadow-sm ring-1 ring-red-600'
                                 : 'text-red-700 hover:bg-red-100'
@@ -510,7 +514,7 @@ export const P19SemaforoReporte: React.FC = () => {
                           }`}
                         />
                         {!vol.observacionesDesempeno.trim() && (
-                          <span className="text-[10px] text-red-600 font-semibold block mt-0.5">
+                          <span className="text-xs text-red-600 font-semibold block mt-0.5">
                             * Justificación requerida
                           </span>
                         )}
