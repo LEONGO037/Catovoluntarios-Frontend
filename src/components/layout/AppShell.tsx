@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { apiClient } from '../../services/api.client';
 import { notificacionesService, type Notificacion } from '../../services/notificaciones.service';
 import { useAuth } from '../../features/auth/hooks/useAuth';
+import type { NivelVoluntario } from '../../types/volunteer.types';
 import {
   ActiveSemesterContext,
   UbicacionFinalizadaContext,
@@ -27,10 +28,17 @@ export interface AppShellProps {
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const { user } = useAuth();
   const menu = useRef<HTMLDialogElement>(null);
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const mainScrollArea = useRef<HTMLElement>(null);
+  const [isCollapsed, setIsCollapsed] = useState(
+    () => localStorage.getItem('catovoluntarios_sidebar_collapsed') === 'true',
+  );
   const [selectedSemestre, setSelectedSemestre] = useState(
     () => sessionStorage.getItem('catovoluntarios_semestre') || '2/2026',
   );
+  const [rangoInsignia, setRangoInsignia] = useState<{
+    userId: number;
+    nivel: NivelVoluntario | null;
+  } | null>(null);
   const [semestres, setSemestres] = useState<string[]>([]);
   const [ubicacionPorSemestre, setUbicacionPorSemestre] = useState<Record<string, boolean>>({});
   const [showNotificationsModal, setShowNotificationsModal] = useState(false);
@@ -41,6 +49,23 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const navigate = useNavigate();
   const puedeVerNotificaciones = user?.rol === 'ADMIN_PASTORAL' || user?.rol === 'CATOLIDER'
     || user?.rol === 'VOLUNTARIO' || user?.rol === 'ENCARGADO_RECEPTOR';
+
+  useEffect(() => {
+    if (!user || (user.rol !== 'VOLUNTARIO' && user.rol !== 'CATOLIDER')) return;
+    const controller = new AbortController();
+    const userId = user.id;
+
+    apiClient.get<{ nivel?: { actual?: NivelVoluntario } }>(
+      `/portal-voluntario/resumen?semestre=${encodeURIComponent(selectedSemestre)}`,
+      { signal: controller.signal },
+    )
+      .then((resumen) => setRangoInsignia({ userId, nivel: resumen.nivel?.actual ?? null }))
+      .catch(() => {
+        if (!controller.signal.aborted) setRangoInsignia({ userId, nivel: null });
+      });
+
+    return () => controller.abort();
+  }, [user?.id, user?.rol, selectedSemestre]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -103,6 +128,14 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     return () => desktop.removeEventListener('change', closeMenu);
   }, []);
 
+  useEffect(() => {
+    const updateScrollState = () => {
+      setMainScrolled(window.scrollY > 8 || (mainScrollArea.current?.scrollTop ?? 0) > 8);
+    };
+    window.addEventListener('scroll', updateScrollState, { passive: true });
+    return () => window.removeEventListener('scroll', updateScrollState);
+  }, []);
+
   const elegirSemestre = (semestre: string) => {
     if (semestre === selectedSemestre) return;
     sessionStorage.setItem('catovoluntarios_semestre', semestre);
@@ -134,12 +167,19 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   };
 
   const opcionesSemestre = semestres.length ? semestres : [selectedSemestre];
+  const toggleSidebarPin = () => {
+    setIsCollapsed((collapsed) => {
+      const next = !collapsed;
+      localStorage.setItem('catovoluntarios_sidebar_collapsed', String(next));
+      return next;
+    });
+  };
 
   return (
     <div className="min-h-screen bg-cato-canvas flex text-cato-text">
       {/* Sidebar persistente */}
-      <div className="hidden lg:block">
-        <Sidebar isCollapsed={isCollapsed} onToggleCollapse={() => setIsCollapsed(!isCollapsed)} />
+      <div className="hidden shrink-0 py-3 pl-3 lg:block">
+        <Sidebar isCollapsed={isCollapsed} onToggleCollapse={toggleSidebarPin} />
       </div>
       <dialog ref={menu} aria-label="Menú principal" className="m-0 h-dvh max-h-none border-0 p-0 backdrop:bg-cato-navy/60"
         onClick={(event) => {
@@ -156,14 +196,16 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           semestres={opcionesSemestre}
           onSelectSemestre={elegirSemestre}
           isScrolled={mainScrolled}
+          volunteerRank={rangoInsignia && rangoInsignia.userId === user?.id ? rangoInsignia.nivel : null}
           notificationsReady={!cargandoNotificaciones}
           urgentCount={notificaciones.filter(({ leida }) => !leida).length}
           onOpenNotifications={puedeVerNotificaciones ? abrirNotificaciones : undefined}
         />
 
         <main
+          ref={mainScrollArea}
           className="flex-1 px-4 py-5 sm:p-6 xl:p-8 overflow-y-auto"
-          onScroll={(event) => setMainScrolled(event.currentTarget.scrollTop > 8)}
+          onScroll={(event) => setMainScrolled(event.currentTarget.scrollTop > 8 || window.scrollY > 8)}
         >
           <ActiveSemesterContext.Provider value={selectedSemestre}>
             <UbicacionFinalizadaMapContext.Provider value={ubicacionPorSemestre}>

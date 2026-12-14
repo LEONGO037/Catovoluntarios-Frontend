@@ -1,5 +1,6 @@
 import { WorkspaceDialog } from '../../../../components/ui/WorkspaceDialog';
 import { StatusIcon } from '../../../../components/ui/StatusIcon';
+import { PearlAwardBadge } from '../../../../components/feedback/PearlAwardBadge';
 /* oxlint-disable react/set-state-in-effect */
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -24,6 +25,9 @@ import type {
   VoluntarioRanking,
   NivelVoluntario,
 } from '../../types/semaforo.types';
+
+const GESTIONES_RECONOCIMIENTO = Array.from({ length: 7 }, (_, index) => 2026 + index)
+  .flatMap((year) => [1, 2].map((periodo) => `${periodo}/${year}`));
 
 export const P20BaseMadre: React.FC = () => {
   const semestreActivo = useActiveSemester();
@@ -56,6 +60,7 @@ export const P20BaseMadre: React.FC = () => {
     nombrePremio: 'Catovoluntario Destacado',
     categoria: 'Liderazgo en Campo',
     descripcion: '',
+    puesto: undefined,
   });
 
   const [notificacion, setNotificacion] = useState<string | null>(null);
@@ -447,6 +452,8 @@ export const P20BaseMadre: React.FC = () => {
                               setPremioForm((p) => ({
                                 ...p,
                                 idUsuario: vol.id,
+                                semestre: semestreActivo,
+                                puesto: undefined,
                               }));
                               setErrorPremio('');
                               setShowNuevoPremioModal(true);
@@ -493,7 +500,7 @@ export const P20BaseMadre: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => { setErrorPremio(''); setShowNuevoPremioModal(true); }}
+              onClick={() => { setPremioForm((p) => ({ ...p, semestre: semestreActivo, puesto: undefined })); setErrorPremio(''); setShowNuevoPremioModal(true); }}
               className="btn-cta text-xs whitespace-nowrap flex items-center gap-1.5 shadow-sm shrink-0"
             >
               <PlusCircle className="w-4 h-4" />
@@ -776,24 +783,9 @@ export const P20BaseMadre: React.FC = () => {
               {voluntarioPremiosModal.premios.map((premio) => (
                 <div
                   key={premio.id}
-                  className="p-3.5 rounded-xl bg-purple-50/60 border border-purple-200 space-y-1.5"
+                  className="space-y-2"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-purple-900 text-xs">
-                      {premio.nombrePremio}
-                    </span>
-                    <span className="text-xs font-mono font-bold bg-purple-200 text-purple-900 px-2 py-0.5 rounded">
-                      Semestre {premio.semestre}
-                    </span>
-                  </div>
-                  {premio.categoria && (
-                    <span className="inline-block text-xs font-semibold text-purple-700 bg-white px-2 py-0.5 rounded border border-purple-200">
-                      Categoría: {premio.categoria}
-                    </span>
-                  )}
-                  <p className="text-xs text-slate-700 leading-relaxed">
-                    {premio.descripcion}
-                  </p>
+                  <PearlAwardBadge award={premio} showDescription />
                   {premio.nombreProyecto && (
                     <div className="text-xs text-slate-500 flex items-center gap-1 pt-1 border-t border-purple-100">
                       <Building2 className="w-3 h-3 text-slate-400" />
@@ -848,6 +840,33 @@ export const P20BaseMadre: React.FC = () => {
 
             <form onSubmit={handleGuardarPremio} className="space-y-3 text-sm">
               {errorPremio && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-rose-800">{errorPremio}</p>}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block font-bold text-cato-navy mb-1">Gestión del reconocimiento</label>
+                  <select
+                    value={premioForm.semestre}
+                    onChange={(e) => setPremioForm((p) => ({ ...p, semestre: e.target.value }))}
+                    className="w-full border border-cato-border rounded-lg p-2 bg-white"
+                  >
+                    {GESTIONES_RECONOCIMIENTO.map((term) => <option key={term} value={term}>{term}</option>)}
+                    {!GESTIONES_RECONOCIMIENTO.includes(premioForm.semestre) && <option value={premioForm.semestre}>{premioForm.semestre}</option>}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold text-cato-navy mb-1">Puesto</label>
+                  <select
+                    value={premioForm.puesto ?? ''}
+                    onChange={(e) => setPremioForm((p) => ({ ...p, puesto: e.target.value ? Number(e.target.value) : undefined }))}
+                    className="w-full border border-cato-border rounded-lg p-2 bg-white"
+                  >
+                    <option value="">Distinción especial</option>
+                    <option value="1">1.er puesto · Oro perlado</option>
+                    <option value="2">2.º puesto · Plata iridiscente</option>
+                    <option value="3">3.er puesto · Bronce rosado</option>
+                  </select>
+                </div>
+              </div>
+              <PearlAwardBadge award={{ nombrePremio: premioForm.nombrePremio || 'Nuevo reconocimiento', categoria: premioForm.categoria, semestre: premioForm.semestre, puesto: premioForm.puesto }} />
               <div>
                 <label className="block font-bold text-cato-navy mb-1">
                   Voluntario a Distinguir

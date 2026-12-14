@@ -21,54 +21,42 @@ export const DashboardPastoral: React.FC = () => {
   const [semaforos, setSemaforos] = useState<SemaforoOperativoResponse | null>(null);
   const [notifications, setNotifications] = useState<NotificacionUrgente[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadErrors, setLoadErrors] = useState({ metrics: false, cupos: false, semaforos: false, notifications: false });
 
   const loadDashboardData = useCallback(async () => {
     setIsLoading(true);
-    try {
-      const [m, c, s, n] = await Promise.all([
-        dashboardService.getMetrics('2/2026'),
-        dashboardService.getCuposProyectos('2/2026'),
-        dashboardService.getSemaforoOperativo('Noviembre 2026'),
-        dashboardService.getNotificaciones(),
-      ]);
-      setMetrics(m);
-      setCupos(c);
-      setSemaforos(s);
-      setNotifications(n);
-    } catch (err) {
-      console.error('Error al cargar datos del dashboard:', err);
-    } finally {
-      setIsLoading(false);
-    }
+    setLoadErrors({ metrics: false, cupos: false, semaforos: false, notifications: false });
+
+    const [metricsResult, cuposResult, semaforosResult, notificationsResult] = await Promise.allSettled([
+      dashboardService.getMetrics('2/2026'),
+      dashboardService.getCuposProyectos('2/2026'),
+      dashboardService.getSemaforoOperativo('Noviembre 2026'),
+      dashboardService.getNotificaciones(),
+    ]);
+
+    const nextErrors = {
+      metrics: metricsResult.status === 'rejected',
+      cupos: cuposResult.status === 'rejected',
+      semaforos: semaforosResult.status === 'rejected',
+      notifications: notificationsResult.status === 'rejected',
+    };
+
+    if (metricsResult.status === 'fulfilled') setMetrics(metricsResult.value);
+    else console.error('Error al cargar las métricas del dashboard:', metricsResult.reason);
+    if (cuposResult.status === 'fulfilled') setCupos(cuposResult.value);
+    else console.error('Error al cargar la ocupación de cupos:', cuposResult.reason);
+    if (semaforosResult.status === 'fulfilled') setSemaforos(semaforosResult.value);
+    else console.error('Error al cargar el semáforo operativo:', semaforosResult.reason);
+    if (notificationsResult.status === 'fulfilled') setNotifications(notificationsResult.value);
+    else console.error('Error al cargar las alertas del dashboard:', notificationsResult.reason);
+
+    setLoadErrors(nextErrors);
+    setIsLoading(false);
   }, []);
 
   useEffect(() => {
-    let isMounted = true;
-    const fetchAll = async () => {
-      try {
-        const [m, c, s, n] = await Promise.all([
-          dashboardService.getMetrics('2/2026'),
-          dashboardService.getCuposProyectos('2/2026'),
-          dashboardService.getSemaforoOperativo('Noviembre 2026'),
-          dashboardService.getNotificaciones(),
-        ]);
-        if (isMounted) {
-          setMetrics(m);
-          setCupos(c);
-          setSemaforos(s);
-          setNotifications(n);
-          setIsLoading(false);
-        }
-      } catch (err) {
-        console.error('Error al cargar datos del dashboard:', err);
-        if (isMounted) setIsLoading(false);
-      }
-    };
-    fetchAll();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+    void loadDashboardData();
+  }, [loadDashboardData]);
 
   const handleExportReport = () => {
     const totalPost = metrics?.kpis?.totalPostulantes?.value ?? 0;
@@ -138,16 +126,16 @@ export const DashboardPastoral: React.FC = () => {
       </div>
 
       {/* 2. Tarjetas KPI Principales */}
-      <KpiCards metrics={metrics} isLoading={isLoading} />
+      <KpiCards metrics={metrics} isLoading={isLoading} hasError={loadErrors.metrics} />
 
       {/* 3. Barra Visual de Ocupación de Cupos */}
-      <QuotaStorageBar data={cupos} isLoading={isLoading} />
+      <QuotaStorageBar data={cupos} isLoading={isLoading} hasError={loadErrors.cupos} />
 
       {/* 4. Semáforo Operativo del Mes */}
-      <SemaforoWidget data={semaforos} isLoading={isLoading} />
+      <SemaforoWidget data={semaforos} isLoading={isLoading} hasError={loadErrors.semaforos} />
 
       {/* 5. Alertas y Notificaciones Urgentes */}
-      <UrgentNotifications notifications={notifications} isLoading={isLoading} />
+      <UrgentNotifications notifications={notifications} isLoading={isLoading} hasError={loadErrors.notifications} />
     </div>
   );
 };

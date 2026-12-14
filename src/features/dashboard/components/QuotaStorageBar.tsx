@@ -2,24 +2,24 @@ import React, { useState } from 'react';
 import type { CuposProyectosResponse, ProyectoCupoItem } from '../../../services/dashboard.service';
 import { ArrowUpRight, Bus } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { DashboardSectionState } from './DashboardSectionState';
 
 interface QuotaStorageBarProps {
   data: CuposProyectosResponse | null;
   isLoading?: boolean;
+  hasError?: boolean;
 }
 
-export const QuotaStorageBar: React.FC<QuotaStorageBarProps> = ({ data, isLoading }) => {
+export const QuotaStorageBar: React.FC<QuotaStorageBarProps> = ({ data, isLoading, hasError }) => {
   const [hoveredProject, setHoveredProject] = useState<ProyectoCupoItem | null>(null);
 
-  if (isLoading || !data) {
-    return (
-      <div className="bg-white rounded-2xl border border-cato-border p-6 shadow-card animate-pulse space-y-4">
-        <div className="h-5 bg-gray-200 rounded w-1/3" />
-        <div className="h-8 bg-gray-200 rounded-full w-full" />
-        <div className="h-16 bg-gray-100 rounded w-full" />
-      </div>
-    );
-  }
+  if (isLoading && !data) return <DashboardSectionState title="Cargando ocupación de cupos" message="Estamos actualizando los proyectos receptores." isLoading />;
+  if (!data) return (
+    <DashboardSectionState
+      title={hasError ? 'No se pudo cargar la ocupación de cupos' : 'Ocupación de cupos no disponible'}
+      message={hasError ? 'Selecciona Actualizar para volver a intentarlo.' : 'Todavía no hay información para mostrar en esta gestión.'}
+    />
+  );
 
   const { totalCupos, totalOcupados, porcentajeGlobal, proyectos } = data;
 

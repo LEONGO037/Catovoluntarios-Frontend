@@ -18,11 +18,13 @@ import {
 import { useAuth } from '../../auth/hooks/useAuth';
 import { Button } from '../../../components/ui/Button';
 import { apiClient } from '../../../services/api.client';
+import { VolunteerInsignias } from '../../../components/feedback/VolunteerInsignias';
+import { PearlAwardBadge, type AwardBadgeData } from '../../../components/feedback/PearlAwardBadge';
+import type { NivelVoluntario } from '../../../types/volunteer.types';
 import { useActiveSemester } from '../../../components/layout/active-semester';
 import { mensajeDeError } from '../../../services/asistencia.service';
 import { ActividadesEmergentesCard } from './ActividadesEmergentesCard';
 
-type NivelRango = 'JUNIOR' | 'PRO' | 'SUPER_PRO';
 type ColorSemaforo = 'MORADO' | 'VERDE' | 'AMARILLO' | 'ROJO';
 
 interface AsistenciaReciente {
@@ -89,7 +91,7 @@ interface PortalResumenResponse {
     porcentaje: number;
   };
   nivel: {
-    actual: NivelRango;
+    actual: NivelVoluntario;
     horasHistoricas: number;
     faltanParaSiguiente: number;
   };
@@ -100,20 +102,21 @@ interface PortalResumenResponse {
     observaciones: string;
   } | null;
   asistenciasRecientes: AsistenciaReciente[];
+  reconocimientos?: AwardBadgeData[];
 }
 
 const RANGO_CONFIG: Record<
-  NivelRango,
+  NivelVoluntario,
   { label: string; desc: string; badgeClass: string }
 > = {
   JUNIOR: {
     label: 'Junior',
-    desc: 'Voluntario inicial (< 30 hrs acumuladas)',
+    desc: 'Voluntario inicial (< 40 hrs acumuladas)',
     badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
   },
   PRO: {
     label: 'Pro',
-    desc: 'Voluntario intermedio (30 a 59 hrs acumuladas)',
+    desc: 'Voluntario intermedio (40 a 59 hrs acumuladas)',
     badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
   },
   SUPER_PRO: {
@@ -333,8 +336,8 @@ export const PortalVoluntarioPage: React.FC = () => {
         <>
           {/* Tarjeta de Rango y Rendimiento Actual en el Semáforo */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-2xl border border-cato-border p-5 shadow-card flex items-start justify-between gap-4">
-              <div className="space-y-1.5">
+            <div className="bg-white rounded-2xl border border-cato-border p-5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 overflow-hidden">
+              <div className="min-w-0 flex-1 space-y-1.5">
                 <span className="text-xs font-bold uppercase text-cato-muted tracking-wider">
                   Tu Rango de Voluntario
                 </span>
@@ -356,6 +359,11 @@ export const PortalVoluntarioPage: React.FC = () => {
                     : ' · ¡Alcanzaste el rango máximo!'}
                 </p>
               </div>
+              <VolunteerInsignias
+                role={user?.rol ?? 'VOLUNTARIO'}
+                nivel={resumen?.nivel?.actual ?? null}
+                variante="portal"
+              />
             </div>
 
             <div className="bg-white rounded-2xl border border-cato-border p-5 shadow-card space-y-1.5">
@@ -393,6 +401,32 @@ export const PortalVoluntarioPage: React.FC = () => {
               )}
             </div>
           </div>
+
+          <section className="rounded-2xl border border-cato-border bg-white p-5 shadow-card space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-[.12em] text-cato-gold">Distinciones oficiales</p>
+                <h2 className="mt-1 text-lg font-black text-cato-navy">Mis reconocimientos</h2>
+                <p className="text-sm text-cato-muted">Insignias obtenidas, con su puesto y gestión de otorgamiento.</p>
+              </div>
+              <span className="rounded-full bg-slate-50 px-3 py-1 text-xs font-bold text-cato-slate">
+                {resumen?.reconocimientos?.length ?? 0} {(resumen?.reconocimientos?.length ?? 0) === 1 ? 'insignia' : 'insignias'}
+              </span>
+            </div>
+            {resumen?.reconocimientos?.length ? (
+              <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+                {resumen.reconocimientos.map((reconocimiento) => (
+                  <PearlAwardBadge key={reconocimiento.id} award={reconocimiento} size="large" showDescription />
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-cato-border bg-slate-50/70 px-4 py-6 text-center">
+                <Award className="mx-auto mb-2 h-6 w-6 text-cato-muted" />
+                <p className="text-sm font-semibold text-cato-slate">Aún no tienes reconocimientos registrados.</p>
+                <p className="mt-1 text-xs text-cato-muted">Cuando recibas uno, su insignia perlada aparecerá aquí.</p>
+              </div>
+            )}
+          </section>
 
           {/* Tarjetas de Mi Voluntariado, Progreso y Formulario */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -27,6 +27,7 @@ export interface GuardarPremioDTO {
   nombrePremio: string;
   categoria?: string;
   descripcion: string;
+  puesto?: number;
 }
 
 class SemaforosService {

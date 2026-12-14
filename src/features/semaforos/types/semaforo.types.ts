@@ -49,6 +49,9 @@ export interface PremioHistorico {
   nombrePremio: string;
   categoria?: string;
   descripcion: string;
+  puesto?: number | null;
+  insigniaCodigo?: string;
+  insigniaVersion?: number;
   createdAt?: string;
 }
 

@@ -3,21 +3,23 @@ import type { NotificacionUrgente } from '../../../services/dashboard.service';
 import { AlertCircle, Clock, ShieldAlert, FileText, ArrowLeftRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button';
+import { DashboardSectionState } from './DashboardSectionState';
 
 interface UrgentNotificationsProps {
   notifications: NotificacionUrgente[];
   isLoading?: boolean;
+  hasError?: boolean;
 }
 
 export const UrgentNotifications: React.FC<UrgentNotificationsProps> = ({
   notifications,
   isLoading,
+  hasError,
 }) => {
   const navigate = useNavigate();
 
-  if (isLoading) {
-    return <div className="h-32 bg-gray-100 rounded-2xl animate-pulse" />;
-  }
+  if (isLoading && notifications.length === 0) return <DashboardSectionState title="Cargando alertas" message="Estamos revisando las alertas pendientes." isLoading />;
+  if (hasError && notifications.length === 0) return <DashboardSectionState title="No se pudieron cargar las alertas" message="Selecciona Actualizar para volver a intentarlo." />;
 
   const getIcon = (tipo: string) => {
     switch (tipo) {

@@ -1,4 +1,5 @@
 import { WorkspaceDialog } from '../../../components/ui/WorkspaceDialog';
+import { PearlAwardBadge } from '../../../components/feedback/PearlAwardBadge';
 import { StatusIcon } from '../../../components/ui/StatusIcon';
 /* oxlint-disable react/set-state-in-effect */
 import React, { useState, useEffect, useCallback } from 'react';
@@ -72,6 +73,7 @@ export const PodioExcelenciaPage: React.FC = () => {
   const [selectedVol, setSelectedVol] = useState<VoluntarioPodioView | null>(null);
   const [nuevoPremio, setNuevoPremio] = useState(`Catovoluntario Destacado ${semestreActivo}`);
   const [categoriaPremio, setCategoriaPremio] = useState('Liderazgo Solidario');
+  const [puestoPremio, setPuestoPremio] = useState<number | ''>(1);
   const [descripcionPremio, setDescripcionPremio] = useState('');
   const [guardandoPremio, setGuardandoPremio] = useState(false);
   const [toast, setToast] = useState<{ tipo: 'success' | 'error'; mensaje: string } | null>(null);
@@ -216,6 +218,7 @@ export const PodioExcelenciaPage: React.FC = () => {
         semestre: semestreActivo,
         nombrePremio: nuevoPremio.trim(),
         categoria: categoriaPremio,
+        ...(puestoPremio ? { puesto: puestoPremio } : {}),
         descripcion:
           descripcionPremio.trim() ||
           `Distinción concedida por excelencia, compromiso y vocación pastoral durante la gestión ${semestreActivo}.`,
@@ -622,6 +625,7 @@ export const PodioExcelenciaPage: React.FC = () => {
                                   setSelectedVol(v);
                                   setNuevoPremio(`Catovoluntario Destacado ${semestreActivo}`);
                                   setCategoriaPremio('Liderazgo Solidario');
+                                  setPuestoPremio(v.posicion <= 3 ? v.posicion : '');
                                   setDescripcionPremio('');
                                   setShowPremioModal(true);
                                 }}
@@ -683,6 +687,21 @@ export const PodioExcelenciaPage: React.FC = () => {
             </p>
 
             <form onSubmit={handleOtorgarPremio} className="space-y-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-bold text-cato-navy mb-1">Puesto de la insignia</label>
+                  <select value={puestoPremio} onChange={(e) => setPuestoPremio(e.target.value ? Number(e.target.value) : '')} className="w-full border border-cato-border rounded-xl px-3 py-2 text-sm">
+                    <option value="">Distinción especial</option>
+                    <option value="1">1.er puesto · Oro perlado</option>
+                    <option value="2">2.º puesto · Plata iridiscente</option>
+                    <option value="3">3.er puesto · Bronce rosado</option>
+                  </select>
+                </div>
+                <div className="flex items-end">
+                  <p className="w-full rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-2 text-xs font-semibold text-emerald-800">Gestión del reconocimiento: {semestreActivo}</p>
+                </div>
+              </div>
+              <PearlAwardBadge award={{ nombrePremio: nuevoPremio || 'Nuevo reconocimiento', categoria: categoriaPremio, semestre: semestreActivo, puesto: puestoPremio || null }} />
               <div>
                 <label className="block text-xs font-bold text-cato-navy mb-1">
                   Título del Reconocimiento
