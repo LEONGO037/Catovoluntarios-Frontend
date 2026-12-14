@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '../../auth/hooks/useAuth';
+import { useActiveSemester } from '../../../components/layout/active-semester';
 import { KpiCards } from './KpiCards';
 import { QuotaStorageBar } from './QuotaStorageBar';
 import { SemaforoWidget } from './SemaforoWidget';
@@ -16,6 +17,7 @@ import { Button } from '../../../components/ui/Button';
 
 export const DashboardPastoral: React.FC = () => {
   const { user } = useAuth();
+  const semestreActivo = useActiveSemester();
   const [metrics, setMetrics] = useState<DashboardMetricsResponse | null>(null);
   const [cupos, setCupos] = useState<CuposProyectosResponse | null>(null);
   const [semaforos, setSemaforos] = useState<SemaforoOperativoResponse | null>(null);
@@ -27,12 +29,17 @@ export const DashboardPastoral: React.FC = () => {
     setIsLoading(true);
     setLoadErrors({ metrics: false, cupos: false, semaforos: false, notifications: false });
 
-    const [metricsResult, cuposResult, semaforosResult, notificationsResult] = await Promise.allSettled([
-      dashboardService.getMetrics('2/2026'),
-      dashboardService.getCuposProyectos('2/2026'),
-      dashboardService.getSemaforoOperativo('Noviembre 2026'),
-      dashboardService.getNotificaciones(),
-    ]);
+    const hoy = new Date();
+    const mes = hoy.getMonth() + 1;
+    const anio = hoy.getFullYear();
+
+    const [metricsResult, cuposResult, semaforosResult, notificationsResult] =
+      await Promise.allSettled([
+        dashboardService.getMetrics(semestreActivo, mes, anio),
+        dashboardService.getCuposProyectos(semestreActivo),
+        dashboardService.getSemaforoOperativo(mes, anio),
+        dashboardService.getNotificaciones(),
+      ]);
 
     const nextErrors = {
       metrics: metricsResult.status === 'rejected',
@@ -52,7 +59,7 @@ export const DashboardPastoral: React.FC = () => {
 
     setLoadErrors(nextErrors);
     setIsLoading(false);
-  }, []);
+  }, [semestreActivo]);
 
   useEffect(() => {
     void loadDashboardData();
@@ -66,7 +73,7 @@ export const DashboardPastoral: React.FC = () => {
 
     const blob = new Blob(
       [
-        `PROGRAMA CATOVOLUNTARIOS UCB — GESTIÓN 2/2026\nReporte Ejecutivo Pastoral\nFecha: ${new Date().toLocaleDateString()}\nTotal Postulantes: ${totalPost}\nVoluntarios en Campo: ${activos}\nPólizas Validadas: ${polizas}\nHoras Mes: ${horas} h\n`,
+        `PROGRAMA CATOVOLUNTARIOS UCB — GESTIÓN ${metrics?.semestre ?? semestreActivo}\nReporte Ejecutivo Pastoral\nFecha: ${new Date().toLocaleDateString()}\nTotal Postulantes: ${totalPost}\nVoluntarios en Campo: ${activos}\nPólizas Validadas: ${polizas}\nHoras ${metrics?.periodo ?? 'del mes'}: ${horas} h\n`,
       ],
       { type: 'text/plain;charset=utf-8' },
     );
@@ -89,7 +96,7 @@ export const DashboardPastoral: React.FC = () => {
             </span>
             <span className="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-              Gestión 2/2026 en curso
+              Gestión {semestreActivo} en curso
             </span>
           </div>
 

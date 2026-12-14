@@ -1,49 +1,43 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Users, MapPin, Bus } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
 import { useNavigate } from 'react-router-dom';
+import {
+  proyectosPublicosService,
+  type ProyectosPublicosResponse,
+} from '../services/proyectos-publicos.service';
+
+const COLORES_ETIQUETA = [
+  'bg-amber-100 text-amber-800 border-amber-200',
+  'bg-rose-100 text-rose-800 border-rose-200',
+  'bg-purple-100 text-purple-800 border-purple-200',
+  'bg-emerald-100 text-emerald-800 border-emerald-200',
+];
 
 export const PoblacionesSection: React.FC = () => {
   const navigate = useNavigate();
 
-  const centros = [
-    {
-      nombre: 'Hogar San Ramón',
-      zona: 'Obrajes, Zona Sur',
-      poblacion: 'Adultos Mayores / Geriatría y Memoria',
-      pasaje: '10 Bs / día',
-      desc: 'Talleres de estimulación cognitiva, lectura grupal, bingo y compañía humana afectuosa.',
-      tag: 'Adultos Mayores',
-      tagColor: 'bg-amber-100 text-amber-800 border-amber-200',
-    },
-    {
-      nombre: 'Comedor San Calixto',
-      zona: 'Casco Central, Calle Indaburo',
-      poblacion: 'Personas en situación de vulnerabilidad y calle',
-      pasaje: '10 Bs / día',
-      desc: 'Entrega de almuerzos calientes, servicio de mesas, escucha activa y contención solidaria.',
-      tag: 'Comedores Populares',
-      tagColor: 'bg-rose-100 text-rose-800 border-rose-200',
-    },
-    {
-      nombre: 'Hospital del Niño',
-      zona: 'Miraflores, Complejo Hospitalario',
-      poblacion: 'Niñez hospitalizada y salud pediátrica',
-      pasaje: '12 Bs / día',
-      desc: 'Ludoteca, dinámicas de clown hospitalario, apoyo escolar a pacientes y cuentacuentos.',
-      tag: 'Salud y Niñez',
-      tagColor: 'bg-purple-100 text-purple-800 border-purple-200',
-    },
-    {
-      nombre: 'Centro Terapéutico Kallpa',
-      zona: 'Calacoto, Calle 21',
-      poblacion: 'Personas con discapacidad y autismo',
-      pasaje: '15 Bs / día',
-      desc: 'Acompañamiento psicomotriz, artes plásticas y actividades de integración comunitaria.',
-      tag: 'Inclusión',
-      tagColor: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-    },
-  ];
+  const [datos, setDatos] = useState<ProyectosPublicosResponse | null>(null);
+  const [estado, setEstado] = useState<'cargando' | 'listo' | 'error'>('cargando');
+
+  useEffect(() => {
+    let vigente = true;
+    proyectosPublicosService
+      .listar()
+      .then((res) => {
+        if (!vigente) return;
+        setDatos(res);
+        setEstado('listo');
+      })
+      .catch(() => {
+        if (vigente) setEstado('error');
+      });
+    return () => {
+      vigente = false;
+    };
+  }, []);
+
+  const proyectos = datos?.proyectos ?? [];
 
   return (
     <section id="poblaciones" className="py-16 bg-cato-canvas px-4 sm:px-6 lg:px-8 text-left">
@@ -71,46 +65,89 @@ export const PoblacionesSection: React.FC = () => {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {centros.map((centro, idx) => (
-            <div
-              key={idx}
-              className="bg-white rounded-2xl border border-cato-border p-5 shadow-card hover:shadow-lg transition-all duration-200 flex flex-col justify-between"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span
-                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${centro.tagColor}`}
-                  >
-                    {centro.tag}
-                  </span>
-                  <div className="flex items-center gap-1 text-[11px] font-bold text-cato-navy bg-blue-50 px-2 py-0.5 rounded-md">
-                    <Bus className="w-3 h-3 text-cato-navy" />
-                    <span>{centro.pasaje}</span>
+        {estado === 'cargando' && (
+          <div
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+            aria-busy="true"
+            aria-label="Cargando proyectos receptores"
+          >
+            {[0, 1, 2, 3].map((n) => (
+              <div key={n} className="h-56 bg-white rounded-2xl border border-cato-border animate-pulse" />
+            ))}
+          </div>
+        )}
+
+        {estado === 'error' && (
+          <div className="p-6 text-center text-sm text-cato-muted bg-white rounded-2xl border border-cato-border">
+            No pudimos cargar los proyectos receptores en este momento. Vuelve a intentarlo más tarde.
+          </div>
+        )}
+
+        {estado === 'listo' && proyectos.length === 0 && (
+          <div className="p-6 text-center text-sm text-cato-muted bg-white rounded-2xl border border-cato-border">
+            Aún no hay proyectos receptores publicados para la gestión {datos?.semestre}.
+          </div>
+        )}
+
+        {estado === 'listo' && proyectos.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {proyectos.map((proyecto, idx) => (
+              <div
+                key={proyecto.id}
+                className="bg-white rounded-2xl border border-cato-border p-5 shadow-card hover:shadow-lg transition-all duration-200 flex flex-col justify-between"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border truncate ${COLORES_ETIQUETA[idx % COLORES_ETIQUETA.length]}`}
+                    >
+                      {proyecto.institucion ?? 'Proyecto receptor'}
+                    </span>
+                    {proyecto.pasajePorDia > 0 && (
+                      <div className="flex items-center gap-1 text-[11px] font-bold text-cato-navy bg-blue-50 px-2 py-0.5 rounded-md shrink-0">
+                        <Bus className="w-3 h-3 text-cato-navy" />
+                        <span>{proyecto.pasajePorDia} Bs / día</span>
+                      </div>
+                    )}
                   </div>
+
+                  <div>
+                    <h4 className="font-bold text-base text-cato-navy">{proyecto.nombre}</h4>
+                    {proyecto.zona && (
+                      <p className="text-xs text-cato-muted flex items-center gap-1 mt-0.5">
+                        <MapPin className="w-3 h-3 text-cato-slate" />
+                        {proyecto.zona}
+                      </p>
+                    )}
+                  </div>
+
+                  {proyecto.poblacion && (
+                    <p className="text-xs font-semibold text-cato-slate">{proyecto.poblacion}</p>
+                  )}
+                  {proyecto.actividades && (
+                    <p className="text-xs text-cato-slate leading-relaxed line-clamp-4">
+                      {proyecto.actividades}
+                    </p>
+                  )}
                 </div>
 
-                <div>
-                  <h4 className="font-bold text-base text-cato-navy">{centro.nombre}</h4>
-                  <p className="text-xs text-cato-muted flex items-center gap-1 mt-0.5">
-                    <MapPin className="w-3 h-3 text-cato-slate" />
-                    {centro.zona}
-                  </p>
+                <div className="pt-4 mt-4 border-t border-gray-100 flex items-center justify-between text-[11px] text-cato-muted font-medium">
+                  <span className="flex items-center gap-1">
+                    <Users className="w-3.5 h-3.5 text-cato-slate" />
+                    {proyecto.cuposDisponibles > 0
+                      ? `${proyecto.cuposDisponibles} cupos libres`
+                      : 'Sin cupos libres'}
+                  </span>
+                  {proyecto.convenioVigente ? (
+                    <span className="text-emerald-700 font-bold">Convenio vigente</span>
+                  ) : (
+                    <span className="text-amber-700 font-bold">Convenio en renovación</span>
+                  )}
                 </div>
-
-                <p className="text-xs text-cato-slate leading-relaxed">{centro.desc}</p>
               </div>
-
-              <div className="pt-4 mt-4 border-t border-gray-100 flex items-center justify-between text-[11px] text-cato-muted font-medium">
-                <span className="flex items-center gap-1">
-                  <Users className="w-3.5 h-3.5 text-cato-slate" />
-                  Cupos limitados
-                </span>
-                <span className="text-emerald-700 font-bold">Convenio Vigente</span>
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

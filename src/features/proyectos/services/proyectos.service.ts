@@ -1279,9 +1279,10 @@ class ProyectosService {
       id_proyecto: Number(proyectoId),
       semestre,
       condicion: voluntario?.condicion === 'Antiguo' ? 'ANTIGUO' : 'NUEVO',
-      horario_comprometido: voluntario?.horario_comprometido || 'Tarde (14:00 - 18:00)',
-      poliza_validada: voluntario?.poliza_validada ?? true,
-      induccion_completada: true,
+      // Horario real del voluntario; si aún no lo tiene, se coordina (no se inventa uno).
+      horario_comprometido: voluntario?.horario_comprometido || 'Por coordinar',
+      // RF-07: póliza e inducción NO se envían. El backend las lee de los documentos
+      // aprobados y de la asistencia a la inducción, y rechaza (400) si llegan aquí.
     });
   }
 

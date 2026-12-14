@@ -65,6 +65,11 @@ class SemaforosService {
     return await apiClient.get<BaseMadreResponse>(endpoint);
   }
 
+  /** RF-21: guarda horas validadas y nivel de cada voluntario (solo Administración Pastoral). */
+  async recalcularNiveles(): Promise<ResultadoRecalculoNiveles> {
+    return await apiClient.post<ResultadoRecalculoNiveles>('/base-madre/recalcular-niveles', {});
+  }
+
   async crearPremio(dto: GuardarPremioDTO) {
     return await apiClient.post('/base-madre/premios', dto);
   }
@@ -218,3 +223,11 @@ class SemaforosService {
 }
 
 export const semaforosService = new SemaforosService();
+
+export interface ResultadoRecalculoNiveles {
+  voluntarios: number;
+  actualizados: number;
+  nuevos: number;
+  cambiosNivel: number;
+  omitidosSinFechaNacimiento: number;
+}

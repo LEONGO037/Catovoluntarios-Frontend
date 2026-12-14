@@ -18,12 +18,13 @@ import {
   Building2,
 } from 'lucide-react';
 import { useActiveSemester } from '../../../../components/layout/active-semester';
+import { CARRERAS_UCB } from '../../../admision/constants/carreras';
 import { semaforosService } from '../../services/semaforos.service';
 import type { GuardarPremioDTO } from '../../services/semaforos.service';
 import type {
+  BaseMadreResponse,
   VoluntarioBaseMadre,
   VoluntarioRanking,
-  NivelVoluntario,
 } from '../../types/semaforo.types';
 
 const GESTIONES_RECONOCIMIENTO = Array.from({ length: 7 }, (_, index) => 2026 + index)
@@ -35,12 +36,16 @@ export const P20BaseMadre: React.FC = () => {
 
   // Estados Base Madre
   const [voluntarios, setVoluntarios] = useState<VoluntarioBaseMadre[]>([]);
-  const [kpis, setKpis] = useState({
+  const [kpis, setKpis] = useState<BaseMadreResponse['kpis']>({
     totalHistoricos: 0,
     horasSocialesCertificadas: 0,
     totalSuperPro: 0,
     activosSemestreActual: 0,
+    gestionActiva: '',
+    periodo: null,
+    proyectosEnConvenio: 0,
   });
+  const [recalculando, setRecalculando] = useState(false);
   const [busqueda, setBusqueda] = useState<string>('');
   const [nivelFiltro, setNivelFiltro] = useState<string>('TODOS');
   const [carreraFiltro, setCarreraFiltro] = useState<string>('TODAS');
@@ -55,7 +60,7 @@ export const P20BaseMadre: React.FC = () => {
   const [errorPremio, setErrorPremio] = useState('');
   const [showNuevoPremioModal, setShowNuevoPremioModal] = useState<boolean>(false);
   const [premioForm, setPremioForm] = useState<GuardarPremioDTO>({
-    idUsuario: 1,
+    idUsuario: 0, // 0 = ninguno elegido todavía; el formulario exige elegir uno.
     semestre: semestreActivo,
     nombrePremio: 'Catovoluntario Destacado',
     categoria: 'Liderazgo en Campo',
@@ -98,18 +103,24 @@ export const P20BaseMadre: React.FC = () => {
     void cargarRanking();
   }, [cargarBaseMadre, cargarRanking]);
 
-  // Recalcular niveles
-  const handleRecalcularNiveles = () => {
-    setVoluntarios((prev) =>
-      prev.map((v) => {
-        let nuevoNivel: NivelVoluntario = 'JUNIOR';
-        if (v.horasTotalesHistoricas >= 60) nuevoNivel = 'SUPER_PRO';
-        else if (v.horasTotalesHistoricas >= 40) nuevoNivel = 'PRO';
-        return { ...v, nivelCalculado: nuevoNivel };
-      }),
-    );
-    setNotificacion('Niveles Junior, Pro y Super Pro actualizados correctamente.');
-    setTimeout(() => setNotificacion(null), 4000);
+  // Recalcular niveles (RF-21): el backend guarda horas validadas y nivel de cada voluntario.
+  const handleRecalcularNiveles = async () => {
+    setRecalculando(true);
+    try {
+      const r = await semaforosService.recalcularNiveles();
+      const omitidos = r.omitidosSinFechaNacimiento
+        ? ` ${r.omitidosSinFechaNacimiento} sin fecha de nacimiento registrada quedaron fuera.`
+        : '';
+      setNotificacion(
+        `Niveles recalculados para ${r.actualizados + r.nuevos} voluntarios; ${r.cambiosNivel} cambiaron de nivel.${omitidos}`,
+      );
+      await cargarBaseMadre();
+    } catch (err: unknown) {
+      setNotificacion(err instanceof Error ? `No se pudo recalcular: ${err.message}` : 'No se pudo recalcular los niveles.');
+    } finally {
+      setRecalculando(false);
+      setTimeout(() => setNotificacion(null), 6000);
+    }
   };
 
   // Exportar Excel / CSV
@@ -122,10 +133,15 @@ export const P20BaseMadre: React.FC = () => {
   // Guardar premio
   const handleGuardarPremio = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!premioForm.idUsuario) {
+      setErrorPremio('Elige el voluntario a distinguir.');
+      return;
+    }
     if (!premioForm.nombrePremio || !premioForm.descripcion) return;
 
     try {
-      await semaforosService.crearPremio(premioForm);
+      // La gestión se toma al guardar: el contexto puede cargarse después de abrir la pantalla.
+      await semaforosService.crearPremio({ ...premioForm, semestre: semestreActivo });
       setShowNuevoPremioModal(false);
       setNotificacion('¡Premio e incentivo registrado con éxito en la Base Madre!');
       cargarBaseMadre();
@@ -156,7 +172,8 @@ export const P20BaseMadre: React.FC = () => {
 
         <div className="flex items-center gap-2.5">
           <button
-            onClick={handleRecalcularNiveles}
+            onClick={() => void handleRecalcularNiveles()}
+            disabled={recalculando}
             className="btn-secondary text-xs flex items-center gap-1.5"
             type="button"
             title="Recalcula Junior (<40h), Pro (40-59h) y Super Pro (60+h)"
@@ -233,7 +250,7 @@ export const P20BaseMadre: React.FC = () => {
                 {kpis.totalHistoricos}
               </div>
               <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1 mt-1">
-                <CheckCircle2 className="w-3.5 h-3.5" /> 100% registros consolidados
+                <CheckCircle2 className="w-3.5 h-3.5" /> Catovoluntarios y Catolíderes
               </span>
             </div>
 
@@ -245,7 +262,7 @@ export const P20BaseMadre: React.FC = () => {
                 {kpis.horasSocialesCertificadas.toLocaleString()} hrs
               </div>
               <span className="text-xs text-blue-600 font-semibold mt-1 block">
-                Periodo 2023-2 a 2026-2
+                {kpis.periodo ? `Periodo ${kpis.periodo}` : 'Sin gestiones registradas'}
               </span>
             </div>
 
@@ -263,13 +280,13 @@ export const P20BaseMadre: React.FC = () => {
 
             <div className="cato-card p-4 border-t-4 border-t-emerald-500">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                Activos Gestión 2/2026
+                Activos Gestión {kpis.gestionActiva || semestreActivo}
               </span>
               <div className="text-3xl font-black text-emerald-700 mt-1">
                 {kpis.activosSemestreActual}
               </div>
               <span className="text-xs text-slate-500 font-semibold mt-1 block">
-                14 proyectos receptores en convenio
+                {kpis.proyectosEnConvenio} proyectos receptores en convenio
               </span>
             </div>
           </div>
@@ -308,12 +325,11 @@ export const P20BaseMadre: React.FC = () => {
                 className="text-xs border border-cato-border rounded-lg px-2.5 py-1.5 bg-white font-medium"
               >
                 <option value="TODAS">Todas las Carreras</option>
-                <option value="Biomédica">Ing. Biomédica</option>
-                <option value="Psicología">Psicología</option>
-                <option value="Sistemas">Ing. de Sistemas</option>
-                <option value="Comunicación">Comunicación Social</option>
-                <option value="Medicina">Medicina</option>
-                <option value="Fisioterapia">Fisioterapia</option>
+                {CARRERAS_UCB.map((carrera) => (
+                  <option key={carrera} value={carrera}>
+                    {carrera}
+                  </option>
+                ))}
               </select>
 
               {(busqueda || nivelFiltro !== 'TODOS' || carreraFiltro !== 'TODAS') && (
@@ -500,7 +516,16 @@ export const P20BaseMadre: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => { setPremioForm((p) => ({ ...p, semestre: semestreActivo, puesto: undefined })); setErrorPremio(''); setShowNuevoPremioModal(true); }}
+              onClick={() => {
+                setErrorPremio('');
+                setPremioForm((p) => ({
+                  ...p,
+                  idUsuario: 0,
+                  semestre: semestreActivo,
+                  puesto: undefined,
+                }));
+                setShowNuevoPremioModal(true);
+              }}
               className="btn-cta text-xs whitespace-nowrap flex items-center gap-1.5 shadow-sm shrink-0"
             >
               <PlusCircle className="w-4 h-4" />
@@ -669,7 +694,7 @@ export const P20BaseMadre: React.FC = () => {
                 Tabla Completa de Clasificación Semestral por Algoritmo
               </h3>
               <span className="text-xs text-cato-muted font-medium">
-                Gestión Semestre 2/2026
+                Gestión Semestre {semestreActivo}
               </span>
             </div>
 
@@ -720,7 +745,9 @@ export const P20BaseMadre: React.FC = () => {
                         {item.semaforosMorados} <StatusIcon name="dot" />
                       </td>
                       <td className="py-3 px-3 text-center font-semibold text-slate-700">
-                        {item.evaluacionInstitucion} / 5.0
+                        {item.evaluacionInstitucion === null
+                          ? 'Sin calificar'
+                          : `${item.evaluacionInstitucion.toFixed(1)} / 5.0`}
                       </td>
                       <td className="py-3 px-3 text-center">
                         <span className="px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-800">
@@ -877,7 +904,11 @@ export const P20BaseMadre: React.FC = () => {
                     setPremioForm((p) => ({ ...p, idUsuario: Number(e.target.value) }))
                   }
                   className="w-full border border-cato-border rounded-lg p-2 bg-white"
+                  required
                 >
+                  <option value={0} disabled>
+                    Selecciona un voluntario
+                  </option>
                   {voluntarios.map((v) => (
                     <option key={v.id} value={v.id}>
                       {v.nombreCompleto} ({v.carrera})

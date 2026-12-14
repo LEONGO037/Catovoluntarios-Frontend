@@ -1,6 +1,6 @@
 import React from 'react';
 import type { NotificacionUrgente } from '../../../services/dashboard.service';
-import { AlertCircle, Clock, ShieldAlert, FileText, ArrowLeftRight } from 'lucide-react';
+import { AlertCircle, Clock, ShieldAlert, FileText, ArrowLeftRight, TrafficCone, ClipboardCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button';
 import { DashboardSectionState } from './DashboardSectionState';
@@ -29,12 +29,17 @@ export const UrgentNotifications: React.FC<UrgentNotificationsProps> = ({
         return <ArrowLeftRight className="w-5 h-5 text-blue-600" />;
       case 'SEGURO_UNIVERSITARIO':
         return <ShieldAlert className="w-5 h-5 text-rose-600" />;
+      case 'SEMAFORO_RIESGO':
+        return <TrafficCone className="w-5 h-5 text-rose-600" />;
+      case 'ASISTENCIA_PENDIENTE':
+        return <ClipboardCheck className="w-5 h-5 text-blue-600" />;
       default:
         return <AlertCircle className="w-5 h-5 text-cato-navy" />;
     }
   };
 
-  const getRedirect = (tipo: string) => {
+  const getRedirect = (tipo: string, enlace?: string) => {
+    if (enlace) return enlace;
     switch (tipo) {
       case 'ALERTA_DOCUMENTAL':
         return '/validacion-documental';
@@ -102,10 +107,10 @@ export const UrgentNotifications: React.FC<UrgentNotificationsProps> = ({
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => navigate(getRedirect(notif.tipo))}
+                onClick={() => navigate(getRedirect(notif.tipo, notif.enlace))}
                 className="shrink-0 text-xs self-end sm:self-center"
               >
-                Revisar
+                {notif.accion || 'Revisar'}
               </Button>
             </div>
           ))}

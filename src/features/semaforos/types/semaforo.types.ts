@@ -80,6 +80,11 @@ export interface BaseMadreResponse {
     horasSocialesCertificadas: number;
     totalSuperPro: number;
     activosSemestreActual: number;
+    /** Gestión activa según el backend, p. ej. '2/2026'. */
+    gestionActiva: string;
+    /** De la primera a la última gestión con asignaciones; null si no hay. */
+    periodo: string | null;
+    proyectosEnConvenio: number;
   };
   totalRegistros: number;
   voluntarios: VoluntarioBaseMadre[];
@@ -94,7 +99,8 @@ export interface VoluntarioRanking {
   proyecto: string;
   horasSemestre: number;
   semaforosMorados: number;
-  evaluacionInstitucion: number;
+  /** Promedio 1–5 de la institución receptora; null si no calificó. */
+  evaluacionInstitucion: number | null;
   nivel: NivelVoluntario;
   score: number;
   merito: string;
