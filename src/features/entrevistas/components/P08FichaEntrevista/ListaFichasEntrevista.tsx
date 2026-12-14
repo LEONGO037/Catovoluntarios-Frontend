@@ -114,7 +114,23 @@ export const ListaFichasEntrevista: FC = () => {
                       <td className="px-4 py-3">
                         {cita.catoliderNombre ?? <span className="badge-semaforo-amber">Pendiente</span>}
                       </td>
-                      <td className="px-4 py-3">{cita.proyectoSugeridoNombre ?? '—'}</td>
+                      <td className="px-4 py-3">
+                        {cita.proyectosSugeridos && cita.proyectosSugeridos.length > 0 ? (
+                          <div className="flex flex-wrap gap-1">
+                            {cita.proyectosSugeridos.map((p, idx) => (
+                              <span
+                                key={p.id}
+                                className="inline-flex items-center gap-1 rounded-full border border-cato-border bg-cato-canvas px-2 py-0.5 text-xs font-medium text-cato-navy"
+                              >
+                                <span className="font-bold text-cato-slate">{idx + 1}.</span>
+                                {p.nombre}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          cita.proyectoSugeridoNombre ?? '—'
+                        )}
+                      </td>
                       <td className="px-4 py-3">
                         {cita.dictamen ? (
                           <span className={DICTAMEN_ENTREVISTA[cita.dictamen].clase}>

@@ -89,6 +89,7 @@ export interface CitaVista {
   dictamen: DictamenEntrevista | null;
   proyectoSugeridoId: number | null;
   proyectoSugeridoNombre: string | null;
+  proyectosSugeridos?: { id: number; nombre: string }[];
   /** Agendar, reprogramar y marcar estado (Administración Pastoral y cualquier Catolíder). */
   puedeGestionar: boolean;
   /** Botón "Entrevistar": la cita está libre o ya es del usuario. */
@@ -136,6 +137,10 @@ export interface FichaEntrevista {
   observacionesRecomendaciones: string | null;
   proyectoReceptorSugeridoId: number | null;
   proyectoReceptorSugeridoNombre: string | null;
+  proyectosSugeridosIds?: number[];
+  proyectosSugeridos?: { id: number; nombre: string }[];
+  respuestasGuia?: Record<string, string>;
+  religion?: string | null;
   dictamen: DictamenEntrevista | null;
   /** ISO 8601 o null (borrador). */
   finalizadaEn: string | null;
@@ -157,13 +162,17 @@ export interface RegistrarFichaPayload {
   aperturaReligiosaEscala?: number;
   observacionesRecomendaciones?: string;
   proyectoReceptorSugeridoId?: number;
+  proyectosSugeridosIds?: number[];
+  respuestasGuia?: Record<string, string>;
+  religion?: string;
   dictamen?: DictamenEntrevista;
 }
 
-/** "Finalizar Entrevista": exige apertura, proyecto sugerido y veredicto. */
+/** "Finalizar Entrevista": exige apertura, proyecto sugerido, preguntas amarillas y veredicto. */
 export interface FinalizarFichaPayload extends RegistrarFichaPayload {
   aperturaReligiosaEscala: number;
   proyectoReceptorSugeridoId: number;
+  proyectosSugeridosIds: number[];
   dictamen: DictamenEntrevista;
 }
 

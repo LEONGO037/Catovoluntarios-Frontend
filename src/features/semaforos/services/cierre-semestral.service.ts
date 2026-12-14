@@ -26,12 +26,14 @@ interface Certificados {
 export interface DatosInforme {
   proyectoId: number;
   semestre: string;
+  estado?: 'BORRADOR' | 'ENVIADO';
   voluntariosRecibidos: number;
   voluntariosCulminados: number;
   calificacionGrupo?: number | null;
   calificacionCatolider?: number | null;
   solicitaContinuidadConvenio: boolean;
-  cuposSolicitadosProximoSemestre: number;
+  cuposSolicitadosProximoSemestre?: number | null;
+  justificacionContinuidad?: string | null;
   bloque4ObservacionesSugerenciasLibres: string;
   nombreResponsableLlenado?: string;
   cargoResponsable?: string | null;
@@ -73,7 +75,7 @@ export interface InformeProyecto {
   proyectoId: number;
   nombreProyecto: string;
   semestre: string;
-  estado: 'ENVIADO' | 'PENDIENTE';
+  estado: 'SIN_ENVIAR' | 'BORRADOR' | 'ENVIADO' | 'PENDIENTE';
   informe: (DatosInforme & { fechaEvaluacion: string }) | null;
 }
 const gestion = (semestre: string) => '?semestre=' + encodeURIComponent(semestre);

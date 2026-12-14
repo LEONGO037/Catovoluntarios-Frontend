@@ -76,5 +76,208 @@ export const DIAS_SEMANA: { valor: DiaSemana; etiqueta: string }[] = [
   { valor: 'DOMINGO', etiqueta: 'Domingo' },
 ];
 
-/** Texto pendiente: Pastoral aún no entregó las preguntas guía de la entrevista. */
-export const PREGUNTA_GUIA_PENDIENTE = 'Pregunta guía pendiente';
+export interface PreguntaGuiaEntrevista {
+  id: string;
+  texto: string;
+  obligatoria: boolean;
+  palabrasClave: string[];
+  placeholder?: string;
+}
+
+export interface BloqueGuiaEntrevista {
+  numero: number;
+  titulo: string;
+  acentoClase: string;
+  preguntas: PreguntaGuiaEntrevista[];
+}
+
+export const PRESENTACION_GUIA_ENTREVISTA =
+  'Para el inicio de la entrevista se recomienda empezar con una breve presentación de parte del entrevistador que incluya su nombre y algo de información sobre el puesto que desempeña dentro del voluntariado. Asimismo, es importante dejar en claro el propósito de la entrevista (recabar información del postulante como parte del proceso de selección del programa Catovoluntarios) y verbalizar que los datos obtenidos solo serán utilizados para este proceso y su validación posterior.';
+
+/** Guía oficial de entrevista semiestructurada Catovoluntarios (COPIA ORIGINAL Guía de entrevista Postulantes REVISADA). */
+export const BLOQUES_GUIA_ENTREVISTA: BloqueGuiaEntrevista[] = [
+  {
+    numero: 1,
+    titulo: 'Preguntas introductorias',
+    acentoClase: 'bg-sky-700',
+    preguntas: [
+      {
+        id: 'intro_1',
+        texto: '¿Qué otras actividades extracurriculares o voluntariados has realizado antes?',
+        obligatoria: false,
+        palabrasClave: ['actividad extra', 'voluntariado', 'ayuda comunitaria', 'social'],
+      },
+      {
+        id: 'intro_2',
+        texto: '¿Qué sabes acerca del voluntariado?',
+        obligatoria: false,
+        palabrasClave: ['¿Qué es?', '¿Qué no es?'],
+      },
+      {
+        id: 'intro_3',
+        texto: 'De lo que conoces acerca del voluntariado: ¿Qué es lo que más te llama la atención?',
+        obligatoria: false,
+        palabrasClave: ['¿Qué le atrae?', 'Por qué'],
+      },
+    ],
+  },
+  {
+    numero: 2,
+    titulo: 'Preguntas clave I: Intencionalidad y compromiso',
+    acentoClase: 'bg-cato-navy',
+    preguntas: [
+      {
+        id: 'clave1_1',
+        texto: '¿Qué es lo que más disfrutas de ayudar a las personas?',
+        obligatoria: true,
+        palabrasClave: [
+          'participa',
+          'se involucra',
+          'actúa',
+          '1) se involucra porque lo hace sentir bien ayudar a otros',
+          '2) se involucra porque cree que construye un mundo mejor',
+        ],
+      },
+      {
+        id: 'clave1_2',
+        texto: '¿Con qué tipo de población preferirías trabajar y por qué?',
+        obligatoria: false,
+        palabrasClave: ['emoción', 'razón', 'repulsión', 'rechazo'],
+      },
+      {
+        id: 'clave1_3',
+        texto: '¿Qué impacto esperas generar siendo parte del voluntariado?',
+        obligatoria: true,
+        palabrasClave: [
+          'objetivo',
+          'planifica',
+          'se deja llevar',
+          '1) revisar si su impacto está alineado con los valores de Catovoluntarios',
+        ],
+      },
+    ],
+  },
+  {
+    numero: 3,
+    titulo: 'Preguntas clave II: Trabajo en equipo',
+    acentoClase: 'bg-indigo-700',
+    preguntas: [
+      {
+        id: 'clave2_1',
+        texto: 'En los trabajos de grupo de la universidad: ¿Qué rol sueles ocupar dentro del grupo?',
+        obligatoria: false,
+        palabrasClave: ['actúa', 'coordina', 'espera'],
+      },
+      {
+        id: 'clave2_2a',
+        texto: 'Imagina que en tu grupo de amigos se disponen a organizar una reunión: a) ¿Qué tipo de reunión te gustaría que sea?',
+        obligatoria: true,
+        palabrasClave: ['ruidosa', 'activa', 'entretenida', 'tranquila', 'relajada', 'que no haya'],
+      },
+      {
+        id: 'clave2_2b',
+        texto: 'b) ¿De qué manera contribuirías para la realización de la reunión?',
+        obligatoria: true,
+        palabrasClave: ['propone actividades', 'sigue al grupo', 'no hace nada'],
+      },
+    ],
+  },
+  {
+    numero: 4,
+    titulo: 'Preguntas clave III: Autonomía y movilidad',
+    acentoClase: 'bg-emerald-700',
+    preguntas: [
+      {
+        id: 'clave3_1',
+        texto: '¿Cómo te transportas a la Universidad?',
+        obligatoria: false,
+        palabrasClave: ['¿por sí solo?', '¿depende de otros?', '¿se responsabiliza?'],
+      },
+      {
+        id: 'clave3_2',
+        texto:
+          'Imagina que tuvieras que subir desde tu casa hasta Alto Obrajes* (o Alto Irpavi según dónde viva el postulante), de 7 a.m. a 9 a.m., tres veces durante la próxima semana: ¿Cómo te organizarías para ir y regresar?',
+        obligatoria: true,
+        palabrasClave: ['¿planifica?', '¿calcula?', '¿conoce rutas?', '¿produce alternativas?'],
+      },
+      {
+        id: 'clave3_3',
+        texto:
+          'Imagina que en una materia troncal de tu carrera ha habido un error en el sistema y se ha perdido una nota, por lo que repruebas la materia: ¿Qué pasos seguirías para solucionar esa situación?',
+        obligatoria: true,
+        palabrasClave: [
+          '¿Conoce oficinas y autoridades de su carrera?',
+          '¿Conoce reglamentos y procedimientos?',
+          '¿Actuaría solo?',
+          '¿Pediría ayuda?',
+          '¿Dependería de alguien?',
+        ],
+      },
+    ],
+  },
+  {
+    numero: 5,
+    titulo: 'Preguntas clave IV: Expectativas vs. realidad',
+    acentoClase: 'bg-amber-700',
+    preguntas: [
+      {
+        id: 'clave4_1',
+        texto: '¿Con qué dificultades consideras que podrías encontrarte durante el voluntariado?',
+        obligatoria: true,
+        palabrasClave: ['realidad', 'ideal', 'problema', 'solución'],
+      },
+      {
+        id: 'clave4_2',
+        texto: '¿Cómo crees que podrías adaptarte a esas dificultades que mencionas?',
+        obligatoria: true,
+        palabrasClave: ['oportunidad', 'acción', 'adaptar', 'supervisión', 'solución'],
+      },
+      {
+        id: 'clave4_3',
+        texto: '¿Qué tipo de situaciones crees que podrían hacerte desistir del voluntariado?',
+        obligatoria: false,
+        palabrasClave: ['tragedia', 'imprevisto', 'fuerza mayor', 'salud'],
+      },
+    ],
+  },
+  {
+    numero: 6,
+    titulo: 'Preguntas clave V: Disponibilidad de tiempo',
+    acentoClase: 'bg-teal-700',
+    preguntas: [
+      {
+        id: 'clave5_1',
+        texto: '¿Cuánto tiempo estarías dispuesto a dedicarle al voluntariado semanalmente?',
+        obligatoria: true,
+        palabrasClave: ['horas', 'tiempo libre', 'regularidad', 'cronograma', 'calendario'],
+      },
+      {
+        id: 'clave5_2',
+        texto: '¿Tienes actividades extracurriculares? ¿Cuáles? ¿En cuántas materias estás inscrito?',
+        obligatoria: true,
+        palabrasClave: ['¿más de 1?', '¿más de 6 materias?', 'inglés, danza...'],
+      },
+    ],
+  },
+  {
+    numero: 7,
+    titulo: 'Preguntas de conclusión',
+    acentoClase: 'bg-purple-700',
+    preguntas: [
+      {
+        id: 'conclusion_1',
+        texto: '¿Hay algo sobre ti que quisieras resaltar?',
+        obligatoria: true,
+        palabrasClave: ['cualidades', 'defectos'],
+      },
+      {
+        id: 'conclusion_2',
+        texto: '¿Tienes alguna duda?',
+        obligatoria: true,
+        palabrasClave: ['normas', 'horarios', 'cronograma'],
+      },
+    ],
+  },
+];
+
+export const TODAS_PREGUNTAS_GUIA = BLOQUES_GUIA_ENTREVISTA.flatMap((b) => b.preguntas);

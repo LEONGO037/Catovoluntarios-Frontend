@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   Building2,
   CalendarDays,
@@ -9,6 +9,7 @@ import {
   Eye,
   Filter,
   MessageSquareText,
+  Save,
   Send,
   Star,
   UserCheck,
@@ -43,10 +44,10 @@ export function AdminInformesProyectosPage() {
   const [continuidad, setContinuidad] = useState('');
   const [seleccion, setSeleccion] = useState<number>();
   const visibles = datos?.filter(
-    ({ informe }) =>
+    ({ estado, informe }) =>
       !continuidad ||
       (continuidad === 'pendiente'
-        ? !informe
+        ? estado !== 'ENVIADO'
         : informe?.solicitaContinuidadConvenio === (continuidad === 'si')),
   );
   const activo = datos?.find((p) => p.proyectoId === seleccion);
@@ -167,10 +168,15 @@ export function AdminInformesProyectosPage() {
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Enviado
                         </span>
+                      ) : p.estado === 'BORRADOR' ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-cato-navy">
+                          <Save className="w-3.5 h-3.5" />
+                          Borrador
+                        </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800">
                           <Clock className="w-3.5 h-3.5" />
-                          Pendiente
+                          Sin enviar
                         </span>
                       )}
                     </td>
@@ -190,7 +196,11 @@ export function AdminInformesProyectosPage() {
                       )}
                     </td>
                     <td className="px-4 py-3.5 font-semibold text-cato-navy">
-                      {p.informe?.cuposSolicitadosProximoSemestre ?? '—'}
+                      {p.informe
+                        ? p.informe.solicitaContinuidadConvenio
+                          ? (p.informe.cuposSolicitadosProximoSemestre ?? '—')
+                          : 'No aplica'
+                        : '—'}
                     </td>
                     <td className="px-4 py-3.5 text-right">
                       {p.informe ? (
@@ -294,32 +304,46 @@ export function AdminInformesProyectosPage() {
             </div>
 
             {/* Continuidad y Cupos */}
-            <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <span className="block text-xs font-bold uppercase tracking-wider text-emerald-900">
-                  ¿Desea continuar el voluntariado el próximo semestre?
-                </span>
-                <div className="mt-1">
-                  {informe.solicitaContinuidadConvenio ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 text-white px-3 py-0.5 text-xs font-bold">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      Sí, solicita continuidad
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center rounded-full bg-rose-600 text-white px-3 py-0.5 text-xs font-bold">
-                      No solicita continuidad
-                    </span>
-                  )}
+            <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-4 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span className="block text-xs font-bold uppercase tracking-wider text-emerald-900">
+                    ¿Desea continuar el voluntariado el próximo semestre?
+                  </span>
+                  <div className="mt-1">
+                    {informe.solicitaContinuidadConvenio ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 text-white px-3 py-0.5 text-xs font-bold">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        Sí, solicita continuidad
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center rounded-full bg-rose-600 text-white px-3 py-0.5 text-xs font-bold">
+                        No solicita continuidad
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="sm:text-right">
+                  <span className="block text-xs font-bold uppercase tracking-wider text-emerald-900">
+                    Cupos solicitados próximo semestre
+                  </span>
+                  <p className="text-2xl font-black text-cato-navy">
+                    {informe.solicitaContinuidadConvenio
+                      ? (informe.cuposSolicitadosProximoSemestre ?? '—')
+                      : 'No aplica'}
+                  </p>
                 </div>
               </div>
-              <div className="sm:text-right">
-                <span className="block text-xs font-bold uppercase tracking-wider text-emerald-900">
-                  Cupos solicitados próximo semestre
-                </span>
-                <p className="text-2xl font-black text-cato-navy">
-                  {informe.cuposSolicitadosProximoSemestre}
-                </p>
-              </div>
+              {informe.justificacionContinuidad && (
+                <div className="rounded-lg border border-emerald-200 bg-white p-3">
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-emerald-900 mb-1">
+                    Justificación de continuidad
+                  </span>
+                  <p className="whitespace-pre-wrap text-sm text-cato-text leading-relaxed">
+                    {informe.justificacionContinuidad}
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Observaciones, sugerencias e impacto */}
@@ -361,17 +385,24 @@ export function AdminInformesProyectosPage() {
 
 function FormularioInforme({ proyecto }: { proyecto: InformeProyecto }) {
   const { user } = useAuth();
-  const [informeEnviado, setInformeEnviado] = useState(proyecto.informe);
+  const formRef = useRef<HTMLFormElement>(null);
+  const informeInicial = proyecto.informe;
+  const [estadoInforme, setEstadoInforme] = useState(proyecto.estado);
+  const [informeEnviado, setInformeEnviado] = useState(
+    proyecto.estado === 'ENVIADO' ? proyecto.informe : null,
+  );
   const [ocupado, setOcupado] = useState(false);
-  const [continua, setContinua] = useState<'si' | 'no' | ''>('');
+  const [continua, setContinua] = useState<'si' | 'no' | ''>(
+    informeInicial ? (informeInicial.solicitaContinuidadConvenio ? 'si' : 'no') : '',
+  );
   const [mensaje, setMensaje] = useState<{ error: boolean; texto: string }>();
 
   const nombrePerfil = user
     ? [user.nombres, user.primerApellido, user.segundoApellido].filter(Boolean).join(' ')
-    : informeEnviado?.nombreResponsableLlenado || 'Encargado Receptor';
-  const cargoPerfil = user?.cargo || informeEnviado?.cargoResponsable || '';
+    : informeEnviado?.nombreResponsableLlenado || informeInicial?.nombreResponsableLlenado || 'Encargado Receptor';
+  const cargoPerfil = user?.cargo || informeEnviado?.cargoResponsable || informeInicial?.cargoResponsable || '';
 
-  if (informeEnviado) {
+  if (estadoInforme === 'ENVIADO' && informeEnviado) {
     return (
       <div className="overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-card">
         <div className="bg-gradient-to-r from-cato-navy via-cato-navy-dark to-[#00284d] px-6 py-4 text-white flex items-center gap-3">
@@ -421,13 +452,59 @@ function FormularioInforme({ proyecto }: { proyecto: InformeProyecto }) {
             <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-3">
               <span className="block text-xs font-bold uppercase text-cato-muted">Cupos prox.</span>
               <span className="text-base font-black text-amber-900">
-                {informeEnviado.cuposSolicitadosProximoSemestre}
+                {informeEnviado.solicitaContinuidadConvenio
+                  ? (informeEnviado.cuposSolicitadosProximoSemestre ?? '—')
+                  : 'No aplica'}
               </span>
             </div>
           </div>
         </div>
       </div>
     );
+  }
+
+  function construirPayload(estadoDestino: 'BORRADOR' | 'ENVIADO') {
+    const form = new FormData(formRef.current!);
+    const texto = (clave: string) => String(form.get(clave) ?? '').trim();
+    const nota = (clave: string) => (texto(clave) ? Number(texto(clave)) : undefined);
+    const num = (clave: string) => (texto(clave) ? Number(texto(clave)) : 0);
+    const solicitaContinuidad = continua === 'no' ? false : true;
+    const cuposVal = solicitaContinuidad && texto('cupos') ? Number(texto('cupos')) : null;
+    return {
+      proyectoId: proyecto.proyectoId,
+      semestre: proyecto.semestre,
+      estado: estadoDestino,
+      voluntariosRecibidos: num('recibidos'),
+      voluntariosCulminados: num('culminados'),
+      calificacionGrupo: nota('grupo'),
+      calificacionCatolider: nota('catolider'),
+      solicitaContinuidadConvenio: solicitaContinuidad,
+      cuposSolicitadosProximoSemestre: cuposVal,
+      justificacionContinuidad: texto('justificacionContinuidad'),
+      bloque4ObservacionesSugerenciasLibres: texto('observaciones'),
+    };
+  }
+
+  async function guardarBorrador() {
+    if (!formRef.current) return;
+    const payload = construirPayload('BORRADOR');
+    setOcupado(true);
+    setMensaje(undefined);
+    try {
+      await cierre.enviarInforme(payload);
+      setEstadoInforme('BORRADOR');
+      setMensaje({
+        error: false,
+        texto: 'Borrador guardado correctamente. Puedes continuar editando antes de enviarlo.',
+      });
+    } catch (err) {
+      setMensaje({
+        error: true,
+        texto: err instanceof Error ? err.message : 'No se pudo guardar el borrador.',
+      });
+    } finally {
+      setOcupado(false);
+    }
   }
 
   async function enviar(event: FormEvent<HTMLFormElement>) {
@@ -439,24 +516,26 @@ function FormularioInforme({ proyecto }: { proyecto: InformeProyecto }) {
       });
       return;
     }
-    const form = new FormData(event.currentTarget);
-    const texto = (clave: string) => String(form.get(clave) ?? '').trim();
-    const nota = (clave: string) => (texto(clave) ? Number(texto(clave)) : undefined);
-    const payload = {
-      proyectoId: proyecto.proyectoId,
-      semestre: proyecto.semestre,
-      voluntariosRecibidos: Number(texto('recibidos')),
-      voluntariosCulminados: Number(texto('culminados')),
-      calificacionGrupo: nota('grupo'),
-      calificacionCatolider: nota('catolider'),
-      solicitaContinuidadConvenio: continua === 'si',
-      cuposSolicitadosProximoSemestre: Number(texto('cupos')),
-      bloque4ObservacionesSugerenciasLibres: texto('observaciones'),
-    };
+    const payload = construirPayload('ENVIADO');
+    if (!payload.justificacionContinuidad) {
+      setMensaje({
+        error: true,
+        texto: 'Por favor indica la justificación sobre la continuidad del convenio.',
+      });
+      return;
+    }
+    if (payload.solicitaContinuidadConvenio && (!payload.cuposSolicitadosProximoSemestre || payload.cuposSolicitadosProximoSemestre < 1)) {
+      setMensaje({
+        error: true,
+        texto: 'Indica cuántos cupos solicitas para el próximo semestre.',
+      });
+      return;
+    }
     setOcupado(true);
     setMensaje(undefined);
     try {
       await cierre.enviarInforme(payload);
+      setEstadoInforme('ENVIADO');
       setInformeEnviado({
         ...payload,
         nombreResponsableLlenado: nombrePerfil,
@@ -475,6 +554,7 @@ function FormularioInforme({ proyecto }: { proyecto: InformeProyecto }) {
 
   return (
     <form
+      ref={formRef}
       onSubmit={(event) => void enviar(event)}
       className="overflow-hidden rounded-2xl border border-cato-border bg-white shadow-card"
     >
@@ -485,9 +565,16 @@ function FormularioInforme({ proyecto }: { proyecto: InformeProyecto }) {
             <ClipboardCheck className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-extrabold tracking-tight text-white">
-              Evaluación Semestral — {proyecto.nombreProyecto}
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-base font-extrabold tracking-tight text-white">
+                Evaluación Semestral — {proyecto.nombreProyecto}
+              </h2>
+              {estadoInforme === 'BORRADOR' && (
+                <span className="text-[11px] font-bold uppercase tracking-wider rounded-full bg-amber-300 text-cato-navy px-2.5 py-0.5">
+                  Borrador guardado
+                </span>
+              )}
+            </div>
             <p className="text-xs text-blue-200">
               Gestión {proyecto.semestre} · Retroalimentación oficial para Pastoral UCB
             </p>
@@ -518,6 +605,7 @@ function FormularioInforme({ proyecto }: { proyecto: InformeProyecto }) {
                 name="recibidos"
                 type="number"
                 min="0"
+                defaultValue={informeInicial?.voluntariosRecibidos ?? ''}
               />
             </label>
             <label className="font-semibold text-cato-navy">
@@ -528,6 +616,7 @@ function FormularioInforme({ proyecto }: { proyecto: InformeProyecto }) {
                 name="culminados"
                 type="number"
                 min="0"
+                defaultValue={informeInicial?.voluntariosCulminados ?? ''}
               />
             </label>
           </div>
@@ -541,12 +630,12 @@ function FormularioInforme({ proyecto }: { proyecto: InformeProyecto }) {
           </div>
           <div className="grid gap-4 text-sm sm:grid-cols-2">
             {[
-              { id: 'grupo', etiqueta: 'Calificación al grupo' },
-              { id: 'catolider', etiqueta: 'Calificación al Catolíder' },
+              { id: 'grupo', etiqueta: 'Calificación al grupo', def: informeInicial?.calificacionGrupo },
+              { id: 'catolider', etiqueta: 'Calificación al Catolíder', def: informeInicial?.calificacionCatolider },
             ].map((n) => (
               <label key={n.id} className="font-semibold text-cato-navy">
                 {n.etiqueta}
-                <select className={campo} name={n.id} defaultValue="">
+                <select className={campo} name={n.id} defaultValue={n.def ? String(n.def) : ''}>
                   <option value="">Sin calificar</option>
                   {[1, 2, 3, 4, 5].map((v) => (
                     <option key={v} value={v}>
@@ -610,17 +699,38 @@ function FormularioInforme({ proyecto }: { proyecto: InformeProyecto }) {
               </div>
             </fieldset>
 
-            <label className="font-semibold text-cato-navy">
-              Cupos solicitados para el próximo semestre
-              <input
-                className={campo}
-                name="cupos"
-                required
-                type="number"
-                min="1"
-              />
-            </label>
+            {continua !== 'no' && (
+              <label className="font-semibold text-cato-navy">
+                Cupos solicitados para el próximo semestre
+                <input
+                  className={campo}
+                  name="cupos"
+                  required={continua === 'si'}
+                  type="number"
+                  min="1"
+                  defaultValue={informeInicial?.cuposSolicitadosProximoSemestre ?? ''}
+                />
+              </label>
+            )}
           </div>
+
+          <label className="block text-sm font-semibold text-cato-navy">
+            {continua === 'no'
+              ? '¿Cuál es el motivo por el cual no desea continuar el próximo semestre? (Obligatorio)'
+              : '¿Por qué desea continuar con el voluntariado el próximo semestre? (Obligatorio)'}
+            <textarea
+              className={campo}
+              name="justificacionContinuidad"
+              rows={3}
+              required
+              defaultValue={informeInicial?.justificacionContinuidad ?? ''}
+              placeholder={
+                continua === 'no'
+                  ? 'Explica brevemente las razones o circunstancias institucionales...'
+                  : 'Comenta por qué es valioso dar continuidad al programa en la institución...'
+              }
+            />
+          </label>
         </div>
 
         {/* Bloque 4: Observaciones y Testimonio */}
@@ -636,6 +746,7 @@ function FormularioInforme({ proyecto }: { proyecto: InformeProyecto }) {
               name="observaciones"
               rows={5}
               required
+              defaultValue={informeInicial?.bloque4ObservacionesSugerenciasLibres ?? ''}
               placeholder="Describe el desempeño de los catovoluntarios, el impacto en la población atendida y sugerencias para el siguiente semestre..."
             />
           </label>
@@ -654,7 +765,16 @@ function FormularioInforme({ proyecto }: { proyecto: InformeProyecto }) {
           </div>
         )}
 
-        <div className="flex items-center justify-end pt-2 border-t border-cato-border">
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-cato-border">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={ocupado}
+            onClick={() => void guardarBorrador()}
+            leftIcon={<Save className="w-4 h-4" />}
+          >
+            Guardar borrador
+          </Button>
           <Button
             type="submit"
             variant="primary"

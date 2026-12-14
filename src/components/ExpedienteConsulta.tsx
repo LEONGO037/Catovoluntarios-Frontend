@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ExpedientePostulanteDrawer } from '../features/admision/components/ExpedientePostulanteDrawer';
 import type { Postulacion } from '../features/admision/types/postulacion.types';
 import type { DetalleEntrevista } from '../features/entrevistas/types/entrevistas.types';
-import { DICTAMEN_ENTREVISTA } from '../features/entrevistas/constants/entrevistas.constants';
+import { DICTAMEN_ENTREVISTA, TODAS_PREGUNTAS_GUIA } from '../features/entrevistas/constants/entrevistas.constants';
 import { postulacionesApi } from '../services/postulaciones.service';
 import { entrevistasApi } from '../services/entrevistas.service';
 import { useAuth } from '../features/auth/hooks/useAuth';
@@ -42,15 +42,30 @@ export function ExpedienteConsulta({ postulacionId, entrevistaId, onCerrar }: {
     <p role={error ? 'alert' : 'status'} className="text-sm text-cato-muted">{error || 'Cargando expediente…'}</p>
   </Modal>;
   const f = entrevista?.ficha;
+  const proyectosTxt = f?.proyectosSugeridos?.length
+    ? f.proyectosSugeridos.map((p, i) => `${i + 1}. ${p.nombre}`).join('\n')
+    : f?.proyectoReceptorSugeridoNombre;
+  const guiaTxt = f?.respuestasGuia
+    ? TODAS_PREGUNTAS_GUIA.filter((q) => f.respuestasGuia?.[q.id]?.trim())
+        .map((q) => `• ${q.texto}\n  ${f.respuestasGuia?.[q.id]}`)
+        .join('\n\n')
+    : null;
   const campos = f ? [
     ['Entrevistador', entrevista?.cita.catoliderNombre],
     ['Estado de la ficha', f.finalizadaEn ? 'Finalizada' : 'Borrador'],
-    ['Motivación', f.observacionesMotivacion], ['Transporte', f.manejoTransporte],
-    ['Disponibilidad semanal', f.tiempoSemanal], ['Compromiso', f.observacionesCompromiso],
-    ['Trabajo en equipo', f.observacionesTrabajoEquipo], ['Apertura religiosa (1–10)', f.aperturaReligiosaEscala],
-    ['Recomendaciones', f.observacionesRecomendaciones], ['Proyecto sugerido', f.proyectoReceptorSugeridoNombre],
+    ['Religión', f.religion],
+    ['Apertura religiosa (1–10)', f.aperturaReligiosaEscala],
+    ['Proyectos sugeridos', proyectosTxt],
     ['Veredicto', f.dictamen ? DICTAMEN_ENTREVISTA[f.dictamen].etiqueta : null],
     ['Horarios disponibles', f.horariosDisponibles.map((h) => h.dia + ': ' + h.horaInicio + ' – ' + h.horaFin).join('\n')],
+    ['Disponibilidad semanal', f.tiempoSemanal],
+    ['Notas y recomendaciones', f.observacionesRecomendaciones],
+    ...(guiaTxt ? [['Respuestas de la guía oficial', guiaTxt] as const] : [
+      ['Motivación', f.observacionesMotivacion],
+      ['Transporte', f.manejoTransporte],
+      ['Compromiso', f.observacionesCompromiso],
+      ['Trabajo en equipo', f.observacionesTrabajoEquipo],
+    ]),
   ] : [];
   return <ExpedientePostulanteDrawer postulacion={postulacion} abierto onCerrar={onCerrar} userRol={rol}
     soloLectura onActualizarEstado={async () => {}} contenidoEntrevista={

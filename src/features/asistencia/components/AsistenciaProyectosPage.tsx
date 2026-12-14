@@ -9,13 +9,14 @@ import {
   Lock,
   Loader2,
   AlertCircle,
+  Download,
   Users,
 } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
 import { Modal } from '../../../components/ui/Modal';
 import { useActiveSemester } from '../../../components/layout/active-semester';
 import { useAuth } from '../../auth/hooks/useAuth';
-import { mensajeDeError } from '../../../services/asistencia.service';
+import { asistenciaApi, mensajeDeError } from '../../../services/asistencia.service';
 import { useAsistenciaProyecto } from '../hooks/useAsistenciaProyecto';
 import { SelectorMes, mesActual } from './SelectorMes';
 import { EstadoAsistenciaBadge, TipoActividadBadge, formatoFecha } from './EstadoAsistenciaBadge';
@@ -34,6 +35,19 @@ export const AsistenciaProyectosPage: React.FC = () => {
   const [observando, setObservando] = useState<RegistroConVoluntario | null>(null);
   const [motivo, setMotivo] = useState('');
   const [procesando, setProcesando] = useState<number | null>(null);
+  const [descargandoVolId, setDescargandoVolId] = useState<number | null>(null);
+
+  const descargarPlanillaIndividual = async (voluntarioId: number) => {
+    if (!datos) return;
+    setDescargandoVolId(voluntarioId);
+    try {
+      await asistenciaApi.descargarPlanillaIndividual(voluntarioId, datos.proyecto.id, { mes, anio, semestre });
+    } catch (err: unknown) {
+      mostrar('error', mensajeDeError(err, 'No se pudo descargar la planilla individual.'));
+    } finally {
+      setDescargandoVolId(null);
+    }
+  };
 
   const proyectoNombre = proyectos.find((p) => p.id === proyectoId)?.nombre ?? 'Sin proyecto asignado';
   const bloqueado = Boolean(datos?.conciliado);
@@ -264,6 +278,7 @@ export const AsistenciaProyectosPage: React.FC = () => {
                     <th className="py-3 px-4">Horas del mes</th>
                     <th className="py-3 px-4">Horas del semestre</th>
                     <th className="py-3 px-4">Pendientes</th>
+                    <th className="py-3 px-4 text-right">Planilla individual</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-cato-border text-sm">
@@ -289,11 +304,23 @@ export const AsistenciaProyectosPage: React.FC = () => {
                       <td className="py-3 px-4 font-semibold">{v.horasMes} h</td>
                       <td className="py-3 px-4 font-bold text-cato-navy">{v.horasSemestre} h</td>
                       <td className="py-3 px-4">{v.pendientes}</td>
+                      <td className="py-3 px-4 text-right">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          isLoading={descargandoVolId === v.usuarioId}
+                          disabled={descargandoVolId !== null}
+                          onClick={() => void descargarPlanillaIndividual(v.usuarioId)}
+                          leftIcon={<Download className="w-3.5 h-3.5" />}
+                        >
+                          Planilla (.xlsx)
+                        </Button>
+                      </td>
                     </tr>
                   ))}
                   {datos.voluntarios.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-sm text-cato-muted">
+                      <td colSpan={7} className="py-8 text-center text-sm text-cato-muted">
                         No hay Catovoluntarios activos en este proyecto para la gestión {semestre}.
                       </td>
                     </tr>

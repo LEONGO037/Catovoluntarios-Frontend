@@ -7,6 +7,7 @@ import {
   Calendar,
   Users,
   AlertCircle,
+  Download,
   Loader2,
   Lock,
 } from 'lucide-react';
@@ -40,6 +41,19 @@ export const ReceptorAsistenciaPage: React.FC = () => {
   const [observando, setObservando] = useState<RegistroConVoluntario | null>(null);
   const [motivo, setMotivo] = useState('');
   const [procesando, setProcesando] = useState<number | null>(null);
+  const [descargandoVolId, setDescargandoVolId] = useState<number | null>(null);
+
+  const descargarPlanillaIndividual = async (voluntarioId: number) => {
+    if (!datos) return;
+    setDescargandoVolId(voluntarioId);
+    try {
+      await asistenciaApi.descargarPlanillaIndividual(voluntarioId, datos.proyecto.id, { mes, anio, semestre });
+    } catch (err: unknown) {
+      mostrar('error', mensajeDeError(err, 'No se pudo descargar la planilla individual.'));
+    } finally {
+      setDescargandoVolId(null);
+    }
+  };
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -288,6 +302,55 @@ export const ReceptorAsistenciaPage: React.FC = () => {
           </table>
         </div>
       </div>
+
+      {datos && datos.voluntarios.length > 0 && (
+        <div className="bg-white rounded-2xl border border-cato-border shadow-card overflow-hidden">
+          <div className="p-4 border-b border-cato-border flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-bold text-base text-cato-navy">Planillas Individuales de Pasajes del Mes</h2>
+              <p className="text-xs text-cato-muted">
+                Descarga la hoja individual en Excel para firma y sello del proyecto receptor.
+              </p>
+            </div>
+          </div>
+          <div className="overflow-x-auto" tabIndex={0}>
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-cato-canvas border-b border-cato-border text-xs uppercase text-cato-muted font-bold">
+                  <th className="py-3 px-4">Catovoluntario</th>
+                  <th className="py-3 px-4">Días del mes</th>
+                  <th className="py-3 px-4">Horas del mes</th>
+                  <th className="py-3 px-4 text-right">Planilla individual</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-cato-border text-sm">
+                {datos.voluntarios.map((v) => (
+                  <tr key={v.asignacionId} className="hover:bg-gray-50/70">
+                    <td className="py-3 px-4">
+                      <div className="font-bold text-cato-navy">{v.nombre}</div>
+                      <div className="text-xs text-cato-muted">{v.carrera || 'Carrera no registrada'}</div>
+                    </td>
+                    <td className="py-3 px-4 font-semibold">{v.diasPresencialesMes}</td>
+                    <td className="py-3 px-4 font-semibold">{v.horasMes} h</td>
+                    <td className="py-3 px-4 text-right">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        isLoading={descargandoVolId === v.usuarioId}
+                        disabled={descargandoVolId !== null}
+                        onClick={() => void descargarPlanillaIndividual(v.usuarioId)}
+                        leftIcon={<Download className="w-3.5 h-3.5" />}
+                      >
+                        Planilla (.xlsx)
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       <Modal
         isOpen={Boolean(observando)}
