@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '../../auth/hooks/useAuth';
+import { useActiveSemester } from '../../../components/layout/active-semester';
 import { KpiCards } from './KpiCards';
 import { QuotaStorageBar } from './QuotaStorageBar';
 import { SemaforoWidget } from './SemaforoWidget';
@@ -14,61 +15,65 @@ import { dashboardService } from '../../../services/dashboard.service';
 import { Download, RefreshCw } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
 
+interface DatosDashboard {
+  metrics: DashboardMetricsResponse;
+  cupos: CuposProyectosResponse;
+  semaforos: SemaforoOperativoResponse;
+  notifications: NotificacionUrgente[];
+}
+
+/** Gestión activa y mes en curso: nada de fechas fijas. */
+async function cargarDashboard(semestre: string): Promise<DatosDashboard> {
+  const hoy = new Date();
+  const mes = hoy.getMonth() + 1;
+  const anio = hoy.getFullYear();
+  const [metrics, cupos, semaforos, notifications] = await Promise.all([
+    dashboardService.getMetrics(semestre, mes, anio),
+    dashboardService.getCuposProyectos(semestre),
+    dashboardService.getSemaforoOperativo(mes, anio),
+    dashboardService.getNotificaciones(),
+  ]);
+  return { metrics, cupos, semaforos, notifications };
+}
+
 export const DashboardPastoral: React.FC = () => {
   const { user } = useAuth();
+  const semestreActivo = useActiveSemester();
   const [metrics, setMetrics] = useState<DashboardMetricsResponse | null>(null);
   const [cupos, setCupos] = useState<CuposProyectosResponse | null>(null);
   const [semaforos, setSemaforos] = useState<SemaforoOperativoResponse | null>(null);
   const [notifications, setNotifications] = useState<NotificacionUrgente[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const loadDashboardData = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const [m, c, s, n] = await Promise.all([
-        dashboardService.getMetrics('2/2026'),
-        dashboardService.getCuposProyectos('2/2026'),
-        dashboardService.getSemaforoOperativo('Noviembre 2026'),
-        dashboardService.getNotificaciones(),
-      ]);
-      setMetrics(m);
-      setCupos(c);
-      setSemaforos(s);
-      setNotifications(n);
-    } catch (err) {
-      console.error('Error al cargar datos del dashboard:', err);
-    } finally {
-      setIsLoading(false);
-    }
+  const aplicar = useCallback((d: DatosDashboard) => {
+    setMetrics(d.metrics);
+    setCupos(d.cupos);
+    setSemaforos(d.semaforos);
+    setNotifications(d.notifications);
   }, []);
+
+  const loadDashboardData = () => {
+    setIsLoading(true);
+    cargarDashboard(semestreActivo)
+      .then(aplicar)
+      .catch((err: unknown) => console.error('Error al cargar datos del dashboard:', err))
+      .finally(() => setIsLoading(false));
+  };
 
   useEffect(() => {
     let isMounted = true;
-    const fetchAll = async () => {
-      try {
-        const [m, c, s, n] = await Promise.all([
-          dashboardService.getMetrics('2/2026'),
-          dashboardService.getCuposProyectos('2/2026'),
-          dashboardService.getSemaforoOperativo('Noviembre 2026'),
-          dashboardService.getNotificaciones(),
-        ]);
-        if (isMounted) {
-          setMetrics(m);
-          setCupos(c);
-          setSemaforos(s);
-          setNotifications(n);
-          setIsLoading(false);
-        }
-      } catch (err) {
-        console.error('Error al cargar datos del dashboard:', err);
+    cargarDashboard(semestreActivo)
+      .then((d) => {
+        if (isMounted) aplicar(d);
+      })
+      .catch((err: unknown) => console.error('Error al cargar datos del dashboard:', err))
+      .finally(() => {
         if (isMounted) setIsLoading(false);
-      }
-    };
-    fetchAll();
+      });
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [semestreActivo, aplicar]);
 
   const handleExportReport = () => {
     const totalPost = metrics?.kpis?.totalPostulantes?.value ?? 0;
@@ -78,7 +83,7 @@ export const DashboardPastoral: React.FC = () => {
 
     const blob = new Blob(
       [
-        `PROGRAMA CATOVOLUNTARIOS UCB — GESTIÓN 2/2026\nReporte Ejecutivo Pastoral\nFecha: ${new Date().toLocaleDateString()}\nTotal Postulantes: ${totalPost}\nVoluntarios en Campo: ${activos}\nPólizas Validadas: ${polizas}\nHoras Mes: ${horas} h\n`,
+        `PROGRAMA CATOVOLUNTARIOS UCB — GESTIÓN ${metrics?.semestre ?? semestreActivo}\nReporte Ejecutivo Pastoral\nFecha: ${new Date().toLocaleDateString()}\nTotal Postulantes: ${totalPost}\nVoluntarios en Campo: ${activos}\nPólizas Validadas: ${polizas}\nHoras ${metrics?.periodo ?? 'del mes'}: ${horas} h\n`,
       ],
       { type: 'text/plain;charset=utf-8' },
     );
@@ -101,7 +106,7 @@ export const DashboardPastoral: React.FC = () => {
             </span>
             <span className="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-              Gestión 2/2026 en curso
+              Gestión {semestreActivo} en curso
             </span>
           </div>
 

@@ -14,7 +14,7 @@ import {
   type ConvocatoriaActual,
 } from '../../../services/gestiones.service';
 import { useActiveSemester } from '../../../components/layout/active-semester';
-import { ArrowLeft, ArrowRight, CalendarX2, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarX2, Mail, MapPin, Phone, RotateCw, Send } from 'lucide-react';
 
 interface PostulacionWizardProps {
   onFinalizar?: () => void;
@@ -48,6 +48,11 @@ export const PostulacionWizard: React.FC<PostulacionWizardProps> = ({
   const [verificandoConvocatoria, setVerificandoConvocatoria] = useState(true);
   const [convocatoria, setConvocatoria] = useState<ConvocatoriaActual | null>(null);
 
+  // Si no se puede consultar la convocatoria no se asume que está abierta:
+  // se muestra un error con opción de reintentar.
+  const [errorConvocatoria, setErrorConvocatoria] = useState(false);
+  const [intentoConvocatoria, setIntentoConvocatoria] = useState(0);
+
   useEffect(() => {
     let vigente = true;
     gestionesService
@@ -56,17 +61,7 @@ export const PostulacionWizard: React.FC<PostulacionWizardProps> = ({
         if (vigente) setConvocatoria(res);
       })
       .catch(() => {
-        // Fallback seguro si no se pudo consultar: permite mostrar el formulario usando activeSemester
-        if (vigente) {
-          setConvocatoria({
-            abierta: true,
-            codigo: activeSemester,
-            nombre: `Gestión ${activeSemester}`,
-            fechaInicioConvocatoria: null,
-            fechaFinConvocatoria: null,
-            mensaje: '',
-          });
-        }
+        if (vigente) setErrorConvocatoria(true);
       })
       .finally(() => {
         if (vigente) setVerificandoConvocatoria(false);
@@ -74,7 +69,13 @@ export const PostulacionWizard: React.FC<PostulacionWizardProps> = ({
     return () => {
       vigente = false;
     };
-  }, [activeSemester]);
+  }, [activeSemester, intentoConvocatoria]);
+
+  const reintentarConvocatoria = () => {
+    setErrorConvocatoria(false);
+    setVerificandoConvocatoria(true);
+    setIntentoConvocatoria((n) => n + 1);
+  };
 
   const gestionConvocatoria = convocatoria?.codigo || activeSemester;
 
@@ -119,6 +120,36 @@ export const PostulacionWizard: React.FC<PostulacionWizardProps> = ({
           <p className="text-sm font-semibold text-cato-navy">
             Verificando periodo de convocatoria vigente...
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (errorConvocatoria) {
+    return (
+      <div className="max-w-2xl mx-auto py-16 px-4">
+        <div
+          role="alert"
+          className="cato-card border border-rose-200 p-8 sm:p-10 shadow-lg text-center space-y-4"
+        >
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center">
+            <CalendarX2 className="w-7 h-7" />
+          </div>
+          <h2 className="text-xl font-black text-cato-navy">
+            No pudimos verificar la convocatoria
+          </h2>
+          <p className="text-sm text-cato-muted">
+            Revisa tu conexión e inténtalo de nuevo. No es posible enviar la postulación sin
+            confirmar que la convocatoria está abierta.
+          </p>
+          <button
+            type="button"
+            onClick={reintentarConvocatoria}
+            className="inline-flex items-center gap-2 rounded-xl bg-cato-navy px-5 py-2.5 text-sm font-bold text-white hover:opacity-90"
+          >
+            <RotateCw className="w-4 h-4" />
+            Reintentar
+          </button>
         </div>
       </div>
     );

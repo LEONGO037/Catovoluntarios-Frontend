@@ -48,6 +48,8 @@ export const ReceptorCertificadosPage: React.FC = () => {
   const [selectedVolId, setSelectedVolId] = useState<string>('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [observaciones, setObservaciones] = useState<string>('');
+  /** Calificación de la institución al voluntario (1–5); '' = sin calificar. Alimenta el ranking de Base Madre. */
+  const [calificacion, setCalificacion] = useState<string>('');
   const [subiendoFormulario, setSubiendoFormulario] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [toast, setToast] = useState<{ tipo: 'success' | 'error'; mensaje: string } | null>(null);
@@ -103,6 +105,7 @@ export const ReceptorCertificadosPage: React.FC = () => {
     volId: number,
     file: File,
     obsText?: string,
+    calificacionInstitucion?: string,
   ): Promise<boolean> => {
     const esPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
     if (!esPdf) {
@@ -122,6 +125,9 @@ export const ReceptorCertificadosPage: React.FC = () => {
     formData.append('semestre', semestreActivo);
     if (obsText?.trim()) {
       formData.append('observaciones', obsText.trim());
+    }
+    if (calificacionInstitucion) {
+      formData.append('calificacionInstitucion', calificacionInstitucion);
     }
 
     const nuevoCert = await semaforosService.subirCertificadoFundacion(formData);
@@ -151,10 +157,11 @@ export const ReceptorCertificadosPage: React.FC = () => {
 
     setSubiendoFormulario(true);
     try {
-      const ok = await subirPdfParaVoluntario(Number(selectedVolId), selectedFile, observaciones);
+      const ok = await subirPdfParaVoluntario(Number(selectedVolId), selectedFile, observaciones, calificacion);
       if (ok) {
         setSelectedFile(null);
         setObservaciones('');
+        setCalificacion('');
         if (fileInputRef.current) fileInputRef.current.value = '';
       }
     } catch (err: any) {
@@ -365,6 +372,28 @@ export const ReceptorCertificadosPage: React.FC = () => {
                 placeholder="Ej. Participación destacada, 60h"
                 className="w-full px-3 py-2 text-sm border border-cato-border rounded-xl bg-white text-cato-navy focus:outline-none focus:ring-2 focus:ring-cato-gold/40"
               />
+            </div>
+
+            <div>
+              <label
+                htmlFor="input-calificacion-cert"
+                className="block text-xs font-bold text-cato-navy mb-1.5"
+              >
+                Calificación de la institución (opcional)
+              </label>
+              <select
+                id="input-calificacion-cert"
+                value={calificacion}
+                onChange={(e) => setCalificacion(e.target.value)}
+                className="w-full px-3 py-2 text-sm border border-cato-border rounded-xl bg-white text-cato-navy focus:outline-none focus:ring-2 focus:ring-cato-gold/40"
+              >
+                <option value="">Sin calificar</option>
+                <option value="5">5 · Excelente</option>
+                <option value="4">4 · Muy bueno</option>
+                <option value="3">3 · Bueno</option>
+                <option value="2">2 · Regular</option>
+                <option value="1">1 · Insuficiente</option>
+              </select>
             </div>
           </div>
 
