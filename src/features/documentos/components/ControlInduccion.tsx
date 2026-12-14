@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { Modal } from '../../../components/ui/Modal';
 import { useActiveSemester } from '../../../components/layout/active-semester';
+import { useAuth } from '../../auth/hooks/useAuth';
 import { documentosService } from '../../../services/documentos.service';
 import type {
   EstadoInduccion,
@@ -80,6 +81,10 @@ export function ControlInduccion() {
 }
 
 function ControlPorSemestre({ semestre }: { semestre: string }) {
+  const { user } = useAuth();
+  const nombreUsuarioActual = user
+    ? [user.nombres, user.primerApellido, user.segundoApellido].filter(Boolean).join(' ').trim()
+    : '';
   const [data, setData] = useState<ParticipantesInduccion>();
   const [sesiones, setSesiones] = useState<SesionInduccion[]>([]);
   const [proyectos, setProyectos] = useState<{ id: number; nombre: string }[]>([]);
@@ -559,7 +564,12 @@ function ControlPorSemestre({ semestre }: { semestre: string }) {
           </label>
           <label className={etiqueta}>
             Facilitador
-            <input name="facilitador" className={campo} defaultValue={sesionEditando?.facilitador ?? ''} placeholder="Nombre del facilitador o Catolíder" />
+            <input
+              name="facilitador"
+              className={campo}
+              defaultValue={sesionEditando?.facilitador ?? nombreUsuarioActual}
+              placeholder="Nombre del facilitador o Catolíder"
+            />
           </label>
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" disabled={saving} onClick={() => { setModalSesionAbierto(false); setSesionEditando(null); }}>

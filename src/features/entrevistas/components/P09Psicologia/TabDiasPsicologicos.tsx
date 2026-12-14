@@ -2,7 +2,7 @@ import { useState, type FC } from 'react';
 import { CalendarDays, Download, Pencil, UserMinus, UserPlus } from 'lucide-react';
 import { AlertBanner } from '../../../../components/feedback/AlertBanner';
 import { Button } from '../../../../components/ui/Button';
-import { NUMEROS_DIA_PSICOLOGICO } from '../../constants/entrevistas.constants';
+import { DICTAMEN_ENTREVISTA, NUMEROS_DIA_PSICOLOGICO } from '../../constants/entrevistas.constants';
 import { useDiasPsicologia } from '../../hooks/useDiasPsicologia';
 import { usePostulantesPsicologia } from '../../hooks/useInformesPsicologicos';
 import type { DiaPsicologia, PostulantePsicologia } from '../../types/entrevistas.types';
@@ -72,9 +72,9 @@ export const TabDiasPsicologicos: FC<TabDiasPsicologicosProps> = ({ puedeDefinir
 
       <section className="cato-card space-y-4">
         <header>
-          <h2 className="text-lg">Postulantes Aptos sin día asignado</h2>
+          <h2 className="text-lg">Postulantes elegibles sin día asignado</h2>
           <p className="text-xs text-cato-muted">
-            Solo aparecen quienes tienen la entrevista finalizada con veredicto Apto.
+            Incluye postulantes con entrevista finalizada en estado Apto u Observado.
           </p>
         </header>
         <EstadoCarga cargando={aptos.cargando && !aptos.datos} error={aptos.error} onReintentar={aptos.recargar} />
@@ -85,13 +85,20 @@ export const TabDiasPsicologicos: FC<TabDiasPsicologicosProps> = ({ puedeDefinir
               : 'Administración Pastoral todavía no definió los días psicológicos de esta gestión.'}
           </AlertBanner>
         ) : sinDia.length === 0 ? (
-          <p className="text-sm text-cato-muted">Todos los postulantes Aptos ya tienen un día asignado.</p>
+          <p className="text-sm text-cato-muted">Todos los postulantes elegibles ya tienen un día asignado.</p>
         ) : (
           <ul className="divide-y divide-cato-border">
             {sinDia.map((p) => (
               <li key={p.postulacionId} className="py-3 flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-cato-text">{p.nombreCompleto}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-medium text-cato-text">{p.nombreCompleto}</p>
+                    {p.dictamenEntrevista === 'RECOMENDADO_CON_OBSERVACION' && (
+                      <span className={DICTAMEN_ENTREVISTA.RECOMENDADO_CON_OBSERVACION.clase}>
+                        Entrevista: {DICTAMEN_ENTREVISTA.RECOMENDADO_CON_OBSERVACION.etiqueta}
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs text-cato-muted">
                     CI {p.ci} · {p.carrera}
                   </p>

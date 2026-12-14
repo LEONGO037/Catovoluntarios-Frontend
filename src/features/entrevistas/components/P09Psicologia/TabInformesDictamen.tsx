@@ -14,7 +14,7 @@ export const TabInformesDictamen: FC = () => {
         <div>
           <h2 className="text-lg">Informes y Dictamen</h2>
           <p className="text-xs text-cato-muted">
-            Solo postulantes con veredicto de entrevista Apto. Aprobado u Observado activan la cuenta de Catovoluntario.
+            Postulantes con entrevista finalizada (Apto u Observado). Aprobado u Observado activan la cuenta de Catovoluntario.
           </p>
         </div>
         <label className="relative w-full sm:w-72">

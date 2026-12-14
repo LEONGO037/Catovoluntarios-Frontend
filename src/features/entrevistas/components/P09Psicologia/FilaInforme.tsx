@@ -7,6 +7,7 @@ import { psicologiaApi } from '../../../../services/psicologia.service';
 import { cn } from '../../../../utils/cn';
 import {
   ACCEPT_INFORME,
+  DICTAMEN_ENTREVISTA,
   DICTAMEN_PSICOLOGICO,
   OPCIONES_DICTAMEN_PSICOLOGICO,
 } from '../../constants/entrevistas.constants';
@@ -89,7 +90,14 @@ export const FilaInforme: FC<FilaInformeProps> = ({ postulante, onGuardado }) =>
     <li className="py-4 space-y-3" data-testid={`informe-${postulante.postulacionId}`}>
       <div className="flex flex-col lg:flex-row lg:items-center gap-3">
         <div className="flex-1 min-w-0">
-          <p className="font-medium text-cato-text">{postulante.nombreCompleto}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-medium text-cato-text">{postulante.nombreCompleto}</p>
+            {postulante.dictamenEntrevista === 'RECOMENDADO_CON_OBSERVACION' && (
+              <span className={DICTAMEN_ENTREVISTA.RECOMENDADO_CON_OBSERVACION.clase}>
+                Entrevista: {DICTAMEN_ENTREVISTA.RECOMENDADO_CON_OBSERVACION.etiqueta}
+              </span>
+            )}
+          </div>
           <p className="text-xs text-cato-muted">
             CI {postulante.ci} · {postulante.carrera}
             {postulante.diaPsicologia ? ` · Día psicológico ${postulante.diaPsicologia.numero}` : ' · Sin día asignado'}

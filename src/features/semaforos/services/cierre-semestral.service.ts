@@ -47,6 +47,7 @@ export interface CandidatoPostulacionPremio {
   proyecto: string;
   horasSemestre: number;
   score: number;
+  elegiblePremio?: boolean;
   evaluacionesCount: number;
   postulado: boolean;
   estadoPostulacion: 'POSTULADO' | 'OTORGADO' | 'NO_OTORGADO' | null;

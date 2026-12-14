@@ -215,6 +215,7 @@ export interface EvaluacionVista {
 /** Postulante con veredicto de entrevista Apto (etapa psicológica). */
 export interface PostulantePsicologia extends PostulanteCita {
   entrevistaId: number;
+  dictamenEntrevista?: DictamenEntrevista | null;
   fechaEntrevista: string;
   diaPsicologia: { id: number; numero: number; fecha: string } | null;
   evaluacion: EvaluacionVista | null;

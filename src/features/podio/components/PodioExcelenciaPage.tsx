@@ -120,7 +120,10 @@ export const PodioExcelenciaPage: React.FC = () => {
 
       setGanadores(dataRanking.podio.map(formatearRanking));
       if (dataPostulaciones) {
-        setRanking(dataPostulaciones.candidatos.map(formatearCandidato));
+        const candidatosVisibles = isCatolider
+          ? dataPostulaciones.candidatos.filter((c) => c.score >= 8.5)
+          : dataPostulaciones.candidatos;
+        setRanking(candidatosVisibles.map(formatearCandidato));
         setFormula(dataPostulaciones.formula);
       } else {
         setRanking(dataRanking.podio.map(formatearRanking));
@@ -272,7 +275,7 @@ export const PodioExcelenciaPage: React.FC = () => {
             {canAward
               ? 'Revisa los voluntarios postulados por los Catolíderes (ordenados por mejor promedio) y decide quiénes reciben premio.'
               : isCatolider
-                ? 'Visualiza a los voluntarios de tu proyecto del mejor al peor promedio y elige a quiénes postular para premio.'
+                ? 'Se muestran únicamente los voluntarios de tu proyecto con promedio ≥ 8.5 (nivel Morado) para elegir a quiénes postular.'
                 : 'Consulta el cuadro de honor semestral y verifica tu posición en el Podio de Excelencia.'}
           </p>
         </div>
@@ -347,14 +350,14 @@ export const PodioExcelenciaPage: React.FC = () => {
             {canAward
               ? `Aún no hay voluntarios postulados para premio en ${semestreActivo}`
               : isCatolider
-                ? `No hay voluntarios asignados a tu proyecto en ${semestreActivo}`
+                ? `No hay voluntarios elegibles (promedio ≥ 8.5) en tu proyecto en ${semestreActivo}`
                 : `No se registran reconocimientos para el semestre ${semestreActivo}`}
           </h3>
           <p className="text-xs text-cato-muted mt-1 max-w-md mx-auto">
             {canAward
               ? 'Cuando los Catolíderes postulen a sus voluntarios destacados, aparecerán aquí ordenados por promedio para tu decisión.'
               : isCatolider
-                ? 'Cuando tengas catovoluntarios asignados a tu proyecto, aparecerán ordenados por promedio de semáforo para que elijas a quiénes postular.'
+                ? 'Solo los voluntarios con promedio igual o superior a 8.5 en el semáforo mensual son elegibles para postulación a premio.'
                 : 'Pastoral todavía no confirmó reconocimientos para esta gestión.'}
           </p>
         </div>
@@ -460,7 +463,7 @@ export const PodioExcelenciaPage: React.FC = () => {
                     {canAward
                       ? `Postulados por Catolíderes · ${semestreActivo}`
                       : isCatolider
-                        ? `Voluntarios de tu Proyecto (Mejor a Peor Promedio) · ${semestreActivo}`
+                        ? `Voluntarios Elegibles para Premio (Promedio ≥ 8.5) · ${semestreActivo}`
                         : `Reconocimientos confirmados · ${semestreActivo}`}
                   </h2>
                 </div>
