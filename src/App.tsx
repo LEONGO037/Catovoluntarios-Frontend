@@ -48,6 +48,7 @@ import { P21FeedbackCertificados } from './features/semaforos/components/P21Feed
 
 // M01: Gestiones y Convocatoria — Leonardo Delgado
 import { GestionesAdminPage } from './features/gestiones/components/GestionesAdminPage';
+import { ConfiguracionSistemaPage } from './features/configuracion/components/ConfiguracionSistemaPage';
 
 // Nuevas Vistas Segmentadas: Podio de Excelencia y Encargado Proyecto Receptor
 import { PodioExcelenciaPage } from './features/podio/components/PodioExcelenciaPage';
@@ -108,6 +109,16 @@ export function App() {
               <RutaPorRol roles={['ADMIN_PASTORAL']}>
                 <AppShell>
                   <GestionesAdminPage />
+                </AppShell>
+              </RutaPorRol>
+            }
+          />
+          <Route
+            path="/configuracion"
+            element={
+              <RutaPorRol roles={['ADMIN_PASTORAL']}>
+                <AppShell>
+                  <ConfiguracionSistemaPage />
                 </AppShell>
               </RutaPorRol>
             }

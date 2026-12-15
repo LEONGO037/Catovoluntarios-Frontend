@@ -153,10 +153,10 @@ const ProjectFormContent: React.FC<ProjectFormContentProps> = ({
   const [fechaInicio, setFechaInicio] = useState(
     projectToEdit?.fecha_inicio_convenio ||
       selectedInstObj?.fecha_inicio_convenio ||
-      '2026-02-01'
+      ''
   );
   const [fechaFin, setFechaFin] = useState(
-    projectToEdit?.fecha_fin_convenio || selectedInstObj?.fecha_fin_convenio || '2026-12-15'
+    projectToEdit?.fecha_fin_convenio || selectedInstObj?.fecha_fin_convenio || ''
   );
 
   const initialPoblaciones = isEditing
@@ -244,8 +244,8 @@ const ProjectFormContent: React.FC<ProjectFormContentProps> = ({
       setSupervisor('');
       setTelefono('');
       setCorreo('');
-      setFechaInicio('2026-02-01');
-      setFechaFin('2026-12-15');
+      setFechaInicio('');
+      setFechaFin('');
     } else if (instituciones.length > 0) {
       handleSelectExistingInstitution(instituciones[0].id);
     }

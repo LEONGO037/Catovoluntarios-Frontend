@@ -1,11 +1,12 @@
 import { WorkspaceDialog } from '../../../components/ui/WorkspaceDialog';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   Copy,
   Check,
   MessageSquare,
 } from 'lucide-react';
+import { parametrosService } from '../../../services/parametros.service';
 
 interface ModalExitoProps {
   codigoPostulacion: string;
@@ -20,6 +21,18 @@ export const ModalExitoPostulacion: React.FC<ModalExitoProps> = ({
   onCerrar,
 }) => {
   const [copiado, setCopiado] = useState(false);
+  const [whatsappUrl, setWhatsappUrl] = useState('');
+
+  useEffect(() => {
+    parametrosService
+      .obtenerPublicos()
+      .then((p) => {
+        if (p['postulacion.whatsapp_grupo_url']) {
+          setWhatsappUrl(p['postulacion.whatsapp_grupo_url']);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const [errorCopia, setErrorCopia] = useState(false);
   const copiarCodigo = async () => {
@@ -84,26 +97,27 @@ export const ModalExitoPostulacion: React.FC<ModalExitoProps> = ({
           </p>
         </div>
 
-        {/* Acceso a Grupo de WhatsApp Exclusivo para Postulantes */}
-        <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-left mb-6 space-y-2">
-          <div className="flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-emerald-700" />
-            <h4 className="text-xs font-bold text-emerald-900 uppercase tracking-wide">
-              Canal de Comunicación Oficial
-            </h4>
+        {whatsappUrl && (
+          <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-left mb-6 space-y-2">
+            <div className="flex items-center gap-2">
+              <MessageSquare className="w-4 h-4 text-emerald-700" />
+              <h4 className="text-xs font-bold text-emerald-900 uppercase tracking-wide">
+                Canal de Comunicación Oficial
+              </h4>
+            </div>
+            <p className="text-xs text-emerald-800 leading-relaxed">
+              Te invitamos a unirte al <strong>Grupo de WhatsApp Oficial de Postulantes</strong> para recibir las fechas y horarios de entrevistas personales.
+            </p>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center justify-center gap-2 shadow-sm transition-colors mt-1"
+            >
+              <MessageSquare className="w-4 h-4" /> Unirme al Grupo de WhatsApp
+            </a>
           </div>
-          <p className="text-xs text-emerald-800 leading-relaxed">
-            Te invitamos a unirte al <strong>Grupo de WhatsApp Oficial de Postulantes</strong> para recibir las fechas y horarios de entrevistas personales.
-          </p>
-          <a
-            href="https://chat.whatsapp.com/CatovoluntariosPostulantes2026"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center justify-center gap-2 shadow-sm transition-colors mt-1"
-          >
-            <MessageSquare className="w-4 h-4" /> Unirme al Grupo de WhatsApp
-          </a>
-        </div>
+        )}
 
         {/* Botón de cierre */}
         <button

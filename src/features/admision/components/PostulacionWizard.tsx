@@ -9,6 +9,7 @@ import { Step4Consentimiento } from './Step4Consentimiento';
 import { ModalExitoPostulacion } from './ModalExitoPostulacion';
 import { NotificationModal } from '../../../components/feedback/NotificationModal';
 import { postulacionesApi } from '../../../services/postulaciones.service';
+import { parametrosService } from '../../../services/parametros.service';
 import {
   gestionesService,
   type ConvocatoriaActual,
@@ -52,6 +53,11 @@ export const PostulacionWizard: React.FC<PostulacionWizardProps> = ({
   // se muestra un error con opción de reintentar.
   const [errorConvocatoria, setErrorConvocatoria] = useState(false);
   const [intentoConvocatoria, setIntentoConvocatoria] = useState(0);
+  const [contacto, setContacto] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    parametrosService.obtenerPublicos().then(setContacto).catch(() => {});
+  }, []);
 
   useEffect(() => {
     let vigente = true;
@@ -190,15 +196,15 @@ export const PostulacionWizard: React.FC<PostulacionWizardProps> = ({
             <div className="pt-1 space-y-1 text-cato-navy font-medium">
               <p className="flex items-center gap-2">
                 <MapPin className="w-3.5 h-3.5 text-cato-gold shrink-0" />
-                Campus UCB — Calle 2 de Obrajes, Edificio Pastoral
+                {contacto['portal.contacto_direccion'] || 'Campus UCB — Calle 2 de Obrajes, Edificio Pastoral'}
               </p>
               <p className="flex items-center gap-2">
                 <Phone className="w-3.5 h-3.5 text-cato-gold shrink-0" />
-                WhatsApp Pastoral: +591 71523489
+                WhatsApp Pastoral: {contacto['portal.contacto_telefono'] || '+591 71523489'}
               </p>
               <p className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-cato-gold shrink-0" />
-                pastoral.lapaz@ucb.edu.bo
+                {contacto['portal.contacto_correo'] || 'pastoral.lapaz@ucb.edu.bo'}
               </p>
             </div>
           </div>

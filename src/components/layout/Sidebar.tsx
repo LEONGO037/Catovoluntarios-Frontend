@@ -34,6 +34,7 @@ import { DatabaseIcon } from '@phosphor-icons/react/dist/csr/Database';
 import { TrophyIcon } from '@phosphor-icons/react/dist/csr/Trophy';
 import { IdentificationCardIcon } from '@phosphor-icons/react/dist/csr/IdentificationCard';
 import { HouseIcon } from '@phosphor-icons/react/dist/csr/House';
+import { GearSixIcon } from '@phosphor-icons/react/dist/csr/GearSix';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 import { RoleBadge } from '../feedback/RoleBadge';
 import type { UserRole } from '../../types/auth.types';
@@ -94,6 +95,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           to: '/gestiones',
           label: 'Gestiones y Convocatoria',
           icon: CalendarDotsIcon,
+          roles: ['ADMIN_PASTORAL'],
+        },
+        {
+          to: '/configuracion',
+          label: 'Configuración del Sistema',
+          icon: GearSixIcon,
           roles: ['ADMIN_PASTORAL'],
         },
       ],

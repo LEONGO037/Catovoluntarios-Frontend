@@ -199,73 +199,82 @@ function SolicitudesCertificados({ semestre }: { semestre: string }) {
                 </div>
 
                 {/* Encabezado Institucional */}
-                <div className="space-y-1">
-                  <p className="text-xs font-extrabold uppercase tracking-widest text-cato-navy/70">
-                    UNIVERSIDAD CATÓLICA BOLIVIANA "SAN PABLO"
-                  </p>
-                  <p className="text-xs font-bold text-amber-700 uppercase tracking-wider">
-                    DEPARTAMENTO REGIONAL DE PASTORAL UNIVERSITARIA · LA PAZ
+                <div className="space-y-1.5">
+                  <p className="text-xs font-extrabold uppercase tracking-widest text-cato-navy">
+                    EL SUSCRITO DIRECTOR DE PASTORAL DE SEDE LA PAZ
                   </p>
                   <div className="w-20 h-0.5 bg-cato-gold mx-auto my-2" />
                   <h2 className="text-xl sm:text-2xl font-serif font-black text-cato-navy tracking-tight pt-1">
-                    CERTIFICADO DE CULMINACIÓN DE VOLUNTARIADO
+                    CERTIFICA:
                   </h2>
                 </div>
 
                 {/* Cuerpo del Diploma */}
-                <div className="space-y-3 max-w-xl mx-auto text-sm text-slate-800 leading-relaxed">
-                  <p className="text-xs text-cato-muted font-medium">Se confiere el presente testimonio a:</p>
-                  <h3 className="text-2xl sm:text-3xl font-black text-cato-navy font-serif uppercase tracking-wide border-b-2 border-amber-200 pb-2 inline-block px-4">
-                    {certificadoOficial.nombreCompleto}
-                  </h3>
-                  <p className="text-xs text-slate-600 font-semibold">
-                    C.I. {certificadoOficial.ci} · Estudiante de la Carrera de{' '}
-                    <strong className="text-cato-navy">{certificadoOficial.carrera}</strong>
+                <div className="space-y-4 max-w-2xl mx-auto text-sm text-slate-800 leading-relaxed text-justify">
+                  <p>
+                    Que el/la estudiante{' '}
+                    <strong className="text-cato-navy uppercase">{certificadoOficial.nombreCompleto}</strong>, con cédula de identidad N°{' '}
+                    <strong>{certificadoOficial.ci}</strong>, de la carrera de{' '}
+                    <strong className="text-cato-navy">{certificadoOficial.carrera || 'Pregrado UCB'}</strong>, participó del Programa de{' '}
+                    <strong className="text-cato-navy">CATOVOLUNTARIOS</strong>, cumpliendo un total de{' '}
+                    <strong className="text-cato-navy">{certificadoOficial.horasCumplidas} horas</strong> de acción voluntaria,{' '}
+                    {certificadoOficial.periodoTexto || `durante el semestre ${semestre}`}, lo que lo/la califica como{' '}
+                    <strong className="text-cato-navy">
+                      {certificadoOficial.nivelTexto || 'CATOVOLUNTARIO/A'}
+                    </strong>
+                    . Su servicio se desarrolló en los siguientes ámbitos:
                   </p>
 
-                  <p className="pt-2 text-xs text-slate-700 leading-normal text-justify sm:text-center">
-                    Por haber culminado con madurez humana, compromiso ético y vocación solidaria el
-                    Programa de Voluntariado <strong className="text-cato-navy">"Catovoluntarios"</strong>{' '}
-                    durante el Semestre <strong className="text-cato-navy">{semestre}</strong>, prestando sus servicios
-                    en el Proyecto Receptor:
-                  </p>
+                  <ul className="list-disc pl-6 space-y-1.5 text-xs sm:text-sm text-slate-700">
+                    {(certificadoOficial.ambitos && certificadoOficial.ambitos.length > 0
+                      ? certificadoOficial.ambitos
+                      : [{ proyecto: certificadoOficial.proyectoReceptor, gestiones: [semestre], actividades: certificadoOficial.actividadesRealizadas }]
+                    ).map((amb, i) => (
+                      <li key={i}>
+                        <strong className="text-cato-navy">{amb.proyecto}</strong>
+                        {amb.gestiones.length > 0 ? ` (${amb.gestiones.join(', ')})` : ''}
+                        {amb.actividades ? `: ${amb.actividades}` : '.'}
+                      </li>
+                    ))}
+                  </ul>
 
-                  <div className="bg-amber-50/80 border border-amber-200 rounded-xl py-2 px-4 inline-block font-extrabold text-sm text-cato-navy">
-                    "{certificadoOficial.proyectoReceptor}"
-                  </div>
+                  {certificadoOficial.gestionesCatolider && certificadoOficial.gestionesCatolider.length > 0 && (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3.5 text-xs space-y-1">
+                      <p className="font-bold text-cato-navy">
+                        Además, se desempeñó como CATOLÍDER en la(s) gestión(es) {certificadoOficial.gestionesCatolider.join(', ')}, apoyando en la gestión, difusión, selección, formación y seguimiento de voluntarios.
+                      </p>
+                    </div>
+                  )}
 
-                  <p className="text-xs text-slate-700">
-                    Acreditando un total de{' '}
-                    <span className="font-black text-base text-cato-navy underline decoration-cato-gold decoration-2">
-                      {certificadoOficial.horasCumplidas} HORAS CRONOLÓGICAS
-                    </span>{' '}
-                    de servicio efectivo en campo a favor de la comunidad.
+                  <p className="text-xs sm:text-sm text-slate-700">
+                    Es para la Pastoral un placer contar con su apoyo como parte del equipo de voluntarios, demostrando puntualidad, responsabilidad, compromiso, honestidad y dedicación en las labores encomendadas.
                   </p>
 
                   {/* Mención Honorífica si aplica */}
                   {certificadoOficial.distincionPremio && (
-                    <div className="pt-2 flex items-center justify-center gap-1.5 text-xs font-black text-amber-800 bg-amber-100/80 border border-amber-300 py-1.5 px-4 rounded-full max-w-md mx-auto">
+                    <div className="pt-1 flex items-center justify-center gap-1.5 text-xs font-black text-amber-800 bg-amber-100/80 border border-amber-300 py-1.5 px-4 rounded-full max-w-md mx-auto">
                       <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
                       <span>Distinción Especial: {certificadoOficial.distincionPremio}</span>
                     </div>
                   )}
+
+                  <p className="text-xs sm:text-sm text-slate-700">
+                    Es cuanto se certifica, en honor a la verdad, para los fines que el/la interesado/a considere convenientes.
+                  </p>
+                  <p className="text-right text-xs font-bold text-cato-navy">
+                    La Paz, {certificadoOficial.fechaEmision}
+                  </p>
                 </div>
 
-                {/* Firmas de Autoridades de Pastoral */}
-                <div className="pt-8 grid grid-cols-2 gap-8 max-w-lg mx-auto text-center border-t border-slate-200">
-                  <div className="space-y-1">
-                    <div className="w-36 h-0.5 bg-slate-400 mx-auto" />
-                    <p className="text-xs font-black text-cato-navy">Pbro. Lic. Coordinador</p>
-                    <p className="text-xs text-cato-muted">Director de Pastoral Universitaria</p>
-                    <p className="text-xs text-slate-400">U.C.B. Regional La Paz</p>
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="w-36 h-0.5 bg-slate-400 mx-auto" />
-                    <p className="text-xs font-black text-cato-navy">Director de Pastoral de Sede La Paz UCB</p>
-                    <p className="text-xs text-cato-muted">Programa Catovoluntarios</p>
-                    <p className="text-xs text-slate-400">Regional La Paz, {certificadoOficial.fechaEmision}</p>
-                  </div>
+                {/* Firma Oficial de Pastoral */}
+                <div className="pt-6 max-w-sm mx-auto text-center border-t border-slate-200 space-y-1">
+                  <div className="w-48 h-0.5 bg-slate-400 mx-auto" />
+                  <p className="text-xs font-black text-cato-navy">
+                    {certificadoOficial.firmanteNombre || 'Fr. Armando Roberto Sejas Escalera OCD'}
+                  </p>
+                  <p className="text-xs text-cato-muted">
+                    {certificadoOficial.firmanteCargo || 'Director Pastoral de Sede La Paz'}
+                  </p>
                 </div>
               </div>
             )}

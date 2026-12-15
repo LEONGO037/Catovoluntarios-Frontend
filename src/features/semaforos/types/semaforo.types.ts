@@ -143,7 +143,13 @@ export interface PlantillaCertificado {
   proyectoReceptor: string;
   semestre: string;
   horasCumplidas: number;
+  nivelTexto?: string;
+  periodoTexto?: string;
+  ambitos?: { proyecto: string; gestiones: string[]; actividades?: string }[];
+  gestionesCatolider?: string[];
   fechaEmision: string;
+  firmanteNombre?: string;
+  firmanteCargo?: string;
   distincionPremio?: string;
   premios?: PremioHistorico[];
   certificadosFundacion?: {

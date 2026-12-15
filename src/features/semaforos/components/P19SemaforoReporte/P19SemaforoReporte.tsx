@@ -23,8 +23,8 @@ import type {
 export const P19SemaforoReporte: React.FC = () => {
   const { user } = useAuth();
   const semestreActivo = useActiveSemester();
-  const anioActivo = parseInt(semestreActivo.split('/')[1] || '2026', 10);
-  const [proyectoId, setProyectoId] = useState<number>(user?.proyectoAsignadoId || 4);
+  const anioActivo = parseInt(semestreActivo.split('/')[1] || String(new Date().getFullYear()), 10);
+  const [proyectoId, setProyectoId] = useState<number>(user?.proyectoAsignadoId ?? 0);
   const [listaProyectos, setListaProyectos] = useState<{ id: number; nombre: string }[]>([]);
   const meses = semestreActivo.startsWith('1/')
     ? ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio']
@@ -72,7 +72,11 @@ export const P19SemaforoReporte: React.FC = () => {
 
   // Cargar datos
   const cargarDatos = useCallback(async () => {
-    if (!proyectoId) return;
+    if (!proyectoId) {
+      setVoluntarios([]);
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     setNotificacion(null);
     setVoluntarios([]);
@@ -224,7 +228,7 @@ export const P19SemaforoReporte: React.FC = () => {
             className="w-full text-xs font-medium border border-cato-border rounded-lg p-2 bg-slate-50 focus:border-cato-navy focus:bg-white"
           >
             {listaProyectos.length === 0 ? (
-              <option value={1}>Sin proyectos registrados</option>
+              <option value="">Sin proyectos registrados</option>
             ) : (
               listaProyectos.map((p) => (
                 <option key={p.id} value={p.id}>

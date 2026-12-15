@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PublicNavbar } from '../../../components/layout/PublicNavbar';
 import { HeroSection } from './HeroSection';
 import { CicloEtapasSection } from './CicloEtapasSection';
@@ -8,10 +8,16 @@ import { VideoSecradModal } from './VideoSecradModal';
 import { Mail, Phone, MapPin, Sparkles, ArrowRight, Play } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button';
+import { parametrosService } from '../../../services/parametros.service';
 
 export const LandingPage: React.FC = () => {
   const [showVideoModal, setShowVideoModal] = useState(false);
+  const [contacto, setContacto] = useState<Record<string, string>>({});
   const navigate = useNavigate();
+
+  useEffect(() => {
+    parametrosService.obtenerPublicos().then(setContacto).catch(() => {});
+  }, []);
 
   const handleScrollToDetails = () => {
     const el = document.getElementById('detalles-programa');
@@ -125,15 +131,15 @@ export const LandingPage: React.FC = () => {
             <p className="font-bold text-white text-sm mb-2">Contacto y Oficinas</p>
             <p className="flex items-center gap-2">
               <MapPin className="w-4 h-4 text-cato-gold shrink-0" />
-              Campus UCB Tupuraya / Calle 2 de Obrajes, Edificio Pastoral
+              {contacto['portal.contacto_direccion'] || 'Campus UCB Tupuraya / Calle 2 de Obrajes, Edificio Pastoral'}
             </p>
             <p className="flex items-center gap-2">
               <Phone className="w-4 h-4 text-cato-gold shrink-0" />
-              WhatsApp Oficial: +591 71523489
+              WhatsApp Oficial: {contacto['portal.contacto_telefono'] || '+591 71523489'}
             </p>
             <p className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-cato-gold shrink-0" />
-              pastoral.lapaz@ucb.edu.bo
+              {contacto['portal.contacto_correo'] || 'pastoral.lapaz@ucb.edu.bo'}
             </p>
           </div>
 
@@ -150,7 +156,7 @@ export const LandingPage: React.FC = () => {
               </Link>
             </p>
             <p className="text-[11px] text-blue-300/60 pt-2">
-              © 2026 Universidad Católica Boliviana "San Pablo". Todos los derechos reservados.
+              © {new Date().getFullYear()} Universidad Católica Boliviana "San Pablo". Todos los derechos reservados.
             </p>
           </div>
         </div>
