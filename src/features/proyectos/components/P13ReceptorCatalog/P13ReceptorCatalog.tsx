@@ -48,6 +48,7 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
     catolideres,
     voluntariosCountsByProject: fetchedCounts,
     error,
+    refreshProyectos,
     createProyecto,
     updateProyecto,
     reactivarProyecto,
@@ -186,6 +187,11 @@ export const P13ReceptorCatalog: React.FC<P13ReceptorCatalogProps> = ({
           type="danger"
           title="Error de sincronización"
           message={actionError || error}
+          action={
+            <Button variant="outline" size="sm" onClick={refreshProyectos}>
+              Reintentar
+            </Button>
+          }
         />
       )}
 

@@ -6,10 +6,7 @@ import type {
   ProyectoReceptor,
   PeriodoTrasladoEstado,
 } from '../types/proyectos.types';
-import {
-  proyectosService,
-  calcularPeriodoTrasladoLocal,
-} from '../services/proyectos.service';
+import { proyectosService } from '../services/proyectos.service';
 
 export function useTraslados(semestre: string, proyectos: ProyectoReceptor[]) {
   const [traslados, setTraslados] = useState<TrasladoRegistro[]>(() =>
@@ -18,9 +15,14 @@ export function useTraslados(semestre: string, proyectos: ProyectoReceptor[]) {
   const [notificaciones, setNotificaciones] = useState<NotificacionTraslado[]>(() =>
     proyectosService.getNotificacionesSync()
   );
-  const [periodoEstado, setPeriodoEstado] = useState<PeriodoTrasladoEstado>(() =>
-    calcularPeriodoTrasladoLocal(semestre, proyectos)
-  );
+  const [periodoEstado, setPeriodoEstado] = useState<PeriodoTrasladoEstado>(() => ({
+    semestre,
+    semanaActual: 0,
+    maxSemanasOrdinarias: 4,
+    periodoOrdinarioHabilitado: false,
+    fechaInicioReferencia: '',
+    fuente: 'backend',
+  }));
   const [autorizacionExcepcional, setAutorizacionExcepcional] = useState(false);
   const [error, setError] = useState('');
   const [reloadTick, setReloadTick] = useState(0);

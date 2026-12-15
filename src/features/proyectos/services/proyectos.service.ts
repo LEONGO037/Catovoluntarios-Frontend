@@ -799,22 +799,13 @@ class ProyectosService {
   }
 
   async fetchInstituciones(signal?: AbortSignal): Promise<Institucion[]> {
-    try {
-      const res = await apiClient.get<RawInstitucion[] | RawInstitucionesResponse>(
-        '/instituciones?limit=200',
-        { signal }
-      );
-      const items = Array.isArray(res) ? res : res.data || res.items || [];
-      this.instituciones = items.map(parseInstitucion);
-      return [...this.instituciones];
-    } catch {
-      const derived = deriveInstitucionesFromProyectos([
-        ...this.proyectos,
-        ...this.proyectosHistoricos,
-      ]);
-      this.instituciones = derived;
-      return [...this.instituciones];
-    }
+    const res = await apiClient.get<RawInstitucion[] | RawInstitucionesResponse>(
+      '/instituciones?limit=200',
+      { signal }
+    );
+    const items = Array.isArray(res) ? res : res.data || res.items || [];
+    this.instituciones = items.map(parseInstitucion);
+    return [...this.instituciones];
   }
 
   async createInstitucion(data: CrearInstitucionDto): Promise<Institucion> {
@@ -842,7 +833,7 @@ class ProyectosService {
     );
     const items = Array.isArray(res) ? res : res.data || res.items || [];
     const parsed = items.map((item) =>
-      parseProyecto(item, semestre ?? '2/2026', this.catolideres)
+      parseProyecto(item, semestre ?? '', this.catolideres)
     );
 
     this.proyectos = semestre
@@ -1094,15 +1085,18 @@ class ProyectosService {
     return this.getProyectoById(id) || parseProyecto(res, semestre, this.catolideres);
   }
 
-  async reactivarProyecto(id: string, semestre: string = '2/2026'): Promise<ProyectoReceptor> {
+  async reactivarProyecto(id: string, semestre?: string): Promise<ProyectoReceptor> {
     const res = await apiClient.patch<RawProyecto>(`/proyectos/${id}`, {
       activo: true,
     });
+    const gestionObjetivo = semestre ?? res.semestre ?? '';
     await Promise.all([
-      this.fetchProyectos(semestre),
-      this.fetchProyectosInactivos(semestre).catch(() => []),
+      this.fetchProyectos(gestionObjetivo || undefined),
+      gestionObjetivo
+        ? this.fetchProyectosInactivos(gestionObjetivo).catch(() => [])
+        : Promise.resolve([]),
     ]);
-    return this.getProyectoById(id) || parseProyecto(res, semestre, this.catolideres);
+    return this.getProyectoById(id) || parseProyecto(res, gestionObjetivo, this.catolideres);
   }
 
   async reutilizarProyecto(dto: ReutilizarProyectoDto): Promise<ProyectoReceptor> {
@@ -1356,34 +1350,29 @@ class ProyectosService {
 
   async fetchPeriodoTraslado(
     semestre: string,
-    proyectosList?: ProyectoReceptor[],
+    _proyectosList?: ProyectoReceptor[],
     signal?: AbortSignal
   ): Promise<PeriodoTrasladoEstado> {
-    try {
-      const qs = new URLSearchParams({ semestre });
-      const res = await apiClient.get<RawPeriodoResponse>(
-        `/ubicacion/reasignaciones/periodo?${qs.toString()}`,
-        { signal }
-      );
-      const semanaActual = Number(res.semanaActual ?? res.semana_actual);
-      if (!Number.isNaN(semanaActual) && semanaActual > 0) {
-        const maxSemanas = Number(res.maxSemanasOrdinarias ?? res.max_semanas_ordinarias ?? 4);
-        const habilitado =
-          res.periodoOrdinarioHabilitado ?? res.habilitado ?? semanaActual <= maxSemanas;
-        return {
-          semestre: res.semestre ?? semestre,
-          semanaActual,
-          maxSemanasOrdinarias: maxSemanas,
-          periodoOrdinarioHabilitado: Boolean(habilitado),
-          fechaInicioReferencia: res.fechaInicio ?? res.fecha_inicio ?? '',
-          fuente: 'backend',
-        };
-      }
-    } catch {
-      // Si el backend no expone el endpoint de periodo, se calcula con base en la gestion activa
+    const qs = new URLSearchParams({ semestre });
+    const res = await apiClient.get<RawPeriodoResponse>(
+      `/ubicacion/reasignaciones/periodo?${qs.toString()}`,
+      { signal }
+    );
+    const semanaActual = Number(res.semanaActual ?? res.semana_actual);
+    if (!Number.isNaN(semanaActual) && semanaActual > 0) {
+      const maxSemanas = Number(res.maxSemanasOrdinarias ?? res.max_semanas_ordinarias ?? 4);
+      const habilitado =
+        res.periodoOrdinarioHabilitado ?? res.habilitado ?? semanaActual <= maxSemanas;
+      return {
+        semestre: res.semestre ?? semestre,
+        semanaActual,
+        maxSemanasOrdinarias: maxSemanas,
+        periodoOrdinarioHabilitado: Boolean(habilitado),
+        fechaInicioReferencia: res.fechaInicio ?? res.fecha_inicio ?? '',
+        fuente: 'backend',
+      };
     }
-
-    return calcularPeriodoTrasladoLocal(semestre, proyectosList ?? this.proyectos);
+    throw new Error('No se pudo obtener el periodo de traslados desde el servidor.');
   }
 
   async fetchTraslados(semestre: string, signal?: AbortSignal): Promise<TrasladoRegistro[]> {

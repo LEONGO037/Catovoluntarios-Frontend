@@ -28,11 +28,18 @@ function PortalExpediente({ semestre }: { semestre: string }) {
   const [confirmacionEnvio, setConfirmacionEnvio] = useState('');
   const [reload, setReload] = useState(0);
   const [viewer, setViewer] = useState<DocumentoVoluntario>();
+  const [modelos, setModelos] = useState<{ url: string; cartaCompromisoUrl?: string } | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    documentosService.getMisDocumentos(semestre, controller.signal)
-      .then(setExpediente)
+    Promise.all([
+      documentosService.getMisDocumentos(semestre, controller.signal),
+      documentosService.getModelosPlantillas(controller.signal).catch(() => null),
+    ])
+      .then(([exp, mods]) => {
+        setExpediente(exp);
+        if (mods) setModelos(mods);
+      })
       .catch((failure: unknown) => {
         if (!controller.signal.aborted) setError(mensajeError(failure));
       })
@@ -166,13 +173,13 @@ function PortalExpediente({ semestre }: { semestre: string }) {
                     </p>
                   </div>
                 )}
-                {tipo === 'COMPROMISO_VOLUNTARIADO' && semestre === '2/2026' && (
-                  <a href="/docs/plantillas/Compromiso_Catovoluntario_Pastoral_UCB_2_2026.pdf" download className="text-sm text-cato-navy underline">
-                    Descargar carta de compromiso (2/2026)
+                {tipo === 'COMPROMISO_VOLUNTARIADO' && modelos?.cartaCompromisoUrl && (
+                  <a href={modelos.cartaCompromisoUrl} download className="text-sm text-cato-navy underline">
+                    Descargar carta de compromiso
                   </a>
                 )}
-                {tipo === 'CARTA_AUTORIZACION_PADRES_MENOR' && (
-                  <a href="/docs/plantillas/Modelo_Oficial_Autorizacion_Padres_Pastoral_UCB.pdf" download className="text-sm text-cato-navy underline">
+                {tipo === 'CARTA_AUTORIZACION_PADRES_MENOR' && modelos?.url && (
+                  <a href={modelos.url} download className="text-sm text-cato-navy underline">
                     Descargar modelo de autorización
                   </a>
                 )}

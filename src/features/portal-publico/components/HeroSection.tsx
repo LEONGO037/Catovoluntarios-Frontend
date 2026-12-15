@@ -136,7 +136,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {current.tagIcon}
           <span className="text-cato-gold font-bold">{current.tag}</span>
           <span className="text-white/40">·</span>
-          <span className="text-blue-100 font-medium">Pastoral UCB 2/2026</span>
+          <span className="text-blue-100 font-medium">Pastoral Universitaria UCB</span>
         </div>
 
         {/* Título Principal de Esperanza */}

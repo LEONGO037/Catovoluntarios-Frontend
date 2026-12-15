@@ -20,7 +20,7 @@ export const INITIAL_FORM_DATA: PostulacionFormData = {
   carrera: 'Ingeniería de Sistemas',
   unidadTrabajo: '',
   zonaResidencia: 'Centro / San Jorge / Sopocachi',
-  semestre: '2/2026',
+  semestre: undefined,
 
   numeroMaterias: 5,
   tieneMateriasPesadas: false,

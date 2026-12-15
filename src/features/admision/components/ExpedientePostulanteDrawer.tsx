@@ -129,9 +129,11 @@ export const ExpedientePostulanteDrawer: React.FC<ExpedienteDrawerProps> = ({
               <span className="text-xs font-mono font-bold tracking-widest text-cato-gold bg-white/10 px-2.5 py-0.5 rounded-full border border-white/20">
                 {postulacion.codigoPostulacion}
               </span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-white/10 text-white">
-                Gestión {postulacion.semestre || '2/2026'}
-              </span>
+              {postulacion.semestre && (
+                <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-white/10 text-white">
+                  Gestión {postulacion.semestre}
+                </span>
+              )}
             </div>
             <h2 className="text-2xl font-black text-white tracking-tight">
               {postulacion.nombres} {postulacion.primerApellido} {postulacion.segundoApellido || ''}

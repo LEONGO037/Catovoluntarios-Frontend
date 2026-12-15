@@ -39,11 +39,20 @@ export function useProyectos(semestre: string) {
     const controller = new AbortController();
     let active = true;
     let catoliderErrorMsg = '';
+    let institucionesErrorMsg = '';
 
     Promise.all([
       proyectosService.fetchProyectos(semestre, controller.signal),
       proyectosService.fetchProyectosInactivos(semestre, controller.signal).catch(() => []),
-      proyectosService.fetchInstituciones(controller.signal).catch(() => []),
+      proyectosService.fetchInstituciones(controller.signal).catch((err: unknown) => {
+        if (!controller.signal.aborted) {
+          institucionesErrorMsg =
+            err instanceof Error
+              ? err.message
+              : 'No se pudieron obtener las instituciones registradas.';
+        }
+        return [];
+      }),
       proyectosService.fetchProyectosHistoricos(semestre, controller.signal).catch(() => []),
       proyectosService.fetchCatolideres(semestre, controller.signal).catch((err: unknown) => {
         if (!controller.signal.aborted) {
@@ -59,12 +68,10 @@ export function useProyectos(semestre: string) {
         if (!active || controller.signal.aborted) return;
         setProyectos(projs);
         setProyectosInactivos(inactivos);
-        setInstituciones(
-          insts.length > 0 ? insts : proyectosService.getInstitucionesSync()
-        );
+        setInstituciones(insts);
         setProyectosHistoricos(historicos);
         setCatolideres(cats);
-        setError(catoliderErrorMsg);
+        setError(institucionesErrorMsg || catoliderErrorMsg);
 
         const counts = await proyectosService
           .fetchCuposPorProyecto(projs, semestre, controller.signal)

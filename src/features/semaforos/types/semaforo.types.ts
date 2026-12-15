@@ -80,7 +80,7 @@ export interface BaseMadreResponse {
     horasSocialesCertificadas: number;
     totalSuperPro: number;
     activosSemestreActual: number;
-    /** Gestión activa según el backend, p. ej. '2/2026'. */
+    /** Gestión activa según el backend. */
     gestionActiva: string;
     /** De la primera a la última gestión con asignaciones; null si no hay. */
     periodo: string | null;

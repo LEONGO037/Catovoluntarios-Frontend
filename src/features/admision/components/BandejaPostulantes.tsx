@@ -124,6 +124,7 @@ export const BandejaPostulantes: React.FC = () => {
       {/* Tarjetas KPI */}
       {!errorConsulta && !cargando && <KpiBandejaCards
         kpis={kpis}
+        semestre={activeSemester}
         filtroActivo={filtros.estado || ''}
         onSelectFiltro={(estado) =>
           setFiltros((prev) => ({

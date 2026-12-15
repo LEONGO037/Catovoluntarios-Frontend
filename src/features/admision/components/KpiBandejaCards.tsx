@@ -4,12 +4,14 @@ import { Users, CheckCircle2, AlertTriangle, Clock } from 'lucide-react';
 
 interface KpiBandejaCardsProps {
   kpis: PostulacionKpis;
+  semestre?: string;
   filtroActivo?: string;
   onSelectFiltro?: (estado: string) => void;
 }
 
 export const KpiBandejaCards: React.FC<KpiBandejaCardsProps> = ({
   kpis,
+  semestre,
   filtroActivo,
   onSelectFiltro,
 }) => {
@@ -76,7 +78,7 @@ export const KpiBandejaCards: React.FC<KpiBandejaCardsProps> = ({
               {c.valor}
             </div>
             <div className="text-xs text-slate-500 mt-0.5">
-              Gestión Semestre 2/2026
+              {semestre ? `Gestión ${semestre}` : 'Gestión activa'}
             </div>
           </div>
         );

@@ -135,7 +135,7 @@ export const LoginPage: React.FC = () => {
         {/* Footer Institucional */}
         <div className="relative z-10 flex items-center justify-between text-xs text-blue-200/60 pt-4 border-t border-white/10">
           <span>Universidad Católica Boliviana San Pablo</span>
-          <span>Gestión 2/2026</span>
+          <span>Pastoral Universitaria</span>
         </div>
       </div>
 

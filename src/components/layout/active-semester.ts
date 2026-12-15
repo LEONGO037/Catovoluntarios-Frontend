@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-export const ActiveSemesterContext = createContext('2/2026');
+export const ActiveSemesterContext = createContext('');
 
 export const UbicacionFinalizadaContext = createContext<boolean>(false);
 

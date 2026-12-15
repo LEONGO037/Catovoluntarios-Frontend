@@ -29,7 +29,7 @@ export const P15TransferManager: React.FC<P15TransferManagerProps> = ({
   const effectiveRole: UserRole = userRole ?? user?.rol ?? 'CATOLIDER';
   const isAdmin = effectiveRole === 'ADMIN_PASTORAL';
 
-  const { proyectos, error: proyectosError } = useProyectos(activeSemester);
+  const { proyectos, error: proyectosError, refreshProyectos } = useProyectos(activeSemester);
   const {
     voluntarios,
     refreshVoluntarios,
@@ -48,6 +48,7 @@ export const P15TransferManager: React.FC<P15TransferManagerProps> = ({
     error: trasladosError,
     ejecutarTraslado,
     marcarNotificacionLeida,
+    refreshData,
   } = useTraslados(activeSemester, proyectos);
 
   const voluntariosAsignados = useMemo(() => {
@@ -93,6 +94,19 @@ export const P15TransferManager: React.FC<P15TransferManagerProps> = ({
           type="danger"
           title="Error al cargar Reasignaciones"
           message={trasladosError || matchingError || proyectosError}
+          action={
+            <button
+              type="button"
+              onClick={() => {
+                refreshProyectos();
+                refreshVoluntarios();
+                refreshData();
+              }}
+              className="text-xs font-bold px-3 py-1.5 rounded-lg border border-rose-300 bg-white text-rose-800 hover:bg-rose-50 transition-colors"
+            >
+              Reintentar
+            </button>
+          }
         />
       )}
 

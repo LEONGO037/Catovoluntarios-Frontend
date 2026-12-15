@@ -44,7 +44,7 @@ interface VoluntarioElegible {
 export const SeleccionCatolideres: React.FC = () => {
   const activeSemester = useActiveSemester();
   const [modalResetAbierto, setModalResetAbierto] = useState(false);
-  const [semestreReset, setSemestreReset] = useState('1/2026');
+  const [semestreReset, setSemestreReset] = useState('');
   const [reseteando, setReseteando] = useState(false);
 
   const [liderARevocar, setLiderARevocar] = useState<CatoliderVigente | null>(null);
@@ -65,7 +65,12 @@ export const SeleccionCatolideres: React.FC = () => {
   const [modalidad, setModalidad] = useState('Catolíder y Voluntario de Campo');
   const [catoliderTipo, setCatoliderTipo] = useState('Titular');
   const [proyectoAsignadoForm, setProyectoAsignadoForm] = useState<string>('');
-  const [semestre, setSemestre] = useState(activeSemester || '2/2026');
+  const [semestre, setSemestre] = useState(activeSemester);
+  useEffect(() => {
+    if (activeSemester) {
+      setSemestre((prev) => prev || activeSemester);
+    }
+  }, [activeSemester]);
   const [asignando, setAsignando] = useState(false);
   const [actualizandoProyectoId, setActualizandoProyectoId] = useState<number | null>(null);
 
@@ -498,7 +503,7 @@ export const SeleccionCatolideres: React.FC = () => {
                   type="text"
                   value={semestre}
                   onChange={(e) => setSemestre(e.target.value)}
-                  placeholder="2/2026"
+                  placeholder="Ej. ciclo/año"
                   className="cato-input text-xs font-mono font-semibold"
                 />
               </div>
@@ -767,7 +772,7 @@ export const SeleccionCatolideres: React.FC = () => {
                 type="text"
                 value={semestreReset}
                 onChange={(e) => setSemestreReset(e.target.value)}
-                placeholder="1/2026"
+                placeholder="Ej. ciclo/año anterior"
                 className="cato-input text-xs"
               />
             </div>

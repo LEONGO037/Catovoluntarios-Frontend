@@ -18,6 +18,13 @@ export const documentosService = {
     return apiClient.get<VoluntarioExpediente>(enSemestre('/mis-documentos', semestre), { signal });
   },
 
+  getModelosPlantillas(signal?: AbortSignal) {
+    return apiClient.get<{ url: string; cartaCompromisoUrl?: string; anio: number }>(
+      '/documentos/modelo-carta-menores',
+      { signal },
+    );
+  },
+
   subirDocumento(semestre: string, data: Partial<DocumentoVoluntario>, file: File) {
     const form = new FormData();
     form.set('file', file);

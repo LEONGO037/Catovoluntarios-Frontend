@@ -31,10 +31,15 @@ export interface GuardarPremioDTO {
 }
 
 class SemaforosService {
+  private mesActual(): string {
+    const nombre = new Date().toLocaleDateString('es-BO', { month: 'long' });
+    return nombre.charAt(0).toUpperCase() + nombre.slice(1);
+  }
+
   async obtenerReportesProyecto(
     proyectoId: number = 1,
-    mes: string = 'Septiembre',
-    anio: number = 2026,
+    mes: string = this.mesActual(),
+    anio: number = new Date().getFullYear(),
     semestre?: string,
   ): Promise<ReporteProyectoResponse> {
     return await apiClient.get<ReporteProyectoResponse>(
@@ -74,18 +79,18 @@ class SemaforosService {
     return await apiClient.post('/base-madre/premios', dto);
   }
 
-  async obtenerRankingDestacados(semestre: string = '2/2026'): Promise<RankingResponse> {
-    return await apiClient.get<RankingResponse>(
-      `/base-madre/ranking?semestre=${encodeURIComponent(semestre)}`,
-    );
+  async obtenerRankingDestacados(semestre?: string): Promise<RankingResponse> {
+    const qs = semestre ? `?semestre=${encodeURIComponent(semestre)}` : '';
+    return await apiClient.get<RankingResponse>(`/base-madre/ranking${qs}`);
   }
 
   async obtenerFeedbackProyecto(
-    proyectoId: number = 1,
-    semestre: string = '2/2026',
+    proyectoId: number,
+    semestre?: string,
   ): Promise<FeedbackInstitucion> {
+    const qs = semestre ? `?semestre=${encodeURIComponent(semestre)}` : '';
     return await apiClient.get<FeedbackInstitucion>(
-      `/proyectos/${proyectoId}/feedback-semestral?semestre=${encodeURIComponent(semestre)}`,
+      `/proyectos/${proyectoId}/feedback-semestral${qs}`,
     );
   }
 
@@ -94,18 +99,22 @@ class SemaforosService {
   }
 
   async generarPlantillaCertificado(
-    usuarioId: number = 1,
-    semestre: string = '2/2026',
+    usuarioId: number,
+    semestre?: string,
     proyectoId?: number,
   ): Promise<PlantillaCertificado> {
+    const qs = new URLSearchParams();
+    if (semestre) qs.set('semestre', semestre);
+    if (proyectoId) qs.set('proyectoId', String(proyectoId));
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
     return await apiClient.get<PlantillaCertificado>(
-      `/certificados/plantilla-datos/${usuarioId}?semestre=${encodeURIComponent(semestre)}` + (proyectoId ? '&proyectoId=' + proyectoId : ''),
+      `/certificados/plantilla-datos/${usuarioId}${suffix}`,
     );
   }
 
   async obtenerCertificadosLote(
     proyectoId?: number,
-    semestre: string = '2/2026',
+    semestre?: string,
   ): Promise<CertificadoLote[]> {
     const qs = new URLSearchParams();
     if (proyectoId) qs.append('proyectoId', String(proyectoId));
@@ -123,7 +132,7 @@ class SemaforosService {
   }
 
   async obtenerMiProyectoCertificadosFundacion(
-    semestre: string = '2/2026',
+    semestre?: string,
     proyectoId?: number,
   ): Promise<{
     semestre: string;
@@ -139,26 +148,30 @@ class SemaforosService {
       certificado: CertificadoFundacionItem | null;
     }>;
   }> {
-    const params = new URLSearchParams({ semestre });
+    const params = new URLSearchParams();
+    if (semestre) params.append('semestre', semestre);
     if (proyectoId) params.append('proyectoId', String(proyectoId));
-    return await apiClient.get(`/certificados/fundacion/mi-proyecto?${params.toString()}`);
+    const qs = params.toString() ? `?${params.toString()}` : '';
+    return await apiClient.get(`/certificados/fundacion/mi-proyecto${qs}`);
   }
 
   async obtenerCertificadosFundacionPorProyecto(
     proyectoId: number,
-    semestre: string = '2/2026',
+    semestre?: string,
   ): Promise<CertificadoFundacionItem[]> {
+    const qs = semestre ? `?semestre=${encodeURIComponent(semestre)}` : '';
     return await apiClient.get<CertificadoFundacionItem[]>(
-      `/certificados/fundacion/proyecto/${proyectoId}?semestre=${encodeURIComponent(semestre)}`,
+      `/certificados/fundacion/proyecto/${proyectoId}${qs}`,
     );
   }
 
   async obtenerCertificadosFundacionPorUsuario(
     usuarioId: number,
-    semestre: string = '2/2026',
+    semestre?: string,
   ): Promise<CertificadoFundacionItem[]> {
+    const qs = semestre ? `?semestre=${encodeURIComponent(semestre)}` : '';
     return await apiClient.get<CertificadoFundacionItem[]>(
-      `/certificados/fundacion/usuario/${usuarioId}?semestre=${encodeURIComponent(semestre)}`,
+      `/certificados/fundacion/usuario/${usuarioId}${qs}`,
     );
   }
 

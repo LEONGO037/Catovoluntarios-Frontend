@@ -33,7 +33,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     () => localStorage.getItem('catovoluntarios_sidebar_collapsed') === 'true',
   );
   const [selectedSemestre, setSelectedSemestre] = useState(
-    () => sessionStorage.getItem('catovoluntarios_semestre') || '2/2026',
+    () => sessionStorage.getItem('catovoluntarios_semestre') || '',
   );
   const [rangoInsignia, setRangoInsignia] = useState<{
     userId: number;
@@ -51,7 +51,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     || user?.rol === 'VOLUNTARIO' || user?.rol === 'ENCARGADO_RECEPTOR';
 
   useEffect(() => {
-    if (!user || (user.rol !== 'VOLUNTARIO' && user.rol !== 'CATOLIDER')) return;
+    if (!user || (user.rol !== 'VOLUNTARIO' && user.rol !== 'CATOLIDER') || !selectedSemestre) return;
     const controller = new AbortController();
     const userId = user.id;
 
@@ -71,14 +71,14 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     const controller = new AbortController();
     apiClient.get<{
       opciones: string[];
-      activa: string;
+      activa: string | null;
       ubicacionFinalizada?: boolean;
       ubicacionFinalizadaPorCodigo?: Record<string, boolean>;
     }>('/gestiones/opciones', {
       signal: controller.signal,
     })
       .catch(() =>
-        apiClient.get<{ opciones: string[]; activa: string }>('/documentos/gestiones', {
+        apiClient.get<{ opciones: string[]; activa: string | null }>('/documentos/gestiones', {
           signal: controller.signal,
         }),
       )
@@ -87,21 +87,22 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         setSemestres(opciones);
         if ('ubicacionFinalizadaPorCodigo' in data && data.ubicacionFinalizadaPorCodigo) {
           setUbicacionPorSemestre(data.ubicacionFinalizadaPorCodigo);
-        } else if ('ubicacionFinalizada' in data && data.ubicacionFinalizada !== undefined) {
+        } else if ('ubicacionFinalizada' in data && data.ubicacionFinalizada !== undefined && activa) {
           setUbicacionPorSemestre({ [activa]: Boolean(data.ubicacionFinalizada) });
         }
-        setSelectedSemestre((actual) =>
-          sessionStorage.getItem('catovoluntarios_semestre') && opciones.includes(actual)
-            ? actual
-            : activa,
-        );
+        setSelectedSemestre((actual) => {
+          const guardada = sessionStorage.getItem('catovoluntarios_semestre');
+          if (guardada && opciones.includes(guardada)) return guardada;
+          if (actual && opciones.includes(actual)) return actual;
+          return activa ?? opciones[0] ?? '';
+        });
       })
       .catch(() => {});
     return () => controller.abort();
   }, []);
 
   useEffect(() => {
-    if (!puedeVerNotificaciones) return;
+    if (!puedeVerNotificaciones || !selectedSemestre) return;
     let vigente = true;
     const consultar = () => notificacionesService.listar(selectedSemestre)
       .then((datos) => {
@@ -166,7 +167,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     }
   };
 
-  const opcionesSemestre = semestres.length ? semestres : [selectedSemestre];
+  const opcionesSemestre = semestres.length ? semestres : selectedSemestre ? [selectedSemestre] : [];
   const toggleSidebarPin = () => {
     setIsCollapsed((collapsed) => {
       const next = !collapsed;
