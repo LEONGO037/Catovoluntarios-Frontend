@@ -56,6 +56,7 @@ interface PortalResumenResponse {
     polizaValidada: boolean;
     induccionCompletada: boolean;
     habilitadoCampo: boolean;
+    vigenciasPolizaAprobada: { vigenciaInicio: string; vigenciaFin: string }[];
   } | null;
   proyecto: {
     id: number;
@@ -175,7 +176,7 @@ function formatearMinutos(totalMinutos: number | null): string {
 export const PortalVoluntarioPage: React.FC = () => {
   const { user } = useAuth();
   const semestre = useActiveSemester();
-  const hoyLocal = useMemo(() => new Date().toLocaleDateString('en-CA'), []);
+  const [hoyLocal] = useState(() => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/La_Paz' }).format(new Date()));
 
   const [resumen, setResumen] = useState<PortalResumenResponse | null>(null);
   const [cargando, setCargando] = useState<boolean>(true);
@@ -225,8 +226,13 @@ export const PortalVoluntarioPage: React.FC = () => {
     [minutosCalculados],
   );
 
-  const habilitado = resumen?.asignacion?.semestre === semestre
-    && resumen.asignacion.habilitadoCampo && resumen.asignacion.polizaValidada;
+  const asignacion = resumen?.asignacion;
+  function puedeRegistrar(fechaActividad: string) {
+    return !cargando && Boolean(asignacion?.semestre === semestre && asignacion.induccionCompletada
+      && fechaActividad && fechaActividad <= hoyLocal && asignacion.vigenciasPolizaAprobada?.some(({ vigenciaInicio, vigenciaFin }) =>
+        vigenciaInicio <= fechaActividad && fechaActividad <= vigenciaFin));
+  }
+  const habilitado = puedeRegistrar(fecha);
   const handleRegistrarHoras = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!actividad.trim() || guardando || cargando || !habilitado) return;
@@ -480,7 +486,7 @@ export const PortalVoluntarioPage: React.FC = () => {
                 Registrar Asistencia por Horario
               </h3>
               {!habilitado && <p className="mb-3 rounded-lg bg-cato-canvas p-3 text-sm text-cato-slate">
-                {resumen?.asignacion ? 'Para registrar horas necesitas la póliza validada y la inducción completada.'
+                {resumen?.asignacion ? 'Para registrar horas necesitas completar la inducción y tener una póliza aprobada que cubra la fecha de la actividad.'
                   : 'Para registrar horas necesitas una asignación habilitada en esta gestión.'}
               </p>}
               <form onSubmit={handleRegistrarHoras} className="space-y-2.5">
@@ -584,7 +590,7 @@ export const PortalVoluntarioPage: React.FC = () => {
             </div>
           </div>
 
-          <ActividadesEmergentesCard habilitado={Boolean(habilitado && !cargando)} onRegistrada={() => void cargarResumen()} />
+          <ActividadesEmergentesCard puedeRegistrar={puedeRegistrar} onRegistrada={() => void cargarResumen()} />
 
           {/* Historial de Jornadas */}
           <div className="bg-white rounded-2xl border border-cato-border shadow-card overflow-hidden">

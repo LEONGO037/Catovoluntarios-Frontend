@@ -41,6 +41,16 @@ export interface VoluntarioExpediente {
   estadoGeneral: EstadoDocumento;
 }
 
+export interface PlantillaDocumental {
+  tipo: 'compromiso' | 'autorizacion-menores';
+  nombre: string;
+  ejemplo: boolean;
+}
+
+export interface ExpedientePersonal extends VoluntarioExpediente {
+  plantillas: PlantillaDocumental[];
+}
+
 export interface BandejaDocumental {
   kpis: {
     pendientesRevision: number;

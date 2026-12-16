@@ -6,7 +6,8 @@ import type {
   EstadoInduccion,
   ParticipantesInduccion,
   SesionInduccion,
-  VoluntarioExpediente,
+  ExpedientePersonal,
+  PlantillaDocumental,
 } from '../types/documentos.types';
 
 function enSemestre(path: string, semestre: string) {
@@ -15,7 +16,11 @@ function enSemestre(path: string, semestre: string) {
 
 export const documentosService = {
   getMisDocumentos(semestre: string, signal?: AbortSignal) {
-    return apiClient.get<VoluntarioExpediente>(enSemestre('/mis-documentos', semestre), { signal });
+    return apiClient.get<ExpedientePersonal>(enSemestre('/mis-documentos', semestre), { signal });
+  },
+
+  urlPlantilla(tipo: PlantillaDocumental['tipo'], semestre: string) {
+    return `${apiClient.baseUrl}${enSemestre(`/plantillas/${tipo}`, semestre)}`;
   },
 
   subirDocumento(semestre: string, data: Partial<DocumentoVoluntario>, file: File) {

@@ -4,6 +4,7 @@ import { Button } from '../../../components/ui/Button';
 import { Modal } from '../../../components/ui/Modal';
 import { useActiveSemester } from '../../../components/layout/active-semester';
 import { documentosService } from '../../../services/documentos.service';
+import { useAuth } from '../../auth/hooks/useAuth';
 import type {
   EstadoInduccion,
   ParticipanteInduccion,
@@ -80,6 +81,8 @@ export function ControlInduccion() {
 }
 
 function ControlPorSemestre({ semestre }: { semestre: string }) {
+  const { user } = useAuth();
+  const nombreUsuario = user && [user.nombres, user.primerApellido, user.segundoApellido].filter(Boolean).join(' ');
   const [data, setData] = useState<ParticipantesInduccion>();
   const [sesiones, setSesiones] = useState<SesionInduccion[]>([]);
   const [proyectos, setProyectos] = useState<{ id: number; nombre: string }[]>([]);
@@ -202,7 +205,6 @@ function ControlPorSemestre({ semestre }: { semestre: string }) {
       fechaHora: new Date(`${fechaHora}-04:00`).toISOString(),
       modalidad: modalidad as 'PRESENCIAL' | 'VIRTUAL',
       lugarEnlace: String(form.get('lugarEnlace') ?? '').trim() || null,
-      facilitador: String(form.get('facilitador') ?? '').trim() || null,
       proyectoId: proyecto ? Number(proyecto) : null,
     };
     void guardar(async () => {
@@ -559,7 +561,7 @@ function ControlPorSemestre({ semestre }: { semestre: string }) {
           </label>
           <label className={etiqueta}>
             Facilitador
-            <input name="facilitador" className={campo} defaultValue={sesionEditando?.facilitador ?? ''} placeholder="Nombre del facilitador o Catolíder" />
+            <input className={campo} readOnly value={sesionEditando ? sesionEditando.facilitador ?? 'Sin registrar' : nombreUsuario ?? ''} />
           </label>
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" disabled={saving} onClick={() => { setModalSesionAbierto(false); setSesionEditando(null); }}>
