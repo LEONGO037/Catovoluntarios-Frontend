@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ActiveSemesterContext } from '../../../src/components/layout/active-semester';
 import { P08FichaEntrevista } from '../../../src/features/entrevistas/components/P08FichaEntrevista/P08FichaEntrevista';
+import { TODAS_PREGUNTAS_GUIA } from '../../../src/features/entrevistas/constants/entrevistas.constants';
 import type { CitaVista, DetalleEntrevista } from '../../../src/features/entrevistas/types/entrevistas.types';
 import { entrevistasApi } from '../../../src/services/entrevistas.service';
 import { crearCita } from '../dobles/fixtures';
@@ -19,10 +20,22 @@ vi.mock('../../../src/services/entrevistas.service', () => ({
 
 const api = vi.mocked(entrevistasApi);
 
-function detalle(cita: Partial<CitaVista> = {}, finalizadaEn: string | null = null): DetalleEntrevista {
+function respuestasObligatoriasCompletas(): Record<string, string> {
+  return Object.fromEntries(
+    TODAS_PREGUNTAS_GUIA.filter((q) => q.obligatoria).map((q) => [q.id, 'Respuesta de prueba']),
+  );
+}
+
+function detalle(
+  cita: Partial<CitaVista> = {},
+  finalizadaEn: string | null = null,
+  extras: Partial<DetalleEntrevista['ficha']> = {},
+): DetalleEntrevista {
   return {
     cita: crearCita({ estado: 'ASISTIO', puedeEditarFicha: true, ...cita }),
     ficha: {
+      respuestasGuia: {},
+      religion: null,
       observacionesMotivacion: null,
       manejoTransporte: null,
       tiempoSemanal: null,
@@ -31,10 +44,12 @@ function detalle(cita: Partial<CitaVista> = {}, finalizadaEn: string | null = nu
       observacionesTrabajoEquipo: null,
       aperturaReligiosaEscala: null,
       observacionesRecomendaciones: null,
+      proyectosSugeridosIds: [],
       proyectoReceptorSugeridoId: null,
       proyectoReceptorSugeridoNombre: null,
       dictamen: null,
       finalizadaEn,
+      ...extras,
     },
   };
 }
@@ -79,16 +94,22 @@ describe('P08FichaEntrevista — borrador y Finalizar Entrevista (componente)', 
     fireEvent.click(await screen.findByRole('button', { name: /Finalizar Entrevista/ }));
 
     expect(await screen.findByText('Selecciona un valor del 1 al 10')).toBeInTheDocument();
-    expect(screen.getByText('Selecciona el Proyecto Receptor sugerido')).toBeInTheDocument();
+    expect(screen.getByText('Indica la respuesta del postulante sobre su religión')).toBeInTheDocument();
+    expect(screen.getByText('Selecciona al menos un Proyecto Receptor sugerido')).toBeInTheDocument();
     expect(screen.getByText('Selecciona el veredicto de la entrevista')).toBeInTheDocument();
     expect(api.finalizarFicha).not.toHaveBeenCalled();
   });
 
   it('el veredicto se muestra como Apto / Observado / No Apto y Finalizar pide confirmación', async () => {
-    api.detalle.mockResolvedValue(detalle());
+    api.detalle.mockResolvedValue(
+      detalle({}, null, {
+        respuestasGuia: respuestasObligatoriasCompletas(),
+        religion: 'Católica',
+      }),
+    );
     renderizar();
     fireEvent.click(await screen.findByRole('radio', { name: '8' }));
-    fireEvent.change(screen.getByLabelText(/Proyecto Sugerido/), { target: { value: '5' } });
+    fireEvent.change(screen.getByLabelText('Proyecto sugerido 1'), { target: { value: '5' } });
     expect(screen.getByRole('radio', { name: 'Observado' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'No Apto' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: 'Apto' }));
@@ -101,7 +122,12 @@ describe('P08FichaEntrevista — borrador y Finalizar Entrevista (componente)', 
     await waitFor(() => expect(api.finalizarFicha).toHaveBeenCalledTimes(1));
     expect(api.finalizarFicha).toHaveBeenCalledWith(
       7,
-      expect.objectContaining({ aperturaReligiosaEscala: 8, proyectoReceptorSugeridoId: 5, dictamen: 'RECOMENDADO' }),
+      expect.objectContaining({
+        aperturaReligiosaEscala: 8,
+        proyectoReceptorSugeridoId: 5,
+        proyectosSugeridosIds: [5],
+        dictamen: 'RECOMENDADO',
+      }),
     );
   });
 
