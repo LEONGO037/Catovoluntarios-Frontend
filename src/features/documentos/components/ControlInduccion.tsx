@@ -82,7 +82,7 @@ export function ControlInduccion() {
 
 function ControlPorSemestre({ semestre }: { semestre: string }) {
   const { user } = useAuth();
-  const nombreUsuarioActual = user
+  const nombreUsuario = user
     ? [user.nombres, user.primerApellido, user.segundoApellido].filter(Boolean).join(' ').trim()
     : '';
   const [data, setData] = useState<ParticipantesInduccion>();
@@ -207,7 +207,6 @@ function ControlPorSemestre({ semestre }: { semestre: string }) {
       fechaHora: new Date(`${fechaHora}-04:00`).toISOString(),
       modalidad: modalidad as 'PRESENCIAL' | 'VIRTUAL',
       lugarEnlace: String(form.get('lugarEnlace') ?? '').trim() || null,
-      facilitador: String(form.get('facilitador') ?? '').trim() || null,
       proyectoId: proyecto ? Number(proyecto) : null,
     };
     void guardar(async () => {
@@ -565,10 +564,9 @@ function ControlPorSemestre({ semestre }: { semestre: string }) {
           <label className={etiqueta}>
             Facilitador
             <input
-              name="facilitador"
               className={campo}
-              defaultValue={sesionEditando?.facilitador ?? nombreUsuarioActual}
-              placeholder="Nombre del facilitador o Catolíder"
+              readOnly
+              value={sesionEditando ? sesionEditando.facilitador ?? 'Sin registrar' : nombreUsuario}
             />
           </label>
           <div className="flex justify-end gap-2 pt-2">

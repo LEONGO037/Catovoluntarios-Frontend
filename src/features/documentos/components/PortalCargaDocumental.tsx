@@ -6,7 +6,7 @@ import { Button } from '../../../components/ui/Button';
 import { Modal } from '../../../components/ui/Modal';
 import { useActiveSemester } from '../../../components/layout/active-semester';
 import { documentosService } from '../../../services/documentos.service';
-import type { DocumentoVoluntario, TipoDocumento, VoluntarioExpediente } from '../../../types/documentos.types';
+import type { DocumentoVoluntario, ExpedientePersonal, TipoDocumento } from '../../../types/documentos.types';
 import { DocumentoArchivo } from './DocumentoArchivo';
 import { colorDocumento, estadosDocumento, mensajeError, nombresDocumento } from './documentos-ui';
 
@@ -20,7 +20,7 @@ export function PortalCargaDocumental() {
 
 function PortalExpediente({ semestre }: { semestre: string }) {
   const { confirm, confirmation } = useConfirmation();
-  const [expediente, setExpediente] = useState<VoluntarioExpediente>();
+  const [expediente, setExpediente] = useState<ExpedientePersonal>();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -94,7 +94,7 @@ function PortalExpediente({ semestre }: { semestre: string }) {
       const documento = await documentosService.subirDocumento(semestre, { tipoDocumento, ...poliza }, file);
       setExpediente((actual) => actual && {
         ...actual,
-        documentos: [...actual.documentos.filter((doc) => doc.tipoDocumento !== tipoDocumento), documento],
+        documentos: [documento, ...actual.documentos.filter((doc) => doc.id !== documento.id)],
       });
       const input = form.elements.namedItem('file');
       if (input instanceof HTMLInputElement) input.value = '';
@@ -155,6 +155,11 @@ function PortalExpediente({ semestre }: { semestre: string }) {
           {documentos.map((tipo) => {
             const doc = expediente.documentos.find((item) => item.tipoDocumento === tipo);
             const borrador = doc?.estado === 'PENDIENTE' && !doc.enviadoRevisionEn;
+            const esPoliza = tipo === 'POLIZA_ACCIDENTES_APC7083';
+            const polizaAprobada = esPoliza && doc?.estado === 'APROBADO';
+            const tipoPlantilla = tipo === 'COMPROMISO_VOLUNTARIADO' ? 'compromiso'
+              : tipo === 'CARTA_AUTORIZACION_PADRES_MENOR' ? 'autorizacion-menores' : undefined;
+            const plantilla = expediente.plantillas?.find((item) => item.tipo === tipoPlantilla);
             return (
               <section key={tipo} className="space-y-3 rounded-xl border border-cato-border bg-white p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -173,22 +178,31 @@ function PortalExpediente({ semestre }: { semestre: string }) {
                     </p>
                   </div>
                 )}
-                {tipo === 'COMPROMISO_VOLUNTARIADO' && modelos?.cartaCompromisoUrl && (
+                {plantilla ? (
+                  <a href={documentosService.urlPlantilla(plantilla.tipo, semestre)} className="text-sm text-cato-navy underline">
+                    {plantilla.tipo === 'compromiso'
+                      ? 'Descargar carta de compromiso'
+                      : plantilla.ejemplo
+                        ? 'Descargar ejemplo de autorización para menores'
+                        : 'Descargar modelo de autorización para menores'}
+                  </a>
+                ) : tipo === 'COMPROMISO_VOLUNTARIADO' && modelos?.cartaCompromisoUrl ? (
                   <a href={modelos.cartaCompromisoUrl} download className="text-sm text-cato-navy underline">
                     Descargar carta de compromiso
                   </a>
-                )}
-                {tipo === 'CARTA_AUTORIZACION_PADRES_MENOR' && modelos?.url && (
+                ) : tipo === 'CARTA_AUTORIZACION_PADRES_MENOR' && modelos?.url ? (
                   <a href={modelos.url} download className="text-sm text-cato-navy underline">
                     Descargar modelo de autorización
                   </a>
-                )}
+                ) : tipoPlantilla ? (
+                  <p className="text-xs text-cato-muted">La plantilla aún no está disponible para esta gestión.</p>
+                ) : null}
 
                 {doc && (
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="break-all text-cato-muted">{doc.nombreArchivoOriginal}</span>
                     <Button size="sm" variant="outline" onClick={() => setViewer(doc)}>Ver archivo</Button>
-                    <Button size="sm" variant="ghost" disabled={saving} onClick={() => eliminar(doc)}>Eliminar</Button>
+                    {!polizaAprobada && <Button size="sm" variant="ghost" disabled={saving} onClick={() => eliminar(doc)}>Eliminar</Button>}
                   </div>
                 )}
                 {doc && (doc.estado === 'OBSERVADO' || doc.estado === 'RECHAZADO') && doc.observacionesValidacion && (
@@ -197,7 +211,8 @@ function PortalExpediente({ semestre }: { semestre: string }) {
                   </p>
                 )}
 
-                {doc && !borrador && (
+                {polizaAprobada && <p className="text-xs text-cato-muted">Puedes cargar una renovación. Conservaremos la póliza aprobada como respaldo.</p>}
+                {doc && !borrador && !polizaAprobada && (
                   <p className="text-xs text-cato-muted">Al reemplazar el archivo tendrás que enviarlo a revisión de nuevo.</p>
                 )}
                 <form key={`${tipo}-${doc?.id ?? 'nuevo'}`} onSubmit={(event) => void subir(event, tipo)} className="space-y-3">
@@ -207,8 +222,8 @@ function PortalExpediente({ semestre }: { semestre: string }) {
                       <label className="grid gap-1 text-xs font-medium">ID de póliza<input className={campo} name="idPoliza" maxLength={50} defaultValue={doc?.idPoliza} /></label>
                       <label className="grid gap-1 text-xs font-medium">Número de certificado<input className={campo} name="numeroCertificado" maxLength={50} defaultValue={doc?.numeroCertificado} /></label>
                       <label className="grid gap-1 text-xs font-medium">Persona asegurada<input className={campo} name="asegurado" maxLength={150} defaultValue={doc?.asegurado ?? expediente.nombreCompleto} /></label>
-                      <label className="grid gap-1 text-xs font-medium">Inicio de vigencia<input className={campo} type="date" name="vigenciaInicio" defaultValue={doc?.vigenciaInicio?.slice(0, 10)} /></label>
-                      <label className="grid gap-1 text-xs font-medium">Fin de vigencia<input className={campo} type="date" name="vigenciaFin" defaultValue={doc?.vigenciaFin?.slice(0, 10)} /></label>
+                      <label className="grid gap-1 text-xs font-medium">Inicio de vigencia<input className={campo} type="date" name="vigenciaInicio" required defaultValue={polizaAprobada ? undefined : doc?.vigenciaInicio?.slice(0, 10)} /></label>
+                      <label className="grid gap-1 text-xs font-medium">Fin de vigencia<input className={campo} type="date" name="vigenciaFin" required defaultValue={polizaAprobada ? undefined : doc?.vigenciaFin?.slice(0, 10)} /></label>
                     </div>
                   )}
                   <div className="flex flex-wrap items-end gap-2">
@@ -217,7 +232,7 @@ function PortalExpediente({ semestre }: { semestre: string }) {
                       <input name="file" type="file" required accept=".pdf,.jpg,.jpeg,.png,.webp" disabled={saving}
                         className="block max-w-full text-sm text-cato-muted file:mr-2 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-cato-navy" />
                     </label>
-                    <Button type="submit" size="sm" disabled={saving}>{doc ? 'Reemplazar' : 'Cargar'}</Button>
+                    <Button type="submit" size="sm" disabled={saving}>{polizaAprobada ? 'Cargar renovación' : doc ? 'Reemplazar' : 'Cargar'}</Button>
                   </div>
                 </form>
               </section>

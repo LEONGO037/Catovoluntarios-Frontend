@@ -751,7 +751,7 @@ function parseVoluntarioUbicacion(
     entrevistaResumen: parseEntrevistaResumen(raw),
     postulacionResumen: parsePostulacionResumen(raw),
     puntaje_esre: raw.puntaje_esre,
-    poliza_validada: proj ? Boolean(raw.poliza_validada) : true,
+    poliza_validada: Boolean(raw.poliza_validada),
     proyecto_id: proj ? String(proj.id) : undefined,
     fecha_asignacion: raw.fecha_asignacion
       ? String(raw.fecha_asignacion).split('T')[0]
